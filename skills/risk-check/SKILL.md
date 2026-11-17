@@ -9,7 +9,7 @@ Two scripts hold every limit. Limits live in `config/limits.json`. Nothing here 
 
 ## Build `account.json`
 
-1. Call `sim_trade_account_list`. Use the entry whose `account_type` is 2 (competition) and whose `account_id` matches `$REPO_DIR/config/account.json`. If none matches, stop and log a `HALT`.
+1. Call `sim_trade_account_list`. Use the entry whose `account_type` is 2 (competition) and whose `account_id` matches `config/account.json`. If none matches, stop and log a `HALT`.
 2. Call `sim_trade_cash_info` and `sim_trade_position_list` with that `acc_id` and its `market_id`.
 3. Write `account.json`:
 
@@ -25,8 +25,8 @@ If `$STATE_DIR/day/<date>.json` is missing, do not approve anything.
 
 ```bash
 python scripts/risk_check.py --proposals signals.json --account account.json \
-  --limits $REPO_DIR/config/limits.json --kill-switch $STATE_DIR/kill_switch.json \
-  --calendar $REPO_DIR/config/calendar.json --out tickets.json
+  --limits config/limits.json --kill-switch $STATE_DIR/kill_switch.json \
+  --calendar config/calendar.json --out tickets.json
 ```
 
 Log one `APPROVE` line per ticket and one `REJECT` line per rejection, with the script's reason.
@@ -37,7 +37,7 @@ Add `vwap` to each position (`day_turnover / day_volume` from `quote_stock_quote
 
 ```bash
 python scripts/stop_check.py --account account.json --plan $STATE_DIR/plan/<date>.json \
-  --limits $REPO_DIR/config/limits.json --calendar $REPO_DIR/config/calendar.json --out actions.json
+  --limits config/limits.json --calendar config/calendar.json --out actions.json
 ```
 
 The scripts read the time in US Eastern and the session calendar themselves. Never pass them a time.

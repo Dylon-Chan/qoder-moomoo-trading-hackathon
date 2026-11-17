@@ -43,12 +43,12 @@ These values are design choices. Sharpe rewards steady days, so they are tighter
 
 1. **One position at its stop.** The Watchdog closes it at the next 5-minute check.
 2. **Day down 1%.** The Watchdog cancels open orders and closes everything. The Risk Manager rejects every proposal for the rest of the day. Trading resumes the next session.
-3. **Account down 4%.** The same, and the Watchdog sets `kill_switch.json` in the state repo. The drawdown check also runs inside the risk gate from the account's equity, so clearing the file alone does not resume trading.
+3. **Account down 4%.** The same, and the Watchdog sets `kill_switch.json` in the Memory Store. The drawdown check also runs inside the risk gate from the account's equity, so clearing the file alone does not resume trading.
 
 ## Kill switches
 
 - **Automatic.** Drawdown or liquidity buffer, set by the Watchdog.
-- **Manual.** Set `"active": true` in `kill_switch.json` in the state repo and push. Or pause the schedules in the Qoder console.
+- **Manual.** Run `scripts/deploy.py kill-switch on`. Or pause the schedules in the Qoder console.
 - **Checked by.** The Orchestrator at the start of each cycle, the Risk Manager in the gate, and the Executor before each order.
 
 ## Limits of these controls
@@ -57,5 +57,6 @@ These values are design choices. Sharpe rewards steady days, so they are tighter
 - **A halted stock cannot be closed.** The 15% position cap bounds that loss.
 - **The liquidity figure is derived.** The paper account does not expose remaining liquidity. The buffer uses the competition's maintenance margin rates.
 - **Order placement is not idempotent.** Each order carries a unique key in its `text` field, and the Executor looks for that key before sending.
-- **Hand-off files are not authenticated.** Any agent can write to the state repo. See "What is not isolated" in [architecture](architecture.md) for what bounds that.
+- **Hand-off files are not authenticated.** Any agent can write to the Memory Store. See "What is not isolated" in [architecture](architecture.md) for what bounds that.
+- **Stops depend on Memory Store timing.** The Watchdog reads stops the Executor wrote in another session. If writes are slow to appear, the Watchdog closes a fresh position as an orphan. That fails safe, but it would stop the strategy from working.
 - **Tool isolation relies on Qoder permission policies.** Whether a child template keeps its own tool limits inside a scheduled coordinator run is documented for Managed agents and inferred for Forward templates.

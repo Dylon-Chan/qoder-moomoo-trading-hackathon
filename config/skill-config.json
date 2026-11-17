@@ -1,0 +1,19 @@
+{
+  "scout": [
+    "strategy.json",
+    "calendar.json"
+  ],
+  "signal-rules": [
+    "strategy.json",
+    "calendar.json"
+  ],
+  "risk-check": [
+    "limits.json",
+    "calendar.json",
+    "account.json"
+  ],
+  "execution": [
+    "account.json"
+  ],
+  "journal": []
+}

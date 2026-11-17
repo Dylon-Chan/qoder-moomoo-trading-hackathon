@@ -123,7 +123,10 @@ def main():
         result = {"cycle_id": signals["cycle_id"], "approved": [], "halt": "market closed today", "rejected": [
             {"proposal_id": p["id"], "symbol": p["symbol"], "reason": "market closed today"} for p in signals["proposals"]]}
     else:
-        result = run(signals, load(args.account), load(args.limits), load(args.kill_switch), now_hhmm)
+        switch_file = pathlib.Path(args.kill_switch)
+        # An unreadable kill switch is treated as set: never trade when the state store is not visible.
+        kill_switch = load(switch_file) if switch_file.exists() else {"active": True, "reason": "kill switch file not found"}
+        result = run(signals, load(args.account), load(args.limits), kill_switch, now_hhmm)
     pathlib.Path(args.out).write_text(json.dumps(result, indent=2) + "\n")
     print(f"{len(result['approved'])} approved, {len(result['rejected'])} rejected, halt={result['halt']}")
 

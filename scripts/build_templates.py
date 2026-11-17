@@ -55,18 +55,6 @@ def build(agent: dict, defaults: dict, catalogue: list[str]) -> dict:
         ],
         "skills": [{"type": "custom", "skill_id": f"${{SKILL_ID_{env_name(s)}}}", "version": f"${{SKILL_VERSION_{env_name(s)}}}"}
                    for s in agent["skills"]],
-        "github_repositories": {
-            "repo": {
-                "url": "${REPO_URL}",
-                "authorization_token": "${REPO_READ_TOKEN}",
-                "mount_path": defaults["repo_mount_path"],
-            },
-            "state": {
-                "url": "${STATE_REPO_URL}",
-                "authorization_token": "${STATE_REPO_TOKEN}",
-                "mount_path": defaults["state_mount_path"],
-            },
-        },
         "environment_variables": defaults["environment_variables"],
         "metadata": {"project": "moomoo-qoder-challenge", "role": folder},
     }
