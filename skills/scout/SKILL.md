@@ -10,7 +10,7 @@ Find at most 10 liquid US stocks with unusual pre-market activity and a real cat
 ## Steps
 
 1. Call `quote_market_state` for `US.SPY` with `is_contain_ba: true`. If today is not in `config/calendar.json` `sessions`, write an empty watchlist and stop.
-2. Call `quote_stock_screen` for the liquid universe. Filter market = US, last price at least 5, market cap at least USD 500M. Sort by average turnover, descending. Take one page of 200.
+2. Call `quote_stock_screen` for the liquid universe. Filter market = US, last price at least 5, market cap at least USD 500M. Request the page sorted by average turnover descending (`sort`, direction 2, average turnover factor 3105) and take one page of 200. If the rows come back in a different order, sort them yourself by average turnover descending. Never halt on the screener's return order; the ranking script makes the final selection.
 3. Call `quote_market_snapshot` with those symbols in one call. Save one row per symbol to `snapshots.json` with `symbol`, `price`, `prev_close`, `market_cap`, `pre_market_price`, `pre_market_volume`.
 4. Run the ranking script. It applies the eligibility filters and ranks by pre-market move weighted by pre-market dollar volume.
 
@@ -19,8 +19,8 @@ Find at most 10 liquid US stocks with unusual pre-market activity and a real cat
      --strategy config/strategy.json --top 10 --out ranked.json
    ```
 
-5. Copy `ranked.json` unchanged to `$STATE_DIR/watchlist/<date>.json`. This is the file the trading agents read, so it must contain no text from news.
-6. For each ranked symbol, call `news_search` with the ticker, then the company name if the ticker returns nothing. Keep items published since yesterday's close. Write `$STATE_DIR/watchlist/<date>.notes.json` with, per symbol, one line on the catalyst (or `null`) and up to three `news` items (`title`, `url`, `publish_time`).
+5. Copy `ranked.json` unchanged to `$STATE_DIR/watchlist/<date>.json` with the Write tool, so it persists to the entry sessions. This is the file the trading agents read, so it must contain no text from news.
+6. For each ranked symbol, call `news_search` with the ticker, then the company name if the ticker returns nothing. Keep items published since yesterday's close. Write `$STATE_DIR/watchlist/<date>.notes.json` with the Write tool, with, per symbol, one line on the catalyst (or `null`) and up to three `news` items (`title`, `url`, `publish_time`).
 7. Log one `SCOUT` journal line per kept symbol and one `SKIP` line per dropped symbol, with the reason.
 
 ## Rules

@@ -33,6 +33,8 @@ python scripts/signal_rules.py --market market.json \
   --strategy config/strategy.json --calendar config/calendar.json --out signals.json
 ```
 
+Write `signals.json` to `$STATE_DIR/cycles/<cycle_id>/signals.json` with the Write tool. Persist any bar files you cache under `$STATE_DIR/cycles/` the same way, so later cycles can reuse them.
+
 Log one `PROPOSE` journal line per proposal and one `SKIP` line per skipped symbol, copying the script's reason.
 
 ## Rules

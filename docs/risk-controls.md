@@ -30,7 +30,7 @@ Every limit is a number in `config/limits.json`, enforced by a script and covere
 | Daily loss stop | Down 1% on the day: close everything, no new entries today | `stop_check.py` and `risk_check.py` |
 | Kill switch | Down 4% from $100,000: close everything, halt until a human resets | `stop_check.py` and `risk_check.py` |
 | Liquidity buffer | Equity minus maintenance margin below 20% of equity: kill switch | `stop_check.py` |
-| Position stop | Price through the stop at a 5-minute check | `stop_check.py` |
+| Position stop | Price through the stop at a 15-minute check | `stop_check.py` |
 | VWAP exit | Price across VWAP at a half-hour check, Leg 1 only | `stop_check.py` |
 | End-of-day flatten | 15:50 ET, or 12:50 on a half day | `stop_check.py` |
 | Closed market | Nothing is approved or traded on a date outside `config/calendar.json` | all three scripts |
@@ -41,7 +41,7 @@ These values are design choices. Sharpe rewards steady days, so they are tighter
 
 ## Drawdown response
 
-1. **One position at its stop.** The Watchdog closes it at the next 5-minute check.
+1. **One position at its stop.** The Watchdog closes it at the next 15-minute check.
 2. **Day down 1%.** The Watchdog cancels open orders and closes everything. The Risk Manager rejects every proposal for the rest of the day. Trading resumes the next session.
 3. **Account down 4%.** The same, and the Watchdog sets `kill_switch.json` in the Memory Store. The drawdown check also runs inside the risk gate from the account's equity, so clearing the file alone does not resume trading.
 
@@ -53,7 +53,7 @@ These values are design choices. Sharpe rewards steady days, so they are tighter
 
 ## Limits of these controls
 
-- **Stops are polled, not resting.** Paper trading has only market and limit orders. A stop is checked every 5 minutes, so a fast move can exceed the planned loss. Position sizes are small for that reason.
+- **Stops are polled, not resting.** Paper trading has only market and limit orders. A stop is checked every 15 minutes, so a fast move can exceed the planned loss. Position sizes are small for that reason.
 - **A halted stock cannot be closed.** The 15% position cap bounds that loss.
 - **The liquidity figure is derived.** The paper account does not expose remaining liquidity. The buffer uses the competition's maintenance margin rates.
 - **Order placement is not idempotent.** Each order carries a unique key in its `text` field, and the Executor looks for that key before sending.

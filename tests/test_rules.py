@@ -13,6 +13,7 @@ import rank_candidates
 import risk_check
 import signal_rules
 import stop_check
+import stops_from_orders
 
 LIMITS = json.loads((ROOT / "config" / "limits.json").read_text())
 STRATEGY = json.loads((ROOT / "config" / "strategy.json").read_text())
@@ -123,6 +124,41 @@ class Watchdog(unittest.TestCase):
         plan = {"US.AAA": {"stop_price": 90.0, "vwap_exit": True}}
         self.assertEqual(watch([position], plan, now="10:30")["closes"][0]["reason"], "price crossed VWAP against the position")
         self.assertEqual(watch([position], plan, now="10:35")["closes"], [])
+
+
+class StopsFromOrders(unittest.TestCase):
+    ENTRY = {"symbol": "NVDA", "text": "2026-11-18T10:00-US.NVDA-orb stop=146.30 vwap=1", "side": 1, "status": 6}
+
+    def test_recovers_stop_and_vwap_from_entry_text(self):
+        plan = stops_from_orders.run([self.ENTRY], {})
+        self.assertEqual(plan, {"US.NVDA": {"stop_price": 146.30, "vwap_exit": True}})
+
+    def test_spy_close_leg_carries_vwap_false(self):
+        order = {"symbol": "SPY", "text": "c-US.SPY-spy_close stop=599.70 vwap=0"}
+        self.assertEqual(stops_from_orders.run([order], {})["US.SPY"], {"stop_price": 599.70, "vwap_exit": False})
+
+    def test_plan_file_wins_over_order_text(self):
+        plan = {"US.NVDA": {"stop_price": 145.0, "vwap_exit": True}}
+        self.assertEqual(stops_from_orders.run([self.ENTRY], plan)["US.NVDA"]["stop_price"], 145.0)
+
+    def test_order_text_fills_a_symbol_missing_from_the_plan(self):
+        plan = {"US.AAA": {"stop_price": 98.5, "vwap_exit": True}}
+        result = stops_from_orders.run([self.ENTRY], plan)
+        self.assertEqual(set(result), {"US.AAA", "US.NVDA"})
+
+    def test_close_orders_without_a_stop_are_ignored(self):
+        close = {"symbol": "NVDA", "text": "wd-2026-11-18-US.NVDA-1030", "side": 2}
+        self.assertEqual(stops_from_orders.run([close], {}), {})
+
+    def test_accepts_the_full_tool_result_shape(self):
+        result = {"ret_code": 0, "data": {"orders": [self.ENTRY]}}
+        self.assertEqual(stops_from_orders.run(result, {}), {"US.NVDA": {"stop_price": 146.30, "vwap_exit": True}})
+
+    def test_recovered_stop_drives_the_watchdog(self):
+        plan = stops_from_orders.run([self.ENTRY], {})
+        position = {"symbol": "US.NVDA", "qty": 100, "cur_price": 146.0}
+        result = stop_check.run(account(positions=[position]), plan, LIMITS, "10:05", False)
+        self.assertEqual(result["closes"][0]["reason"], "stop hit")
 
 
 def stock(**overrides):

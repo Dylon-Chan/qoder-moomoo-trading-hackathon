@@ -16,6 +16,8 @@ python scripts/journal.py log --state-dir $STATE_DIR --agent <your role> \
 
 Actions: `SCOUT`, `PROPOSE`, `SKIP`, `APPROVE`, `REJECT`, `ENTER`, `EXIT`, `CANCEL`, `HALT`, `KILL_SWITCH`, `NOTE`.
 
+`journal.py` appends to the file locally, and a local write is session-local. After every log, persist the file: read `$STATE_DIR/journal/<date>/<agent>.jsonl` and Write its full content back to that same path with the Write tool. Only the Write tool keeps the line for later sessions and the Reporter.
+
 Each agent writes only its own file, `$STATE_DIR/journal/<date>/<agent>.jsonl`. Never edit another agent's file or an earlier line.
 
 ## Metrics
@@ -28,4 +30,4 @@ Reads `$STATE_DIR/equity.csv` (`date,equity`, one row per session close) and eve
 
 ## Where state lives
 
-`$STATE_DIR` is a Qoder Memory Store. A file written there is visible to later sessions. There is nothing to commit or push. Each agent writes only its own files, and each file must stay under 100 KB.
+`$STATE_DIR` is a Qoder Memory Store. A file is visible to later sessions only if it was written with the Write tool; a Bash or script write is session-local and is lost when the session ends. After a script writes or appends a state file, read it and Write its full content back to the same path. There is nothing to commit or push. Each agent writes only its own files, and each file must stay under 100 KB.
