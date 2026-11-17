@@ -1,0 +1,16 @@
+[
+  {"name": "trader-scout", "template": "orchestrator", "cron": "0 9 * * 1-5", "timeout_ms": 1200000,
+   "message": "Cycle type: scout."},
+  {"name": "trader-entries-open", "template": "orchestrator", "cron": "47 9 * * 1-5", "timeout_ms": 720000,
+   "message": "Cycle type: entries."},
+  {"name": "trader-entries-10", "template": "orchestrator", "cron": "0,15,30,45 10 * * 1-5", "timeout_ms": 780000,
+   "message": "Cycle type: entries."},
+  {"name": "trader-entries-11", "template": "orchestrator", "cron": "0,15 11 * * 1-5", "timeout_ms": 780000,
+   "message": "Cycle type: entries."},
+  {"name": "trader-spy-close", "template": "orchestrator", "cron": "30 15 * * 1-5", "timeout_ms": 540000,
+   "message": "Cycle type: spy_close."},
+  {"name": "trader-watchdog", "template": "watchdog", "cron": "*/5 9-15 * * 1-5", "timeout_ms": 240000,
+   "message": "Run the watchdog check."},
+  {"name": "trader-eod-report", "template": "reporter", "cron": "20 16 * * 1-5", "timeout_ms": 900000,
+   "message": "Write the end-of-day report."}
+]
