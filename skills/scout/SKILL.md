@@ -5,18 +5,18 @@ description: Build the day's watchlist of US stocks in play before the open. Use
 
 # Scout
 
-Find at most 10 liquid US stocks with unusual pre-market activity and a real catalyst. The output is two files: `$STATE_DIR/watchlist/<date>.json` holds symbols and numbers only, and `$STATE_DIR/watchlist/<date>.notes.json` holds the news text.
+Find at most 20 liquid US stocks with unusual pre-market activity and a real catalyst. The output is two files: `$STATE_DIR/watchlist/<date>.json` holds symbols and numbers only, and `$STATE_DIR/watchlist/<date>.notes.json` holds the news text.
 
 ## Steps
 
 1. Call `quote_market_state` for `US.SPY` with `is_contain_ba: true`. If today is not in `config/calendar.json` `sessions`, write an empty watchlist and stop.
-2. Call `quote_stock_screen` for the liquid universe. Filter market = US, last price at least 5, market cap at least USD 500M. Request the page sorted by average turnover descending (`sort`, direction 2, average turnover factor 3105) and take one page of 200. If the rows come back in a different order, sort them yourself by average turnover descending. Never halt on the screener's return order; the ranking script makes the final selection.
+2. Call `quote_stock_screen` for the liquid universe. Filter market = US, last price at least 5, market cap at least USD 500M. Request the page sorted by average turnover descending with `sort` = `{"direction": 2, "cumulative_property": {"name": 3105, "days": 5, "period_average": true}}`. Factor 3105 (average turnover) is a cumulative property, so it must go under `cumulative_property`, not `simple_property`: a `simple_property` sort on 3105 is silently ignored and returns an arbitrary page rather than the top-turnover stocks. Check that the first row is a mega-cap liquid name (e.g. NVDA); if it is not, the sort did not apply. Take two pages of 200 (400 stocks): pass `next_key` from the first page's pagination to fetch the second. If the rows come back in a different order, sort them yourself by average turnover descending. Never halt on the screener's return order; the ranking script makes the final selection.
 3. Call `quote_market_snapshot` with those symbols in one call. Save one row per symbol to `snapshots.json` with `symbol`, `price`, `prev_close`, `market_cap`, `pre_market_price`, `pre_market_volume`.
 4. Run the ranking script. It applies the eligibility filters and ranks by pre-market move weighted by pre-market dollar volume.
 
    ```bash
    python scripts/rank_candidates.py --snapshots snapshots.json \
-     --strategy config/strategy.json --top 10 --out ranked.json
+     --strategy config/strategy.json --top 20 --out ranked.json
    ```
 
 5. Copy `ranked.json` unchanged to `$STATE_DIR/watchlist/<date>.json` with the Write tool, so it persists to the entry sessions. This is the file the trading agents read, so it must contain no text from news.

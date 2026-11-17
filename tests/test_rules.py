@@ -10,6 +10,7 @@ for skill in ("risk-check", "signal-rules", "journal", "scout"):
 
 import clock
 import journal
+import opening_history
 import rank_candidates
 import risk_check
 import signal_rules
@@ -270,6 +271,32 @@ class Scouting(unittest.TestCase):
         result = rank_candidates.run(snaps, STRATEGY["orb"], top=1)
         self.assertEqual([c["symbol"] for c in result["candidates"]], ["US.BIG"])
         self.assertEqual({d["symbol"] for d in result["dropped"]}, {"US.MID", "US.TINY"})
+
+
+def kbar(date_str, hhmm, volume):
+    moment = datetime.datetime.fromisoformat(f"{date_str}T{hhmm}:00").replace(tzinfo=opening_history.ET)
+    return {"time_key": int(moment.timestamp() * 1000), "volume": volume}
+
+
+class OpeningHistory(unittest.TestCase):
+    def test_takes_only_the_0945_opening_bar_oldest_first(self):
+        bars = [
+            kbar("2026-11-16", "09:35", 100), kbar("2026-11-16", "09:45", 200), kbar("2026-11-16", "10:00", 300),
+            kbar("2026-11-17", "09:45", 400), kbar("2026-11-17", "10:00", 500),
+        ]
+        self.assertEqual(opening_history.opening_volumes(bars), [200, 400])
+
+    def test_skips_days_without_a_usable_opening_bar(self):
+        bars = [kbar("2026-11-16", "09:45", 200), kbar("2026-11-17", "09:45", 0), kbar("2026-11-17", "10:00", 500)]
+        self.assertEqual(opening_history.opening_volumes(bars), [200])
+
+    def test_limits_to_the_most_recent_days(self):
+        bars = [kbar(f"2026-10-{day:02d}", "09:45", day) for day in range(1, 17)]
+        self.assertEqual(opening_history.opening_volumes(bars, days=14), list(range(3, 17)))
+
+    def test_accepts_the_full_tool_result_shape(self):
+        payload = {"ret_code": 0, "data": {"kline_list": [kbar("2026-11-17", "09:45", 400)]}}
+        self.assertEqual(opening_history.opening_volumes(payload), [400])
 
 
 def cron_field(field, lo, hi):

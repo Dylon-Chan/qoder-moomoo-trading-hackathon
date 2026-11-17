@@ -15,10 +15,11 @@ For each symbol in today's watchlist, collect:
 |---|---|
 | `opening_bar` | `quote_history_kline`, `ktype` 7 (15-minute), `extended_time` 0, `start` today, `end` tomorrow. Take the first regular-session bar, timestamped 09:45 ET. Moomoo labels intraday bars by their close time, so the 09:30–09:45 opening range is the 09:45 bar; there is no 09:30 bar. |
 | `daily_bars` | `quote_history_kline`, `ktype` 2, `num` 16. Drop today's bar. Keep 15, oldest first. |
+| `opening_volume_history` | The opening-range (09:45) volume for each of the 14 sessions before today, so the script uses the exact relative-volume path. Call `quote_history_kline`, `ktype` 7, `extended_time` 0, `end` today, `num` 370, with no `start` (the API walks backward from `end`, which is exclusive, so this returns the last ~14 sessions through yesterday). Save the response to `history_<symbol>.json`, then run `python scripts/opening_history.py --kline history_<symbol>.json --out history_vol_<symbol>.json`. Use the returned list as `opening_volume_history`. |
 | `last`, `prev_close`, `day_volume`, `day_turnover` | `quote_stock_quote` for all symbols in one call |
 | `market_cap` | from the watchlist |
 
-Fetch `daily_bars` and `opening_bar` once per day and reuse them from `$STATE_DIR/cycles/` on later cycles. Only the quote changes.
+Fetch `daily_bars`, `opening_bar` and `opening_volume_history` once per day and reuse them from `$STATE_DIR/cycles/` on later cycles. Only the quote changes. Three kline calls per symbol plus one batched quote is 61 calls for 20 symbols, under the 100-requests-a-minute limit. Save large kline responses to files and let `opening_history.py` extract the volumes; never copy a full history response into `market.json`.
 
 ## Leg `spy_close`: SPY last half hour, 15:30 ET
 
@@ -35,7 +36,7 @@ python scripts/signal_rules.py --market market.json \
 
 Write `signals.json` to `$STATE_DIR/cycles/<cycle_id>/signals.json` with the Write tool. Persist any bar files you cache under `$STATE_DIR/cycles/` the same way, so later cycles can reuse them.
 
-Log one `PROPOSE` journal line per proposal and one `SKIP` line per skipped symbol, copying the script's reason.
+Log one `PROPOSE` journal line per proposal and one `SKIP` line per skipped symbol, copying the script's reason. Write all the lines in a single Bash command, then persist the journal file once with the Write tool, so a 20-symbol cycle stays inside its timeout.
 
 ## Rules
 

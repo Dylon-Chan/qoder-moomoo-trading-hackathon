@@ -8,7 +8,7 @@ Nothing is stored outside Qoder. Code and limits are not in the store. They trav
 |---|---|---|
 | `kill_switch.json` | Watchdog sets it. Only you clear it. | `{"active", "reason", "set_at", "set_by"}` |
 | `day/<date>.json` | Watchdog, first run of the day | `{"day_start_equity"}` |
-| `watchlist/<date>.json` | Analyst | Up to 10 candidates: symbol, pre-market move, dollar volume, market cap. Numbers only |
+| `watchlist/<date>.json` | Analyst | Up to 20 candidates: symbol, pre-market move, dollar volume, market cap. Numbers only |
 | `watchlist/<date>.notes.json` | Analyst | Catalyst and headlines per symbol. Untrusted text, read only by the Reporter |
 | `cycles/<cycle_id>/signals.json` | Strategist | Proposals and skips from `signal_rules.py` |
 | `cycles/<cycle_id>/tickets.json` | Risk Manager | Approved tickets and rejections from `risk_check.py` |
