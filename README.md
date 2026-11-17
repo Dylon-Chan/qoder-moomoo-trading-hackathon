@@ -15,7 +15,7 @@ All trading is simulated. Do not point these agents at a live account.
 | [Strategist](agents/strategist) | Orchestrator | Runs the entry rules, writes proposals | Price bars |
 | [Risk Manager](agents/risk-manager) | Orchestrator | Runs the risk gate, writes approved tickets | Account, read-only |
 | [Executor](agents/executor) | Orchestrator | Re-runs the risk gate, places approved tickets | Paper orders |
-| [Watchdog](agents/watchdog) | Cron, every 15 minutes | Stops, daily loss cap, kill switch, end-of-day flatten | Cancel and close |
+| [Watchdog](agents/watchdog) | Cron, 4 schedules (15-min base, morning fill, flatten) | Stops, daily loss cap, kill switch, end-of-day flatten | Cancel and close |
 | [Reporter](agents/reporter) | Cron, 16:20 ET | Daily report and metrics | None |
 
 Every decision an agent makes about a trade comes from a script, not from the model. The model gathers inputs, runs the script and records the result.

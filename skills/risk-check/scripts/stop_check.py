@@ -49,7 +49,7 @@ def position_exit_reason(position, plan, now_hhmm):
     if position["qty"] < 0 and price >= stop:
         return "stop hit"
     vwap = position.get("vwap")
-    if planned.get("vwap_exit") and vwap and now_hhmm[3:] in ("00", "30"):
+    if planned.get("vwap_exit") and vwap and int(now_hhmm[3:]) % 30 < 10:
         if (position["qty"] > 0 and price < vwap) or (position["qty"] < 0 and price > vwap):
             return "price crossed VWAP against the position"
     return None

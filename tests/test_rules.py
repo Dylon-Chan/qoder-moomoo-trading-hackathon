@@ -1,3 +1,4 @@
+import datetime
 import json
 import pathlib
 import sys
@@ -119,11 +120,14 @@ class Watchdog(unittest.TestCase):
         self.assertTrue(result["set_kill_switch"])
         self.assertEqual(len(result["closes"]), 1)
 
-    def test_vwap_exit_only_on_the_half_hour(self):
+    def test_vwap_exit_fires_in_the_first_ten_minutes_of_each_half_hour(self):
         position = self.LONG | {"vwap": 99.0}
         plan = {"US.AAA": {"stop_price": 90.0, "vwap_exit": True}}
-        self.assertEqual(watch([position], plan, now="10:30")["closes"][0]["reason"], "price crossed VWAP against the position")
-        self.assertEqual(watch([position], plan, now="10:35")["closes"], [])
+        for now in ("10:00", "10:03", "10:30", "10:31"):
+            self.assertEqual(watch([position], plan, now=now)["closes"][0]["reason"],
+                             "price crossed VWAP against the position", now)
+        for now in ("10:15", "10:45"):
+            self.assertEqual(watch([position], plan, now=now)["closes"], [], now)
 
 
 class StopsFromOrders(unittest.TestCase):
@@ -266,6 +270,65 @@ class Scouting(unittest.TestCase):
         result = rank_candidates.run(snaps, STRATEGY["orb"], top=1)
         self.assertEqual([c["symbol"] for c in result["candidates"]], ["US.BIG"])
         self.assertEqual({d["symbol"] for d in result["dropped"]}, {"US.MID", "US.TINY"})
+
+
+def cron_field(field, lo, hi):
+    values = set()
+    for part in field.split(","):
+        base, _, step = part.partition("/")
+        step = int(step) if step else 1
+        if base == "*":
+            start, end = lo, hi
+        elif "-" in base:
+            start, end = (int(x) for x in base.split("-"))
+        else:
+            start = end = int(base)
+        values.update(range(start, end + 1, step))
+    return values
+
+
+def cron_runs_on(cron, date):
+    minute, hour, dom, month, dow = cron.split()
+    if date.month not in cron_field(month, 1, 12):
+        return []
+    dom_match = date.day in cron_field(dom, 1, 31)
+    dow_match = ((date.weekday() + 1) % 7) in cron_field(dow, 0, 6)
+    day_ok = (dom_match or dow_match) if dom != "*" and dow != "*" else (dom_match and dow_match)
+    if not day_ok:
+        return []
+    return [h * 60 + m for h in sorted(cron_field(hour, 0, 23)) for m in sorted(cron_field(minute, 0, 59))]
+
+
+class WatchdogScheduleCoverage(unittest.TestCase):
+    """The Watchdog schedules must produce a run at or after the flatten time, so positions never hold overnight."""
+
+    @classmethod
+    def setUpClass(cls):
+        schedules = json.loads((ROOT / "schedules" / "schedules.json").read_text())
+        cls.crons = [s["cron"] for s in schedules if s["template"] == "watchdog"]
+        calendar = json.loads((ROOT / "config" / "calendar.json").read_text())
+        half, closed = set(calendar["half_days"]), set(calendar["closed"])
+        cls.full_day = datetime.date.fromisoformat(next(d for d in calendar["sessions"] if d not in half and d not in closed))
+        cls.half_day = datetime.date.fromisoformat(calendar["half_days"][0])
+
+    def runs(self, date):
+        return sorted(r for cron in self.crons for r in cron_runs_on(cron, date))
+
+    @staticmethod
+    def minutes(hhmm):
+        return int(hhmm[:2]) * 60 + int(hhmm[3:])
+
+    def test_full_day_runs_at_or_after_flatten_and_before_16(self):
+        flatten = self.minutes(LIMITS["design"]["flatten_et"])
+        runs = self.runs(self.full_day)
+        self.assertTrue(any(flatten <= r < 16 * 60 for r in runs),
+                        f"no Watchdog run at/after flatten_et and before 16:00 on {self.full_day}: {runs}")
+
+    def test_half_day_runs_at_or_after_flatten_and_before_13(self):
+        flatten = self.minutes(LIMITS["design"]["flatten_half_day_et"])
+        runs = self.runs(self.half_day)
+        self.assertTrue(any(flatten <= r < 13 * 60 for r in runs),
+                        f"no Watchdog run at/after flatten_half_day_et and before 13:00 on {self.half_day}: {runs}")
 
 
 if __name__ == "__main__":

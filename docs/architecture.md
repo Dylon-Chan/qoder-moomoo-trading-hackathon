@@ -28,7 +28,7 @@ Each template lists the Moomoo tools it may call as `always_allow` and every oth
 1. **Scout, 09:00 ET.** Analyst screens liquid US stocks, ranks them by pre-market activity, adds the catalyst, and writes the watchlist.
 2. **Entries, 09:47 to 11:15 ET, every 15 minutes.** Strategist runs `signal_rules.py`. If there are no proposals the cycle ends. Otherwise the Risk Manager runs `risk_check.py`, and the Executor places what was approved.
 3. **SPY leg, 15:30 ET.** The same three steps for the SPY last-half-hour trade.
-4. **Watchdog, every 15 minutes, 09:30 to 16:00 ET.** Runs `stop_check.py` and closes what it says to close. Flattens everything at 15:50, or 12:50 on a half day.
+4. **Watchdog, 09:00 to 15:55 ET.** Runs `stop_check.py` and closes what it says to close. Four schedules cover the day: a 15-minute base (`*/15 9-15`), a denser morning fill from 09:05 to 11:55, and dedicated flatten runs at 15:50 and 15:55 — or 12:50 and 12:55 on the half day — so the end-of-day flatten always fires.
 5. **Report, 16:20 ET.** Reporter appends the day's equity, computes metrics, and writes the report.
 
 ## What makes an Orchestrator mistake harmless
