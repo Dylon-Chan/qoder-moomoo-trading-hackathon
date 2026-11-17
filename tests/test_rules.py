@@ -1,0 +1,236 @@
+import json
+import pathlib
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+for skill in ("risk-check", "signal-rules", "journal", "scout"):
+    sys.path.insert(0, str(ROOT / "skills" / skill / "scripts"))
+
+import clock
+import journal
+import rank_candidates
+import risk_check
+import signal_rules
+import stop_check
+
+LIMITS = json.loads((ROOT / "config" / "limits.json").read_text())
+STRATEGY = json.loads((ROOT / "config" / "strategy.json").read_text())
+
+
+def account(**overrides):
+    base = {"total_asset": 100_000, "day_start_equity": 100_000, "start_equity": 100_000,
+            "orders_today": 0, "long_mv": 0, "short_mv": 0, "positions": []}
+    return base | overrides
+
+
+def proposal(**overrides):
+    base = {"id": "orb-US.AAA", "leg": "orb", "symbol": "US.AAA", "side": "long",
+            "entry_ref_price": 100.0, "stop_price": 98.5, "price": 100.0, "market_cap": 5e9}
+    return base | overrides
+
+
+def gate(proposals, now="10:00", kill=None, **account_overrides):
+    signals = {"cycle_id": "c1", "proposals": proposals}
+    return risk_check.run(signals, account(**account_overrides), LIMITS, kill or {"active": False}, now)
+
+
+class RiskGate(unittest.TestCase):
+    def test_position_cap_binds_before_the_risk_budget(self):
+        ticket = gate([proposal()])["approved"][0]
+        self.assertEqual(ticket["qty"], 150)
+        self.assertLessEqual(ticket["risk_usd"], 250)
+        self.assertEqual(ticket["limit_price"], 100.1)
+        self.assertEqual(ticket["key"], "c1-US.AAA-orb")
+
+    def test_wide_stop_is_sized_by_risk(self):
+        ticket = gate([proposal(stop_price=90.0)])["approved"][0]
+        self.assertEqual(ticket["qty"], 25)
+
+    def test_short_gets_a_limit_below_the_reference(self):
+        ticket = gate([proposal(side="short", stop_price=101.5)])["approved"][0]
+        self.assertEqual(ticket["limit_price"], 99.9)
+
+    def test_kill_switch_rejects_everything(self):
+        result = gate([proposal()], kill={"active": True, "reason": "manual"})
+        self.assertEqual(result["approved"], [])
+        self.assertIn("kill switch", result["halt"])
+
+    def test_daily_loss_stop_rejects_everything(self):
+        result = gate([proposal()], total_asset=98_900)
+        self.assertEqual(result["halt"], "daily loss stop reached")
+
+    def test_rejections_carry_a_reason(self):
+        cases = {
+            "outside the 09:45-11:30 ET entry window": dict(now="12:00"),
+            "stop is on the wrong side of the entry": dict(proposals=[proposal(stop_price=101)]),
+            "stop too close for 5-minute polling": dict(proposals=[proposal(stop_price=99.9)]),
+            "market cap below USD 500M": dict(proposals=[proposal(market_cap=4e8)]),
+            "price below the minimum": dict(proposals=[proposal(price=3.0)]),
+            "already holding this symbol": dict(positions=[{"symbol": "US.AAA", "qty": 10, "cur_price": 100}]),
+        }
+        for reason, case in cases.items():
+            proposals = case.pop("proposals", [proposal()])
+            result = gate(proposals, **case)
+            self.assertEqual(result["rejected"][0]["reason"], reason)
+
+    def test_gross_exposure_cap_limits_later_tickets(self):
+        many = [proposal(id=f"p{i}", symbol=f"US.S{i}") for i in range(8)]
+        result = gate(many)
+        self.assertEqual(len(result["approved"]), 7)
+        self.assertLessEqual(sum(t["notional_usd"] for t in result["approved"]), 100_000)
+
+    def test_spy_leg_only_inside_its_window(self):
+        spy = proposal(id="spy-close", leg="spy_close", symbol="US.SPY", market_cap=None, stop_price=99.7)
+        self.assertEqual(len(gate([spy], now="15:31")["approved"]), 1)
+        self.assertEqual(len(gate([spy], now="10:00")["approved"]), 0)
+
+
+def watch(positions, plan, now="10:05", half_day=False, **account_overrides):
+    return stop_check.run(account(positions=positions, **account_overrides), plan, LIMITS, now, half_day)
+
+
+class Watchdog(unittest.TestCase):
+    LONG = {"symbol": "US.AAA", "qty": 100, "cur_price": 98.0}
+
+    def test_long_stop_hit_sells(self):
+        result = watch([self.LONG], {"US.AAA": {"stop_price": 98.5}})
+        self.assertEqual(result["closes"], [{"symbol": "US.AAA", "order_side": "sell", "qty": 100, "reason": "stop hit"}])
+
+    def test_short_stop_hit_buys_back(self):
+        short = {"symbol": "US.AAA", "qty": -50, "cur_price": 102.0}
+        self.assertEqual(watch([short], {"US.AAA": {"stop_price": 101.5}})["closes"][0]["order_side"], "buy")
+
+    def test_position_inside_its_stop_is_left_alone(self):
+        self.assertEqual(watch([self.LONG], {"US.AAA": {"stop_price": 97.0}})["closes"], [])
+
+    def test_position_without_a_stop_is_closed(self):
+        self.assertEqual(watch([self.LONG], {})["closes"][0]["reason"], "no stop on file for this position")
+
+    def test_flatten_time_closes_everything(self):
+        plan = {"US.AAA": {"stop_price": 90.0}}
+        self.assertEqual(watch([self.LONG], plan, now="15:50")["halt"], "end-of-day flatten")
+        self.assertIsNone(watch([self.LONG], plan, now="13:00")["halt"])
+        self.assertEqual(watch([self.LONG], plan, now="12:50", half_day=True)["halt"], "end-of-day flatten")
+
+    def test_drawdown_sets_the_kill_switch(self):
+        result = watch([self.LONG], {"US.AAA": {"stop_price": 90.0}}, total_asset=95_900)
+        self.assertTrue(result["set_kill_switch"])
+        self.assertEqual(len(result["closes"]), 1)
+
+    def test_vwap_exit_only_on_the_half_hour(self):
+        position = self.LONG | {"vwap": 99.0}
+        plan = {"US.AAA": {"stop_price": 90.0, "vwap_exit": True}}
+        self.assertEqual(watch([position], plan, now="10:30")["closes"][0]["reason"], "price crossed VWAP against the position")
+        self.assertEqual(watch([position], plan, now="10:35")["closes"], [])
+
+
+def stock(**overrides):
+    daily = [{"high": 102, "low": 98, "close": 100, "volume": 5_000_000} for _ in range(15)]
+    base = {"market_cap": 5e9, "prev_close": 100.0, "last": 103.2, "day_volume": 2_000_000,
+            "day_turnover": 2_000_000 * 102.5,
+            "opening_bar": {"open": 101.0, "high": 103.0, "low": 100.8, "close": 102.8, "volume": 600_000},
+            "daily_bars": daily}
+    return base | overrides
+
+
+def signals(symbols=None, spy=None, half_day=False):
+    market = {"cycle_id": "c1", "half_day": half_day, "symbols": symbols or {}}
+    if spy:
+        market["spy"] = spy
+    return signal_rules.run(market, STRATEGY)
+
+
+class EntryRules(unittest.TestCase):
+    def test_breakout_above_range_and_vwap_proposes_a_long(self):
+        result = signals({"US.AAA": stock()})
+        p = result["proposals"][0]
+        self.assertEqual((p["side"], p["leg"]), ("long", "orb"))
+        self.assertEqual(p["stop_price"], 101.2)
+
+    def test_bearish_opening_bar_proposes_a_short(self):
+        bar = {"open": 99.0, "high": 99.2, "low": 97.0, "close": 97.3, "volume": 600_000}
+        result = signals({"US.AAA": stock(opening_bar=bar, last=96.8, day_turnover=2_000_000 * 97.5)})
+        self.assertEqual(result["proposals"][0]["side"], "short")
+
+    def test_skips_carry_a_reason(self):
+        cases = {
+            "no breakout yet": stock(last=102.5),
+            "price on the wrong side of VWAP": stock(day_turnover=2_000_000 * 104.0),
+            "price already too far past the range": stock(last=106.0, day_turnover=2_000_000 * 103.0),
+            "opening bar is a doji": stock(opening_bar={"open": 101, "high": 103, "low": 100, "close": 101, "volume": 600_000}),
+            "relative volume below the threshold": stock(opening_bar={"open": 101, "high": 103, "low": 100.8, "close": 102.8, "volume": 100_000}),
+            "opening gap too large": stock(prev_close=80.0),
+            "market cap below USD 500M": stock(market_cap=3e8),
+        }
+        for reason, data in cases.items():
+            result = signals({"US.AAA": data})
+            self.assertEqual(result["proposals"], [], reason)
+            self.assertEqual(result["skipped"][0]["reason"], reason)
+
+    def test_exact_relative_volume_is_used_when_history_is_given(self):
+        quiet = stock(opening_volume_history=[900_000] * 14)
+        self.assertEqual(signals({"US.AAA": quiet})["skipped"][0]["reason"], "relative volume below the threshold")
+
+    def test_only_the_top_candidates_by_relative_volume_trade(self):
+        symbols = {f"US.S{i}": stock(opening_bar={"open": 101.0, "high": 103.0, "low": 100.8, "close": 102.8,
+                                                  "volume": 400_000 + i * 50_000}) for i in range(8)}
+        result = signals(symbols)
+        self.assertEqual(len(result["proposals"]), 6)
+        self.assertNotIn("US.S0", [p["symbol"] for p in result["proposals"]])
+
+    def test_spy_leg_needs_both_returns_to_agree(self):
+        agree = {"prev_close": 500.0, "price_1000": 501.0, "last": 502.0}
+        self.assertEqual(signals(spy=agree)["proposals"][0]["side"], "long")
+        self.assertEqual(signals(spy=agree | {"price_1000": 499.0, "last": 498.0})["proposals"][0]["side"], "short")
+        self.assertEqual(signals(spy=agree | {"last": 499.0})["proposals"], [])
+        self.assertEqual(signals(spy=agree, half_day=True)["proposals"], [])
+
+
+class Calendar(unittest.TestCase):
+    PATH = ROOT / "config" / "calendar.json"
+
+    def test_thanksgiving_is_closed_and_the_friday_is_a_half_day(self):
+        self.assertEqual(clock.session_kind(self.PATH, "2026-11-26"), "closed")
+        self.assertEqual(clock.session_kind(self.PATH, "2026-11-27"), "half")
+        self.assertEqual(clock.session_kind(self.PATH, "2026-11-18"), "full")
+        self.assertEqual(clock.session_kind(self.PATH, "2026-11-21"), "closed")
+
+    def test_time_is_reported_in_eastern(self):
+        self.assertEqual(clock.now_et("2026-11-18T10:02"), ("2026-11-18", "10:02"))
+
+
+class Reporting(unittest.TestCase):
+    def test_metrics_from_equity_and_exits(self):
+        equity = [("2026-11-17", 100_500.0), ("2026-11-18", 100_200.0), ("2026-11-19", 101_000.0)]
+        lines = [
+            {"action": "ENTER", "symbol": "US.AAA", "leg": "orb", "data": {}},
+            {"action": "EXIT", "symbol": "US.AAA", "leg": "orb", "data": {"pnl": 300.0}},
+            {"action": "EXIT", "symbol": "US.BBB", "leg": "orb", "data": {"pnl": -100.0}},
+        ]
+        report = journal.summarise(equity, lines)
+        self.assertAlmostEqual(report["cumulative_return"], 0.01)
+        self.assertAlmostEqual(report["max_drawdown"], 1 - 100_200 / 100_500)
+        self.assertGreater(report["sharpe_annualised"], 0)
+        self.assertEqual(report["trades"]["hit_rate"], 0.5)
+        self.assertEqual(report["trades"]["expectancy_usd"], 100.0)
+        self.assertEqual(report["trades"]["profit_factor"], 3.0)
+
+    def test_sharpe_is_withheld_for_a_single_session(self):
+        self.assertIsNone(journal.summarise([("2026-11-17", 100_500.0)], [])["sharpe_annualised"])
+
+
+class Scouting(unittest.TestCase):
+    def test_ranks_by_pre_market_activity_and_filters_ineligible(self):
+        snaps = [
+            {"symbol": "US.BIG", "price": 100, "prev_close": 100, "market_cap": 5e9, "pre_market_price": 108, "pre_market_volume": 900_000},
+            {"symbol": "US.MID", "price": 50, "prev_close": 50, "market_cap": 5e9, "pre_market_price": 51, "pre_market_volume": 100_000},
+            {"symbol": "US.TINY", "price": 20, "prev_close": 20, "market_cap": 2e8, "pre_market_price": 25, "pre_market_volume": 900_000},
+        ]
+        result = rank_candidates.run(snaps, STRATEGY["orb"], top=1)
+        self.assertEqual([c["symbol"] for c in result["candidates"]], ["US.BIG"])
+        self.assertEqual({d["symbol"] for d in result["dropped"]}, {"US.MID", "US.TINY"})
+
+
+if __name__ == "__main__":
+    unittest.main()

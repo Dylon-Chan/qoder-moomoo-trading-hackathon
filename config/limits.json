@@ -1,0 +1,37 @@
+{
+  "competition": {
+    "max_single_stock_pct": 0.4,
+    "max_executed_orders_per_day": 200,
+    "max_positions": 100,
+    "min_price": 1.0,
+    "min_market_cap": 500000000,
+    "min_distinct_tickers": 3,
+    "maintenance_margin_long": 0.4,
+    "maintenance_margin_short": 0.5
+  },
+  "design": {
+    "risk_per_trade_pct": 0.0025,
+    "max_position_pct": 0.15,
+    "max_open_positions": 8,
+    "max_gross_exposure_pct": 1.0,
+    "daily_loss_stop_pct": 0.01,
+    "kill_switch_drawdown_pct": 0.04,
+    "max_orders_per_day": 60,
+    "min_price": 5.0,
+    "min_stop_distance_pct": 0.0025,
+    "entry_slippage_pct": 0.001,
+    "flatten_et": "15:50",
+    "flatten_half_day_et": "12:50",
+    "min_liquidity_buffer_pct": 0.2,
+    "entry_windows_et": {
+      "orb": [
+        "09:45",
+        "11:30"
+      ],
+      "spy_close": [
+        "15:30",
+        "15:40"
+      ]
+    }
+  }
+}

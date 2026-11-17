@@ -1,0 +1,226 @@
+{
+  "defaults": {
+    "moomoo_mcp": {
+      "type": "http",
+      "name": "moomoo",
+      "url": "https://mcp.moomoo.com/mcp"
+    },
+    "environment_variables": {
+      "TZ": "America/New_York",
+      "REPO_DIR": "/data/workspace/repo",
+      "STATE_DIR": "/data/workspace/state"
+    },
+    "repo_mount_path": "/data/workspace/repo",
+    "state_mount_path": "/data/workspace/state"
+  },
+  "agents": [
+    {
+      "folder": "analyst",
+      "name": "trader-analyst",
+      "description": "Scouts US stocks in play before the open and writes the day's watchlist. Reads quotes and news only.",
+      "model": {
+        "id": "ultimate",
+        "effort": "medium"
+      },
+      "max_tool_rounds": 60,
+      "builtin_tools": [
+        "Bash",
+        "Read",
+        "Write",
+        "Glob",
+        "Grep"
+      ],
+      "moomoo_tools": [
+        "quote_stock_screen",
+        "quote_market_snapshot",
+        "quote_stock_quote",
+        "quote_stock_basicinfo",
+        "quote_market_state",
+        "quote_trading_days",
+        "news_search",
+        "quote_economic_calendar_hot"
+      ],
+      "skills": [
+        "scout",
+        "journal"
+      ]
+    },
+    {
+      "folder": "strategist",
+      "name": "trader-strategist",
+      "description": "Applies the deterministic entry rules to the watchlist and writes trade proposals. Reads price bars only; never reads news.",
+      "model": {
+        "id": "ultimate",
+        "effort": "medium"
+      },
+      "max_tool_rounds": 60,
+      "builtin_tools": [
+        "Bash",
+        "Read",
+        "Write",
+        "Glob",
+        "Grep"
+      ],
+      "moomoo_tools": [
+        "quote_history_kline",
+        "quote_cur_kline",
+        "quote_stock_quote",
+        "quote_market_snapshot",
+        "quote_market_state"
+      ],
+      "skills": [
+        "signal-rules",
+        "journal"
+      ]
+    },
+    {
+      "folder": "risk-manager",
+      "name": "trader-risk-manager",
+      "description": "Runs the risk-check script on every proposal, then approves, resizes or rejects it. Reads the paper account only.",
+      "model": {
+        "id": "ultimate",
+        "effort": "low"
+      },
+      "max_tool_rounds": 40,
+      "builtin_tools": [
+        "Bash",
+        "Read",
+        "Write",
+        "Glob",
+        "Grep"
+      ],
+      "moomoo_tools": [
+        "sim_trade_account_list",
+        "sim_trade_cash_info",
+        "sim_trade_position_list",
+        "sim_trade_history_order_list",
+        "sim_trade_max_buy_sell",
+        "quote_stock_quote",
+        "quote_market_snapshot",
+        "quote_market_state",
+        "quote_stock_basicinfo"
+      ],
+      "skills": [
+        "risk-check",
+        "journal"
+      ]
+    },
+    {
+      "folder": "executor",
+      "name": "trader-executor",
+      "description": "Re-runs the risk gate, then places approved tickets in the competition paper account with limit orders. The only agent that opens positions.",
+      "model": {
+        "id": "ultimate",
+        "effort": "low"
+      },
+      "max_tool_rounds": 60,
+      "builtin_tools": [
+        "Bash",
+        "Read",
+        "Write",
+        "Glob",
+        "Grep"
+      ],
+      "moomoo_tools": [
+        "sim_trade_account_list",
+        "sim_trade_cash_info",
+        "sim_trade_position_list",
+        "sim_trade_max_buy_sell",
+        "sim_trade_input_order",
+        "sim_trade_modify_order",
+        "sim_trade_cancel_order",
+        "sim_trade_history_order_list",
+        "quote_stock_quote",
+        "quote_market_snapshot"
+      ],
+      "skills": [
+        "execution",
+        "risk-check",
+        "journal"
+      ]
+    },
+    {
+      "folder": "orchestrator",
+      "name": "trader-orchestrator",
+      "description": "Coordinator. Runs Analyst, Strategist, Risk Manager and Executor in order with file hand-offs. Holds no Moomoo tools.",
+      "model": {
+        "id": "ultimate",
+        "effort": "low"
+      },
+      "max_tool_rounds": 40,
+      "builtin_tools": [
+        "Bash",
+        "Read",
+        "Write",
+        "Glob",
+        "Grep"
+      ],
+      "moomoo_tools": [],
+      "skills": [
+        "journal"
+      ],
+      "roster": [
+        "analyst",
+        "strategist",
+        "risk-manager",
+        "executor"
+      ]
+    },
+    {
+      "folder": "watchdog",
+      "name": "trader-watchdog",
+      "description": "Runs every 5 minutes. Enforces stop-losses, the daily loss cap, the kill switch and the end-of-day flatten. May only cancel and close.",
+      "model": {
+        "id": "ultimate",
+        "effort": "low"
+      },
+      "max_tool_rounds": 40,
+      "builtin_tools": [
+        "Bash",
+        "Read",
+        "Write",
+        "Glob",
+        "Grep"
+      ],
+      "moomoo_tools": [
+        "sim_trade_account_list",
+        "sim_trade_cash_info",
+        "sim_trade_position_list",
+        "sim_trade_history_order_list",
+        "sim_trade_max_buy_sell",
+        "sim_trade_cancel_order",
+        "sim_trade_input_order",
+        "quote_stock_quote",
+        "quote_market_snapshot",
+        "quote_market_state"
+      ],
+      "skills": [
+        "risk-check",
+        "execution",
+        "journal"
+      ]
+    },
+    {
+      "folder": "reporter",
+      "name": "trader-reporter",
+      "description": "Writes the end-of-day report from the journal, fills and equity curve. Holds no Moomoo tools.",
+      "model": {
+        "id": "ultimate",
+        "effort": "medium"
+      },
+      "max_tool_rounds": 40,
+      "builtin_tools": [
+        "Bash",
+        "Read",
+        "Write",
+        "Glob",
+        "Grep",
+        "DeliverArtifacts"
+      ],
+      "moomoo_tools": [],
+      "skills": [
+        "journal"
+      ]
+    }
+  ]
+}

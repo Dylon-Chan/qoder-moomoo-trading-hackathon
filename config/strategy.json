@@ -1,0 +1,20 @@
+{
+  "orb": {
+    "opening_range_minutes": 15,
+    "max_candidates": 6,
+    "min_price": 5.0,
+    "min_avg_daily_volume": 1000000,
+    "min_atr": 0.5,
+    "min_market_cap": 500000000,
+    "min_relative_volume": 1.0,
+    "min_opening_volume_share": 0.06,
+    "max_gap_pct": 0.15,
+    "stop_atr_multiple": 0.5,
+    "max_chase_stop_fraction": 0.5,
+    "short_block_day_drop_pct": 0.1
+  },
+  "spy_close": {
+    "symbol": "US.SPY",
+    "stop_pct": 0.003
+  }
+}
