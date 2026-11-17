@@ -9,14 +9,14 @@ Paper trading has market and limit orders only, and order placement is not idemp
 
 ## Before any order
 
-1. Call `sim_trade_account_list`. Find the entry with `account_type` 2 whose `account_id` equals the one in `$REPO_DIR/config/account.json`. Use its `account_id` as `acc_id` and its `market_id` as `market`. If it does not match, stop and log a `HALT`.
+1. Call `sim_trade_account_list`. Find the entry with `account_type` 2 whose `account_id` equals the one in `config/account.json`. Use its `account_id` as `acc_id` and its `market_id` as `market`. If it does not match, stop and log a `HALT`.
 2. Use only `sim_trade_*` tools. Never call a tool whose name starts with `trading_`, `account_` or `crypto_`. Those reach live accounts.
 3. The symbol must start with `US.`.
 
 ## Place one order
 
 1. Take the idempotency key: the ticket's `key` for an entry, or the key your prompt gives for a close.
-2. For an entry, record the stop first. Add the symbol to `$STATE_DIR/plan/<date>.json` as `{"stop_price": ..., "vwap_exit": true}` (`false` for the `spy_close` leg), then commit and push the state repo. The Watchdog closes any position that has no stop on file, so the stop must be published before the order can fill.
+2. For an entry, record the stop first. Add the symbol to `$STATE_DIR/plan/<date>.json` as `{"stop_price": ..., "vwap_exit": true}` (`false` for the `spy_close` leg), before anything else. The Watchdog closes any position that has no stop on file, so the stop must be published before the order can fill.
 3. Call `sim_trade_history_order_list` for today. If an order whose `text` equals the key exists, adopt its `order_id` and skip to step 6.
 4. Call `sim_trade_max_buy_sell` and reduce `qty` if it exceeds what is allowed. For a short entry use `max_sell_short_qty`.
 5. Call `sim_trade_input_order` with `acc_id`, `market`, `symbol`, `order_type` 1 (limit), `order_side` (1 buy, 2 sell), `qty`, `price`, `text` = the key, `order_trade_time_type` 1.

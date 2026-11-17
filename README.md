@@ -20,11 +20,12 @@ All trading is simulated. Do not point these agents at a live account.
 
 Every decision an agent makes about a trade comes from a script, not from the model. The model gathers inputs, runs the script and records the result.
 
-Agents mount this repo read-only for code, config and skills. They write watchlists, tickets, the decision journal and reports to a second repo, started from [state-template](state-template).
+Everything the agents need at run time lives in Qoder Cloud. The rule scripts and their config travel inside the skills. Watchlists, tickets, the decision journal and reports go to a Qoder Memory Store. No GitHub repo is mounted.
 
 - [Architecture](docs/architecture.md) and the [diagram](docs/architecture.drawio)
 - [Strategy](docs/strategy.md): what is traded, the if-then rules, and the evidence
 - [Risk controls](docs/risk-controls.md): every limit and where it is enforced
+- [State](docs/state.md): what the agents store and where
 - [Setup](docs/setup.md): creating the agents on Qoder
 - [Open questions](docs/open-questions.md): what has not been verified live
 
@@ -33,10 +34,9 @@ Agents mount this repo read-only for code, config and skills. They write watchli
 ```
 agents/<name>/     system-prompt.md, generated template.json and README.md
 skills/<name>/     SKILL.md and the scripts that hold the rules
-config/            agents, limits, strategy, calendar, Moomoo tool catalogue
+config/            agents, limits, strategy, calendar, Moomoo tool catalogue (bundled into skills on deploy)
 schedules/         cron schedules
 scripts/           build_templates.py, deploy.py, check_drawio.py
-state-template/    starting contents for the separate state repo the agents write to
 tests/             behaviour tests for the rule scripts
 docs/              design documents and the diagram
 ```

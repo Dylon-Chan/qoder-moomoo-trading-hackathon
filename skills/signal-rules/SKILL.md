@@ -30,7 +30,7 @@ Write the inputs to `market.json` in the shape documented at the top of the scri
 
 ```bash
 python scripts/signal_rules.py --market market.json \
-  --strategy $REPO_DIR/config/strategy.json --calendar $REPO_DIR/config/calendar.json --out signals.json
+  --strategy config/strategy.json --calendar config/calendar.json --out signals.json
 ```
 
 Log one `PROPOSE` journal line per proposal and one `SKIP` line per skipped symbol, copying the script's reason.

@@ -11,6 +11,9 @@ Nothing in this repo has run on Qoder or placed an order. These are the facts th
 | Do child templates keep their own tool limits inside a scheduled coordinator run? | The design depends on it. Qoder documents it for Managed agents only. | Setup check 5. |
 | Does a scheduled coordinator delegate at all? | Qoder says a roster does not force delegation. | Setup check 5. |
 | Does the coordinator's vault reach its children? | Vaults bind to the session. The Orchestrator template enables the vault for that reason, though it declares no Moomoo server. | Setup check 5. |
+| Is a Memory Store write visible to a session started moments later? | The Watchdog reads the Executor's stops this way. The docs say agents can read and write the store, not how fast a write appears elsewhere. | Setup check 1. |
+| Is the Memory Store loaded into the agent's context, or only mounted as files? | The docs say sessions "receive the Store's Memory content automatically" and describe a file mount. If it is also put in context, every run pays for the whole store, and news text the Analyst saved would reach agents with order tools. | Read the first session's transcript in setup check 2. If so, move `.notes.json` files to a second store mounted on the Analyst and Reporter only. |
+| Where do skill files sit inside a session? | The prompts run `scripts/` and `config/` from each skill's own folder and rely on the agent to locate it. | Setup check 2. |
 | Can the vault be connected by OAuth for Forward mode? | The handbook describes it. The Qoder API docs describe the browser flow only for Managed vaults. | Setup step 2. |
 
 ## Affects behaviour
@@ -27,7 +30,6 @@ Nothing in this repo has run on Qoder or placed an order. These are the facts th
 | Is the 100 requests per minute limit shared across Qoder's outbound address? | Agents make few calls. On a rate-limit code they wait and never blindly resend an order. |
 | Schedule timeout | Default is 5 minutes. Each schedule sets its own. The maximum is not documented. |
 | Does Qoder cap `configs` entries per toolset? | Each Moomoo toolset lists all 104 tools. If rejected, list only the allowed ones and test what the default is. |
-| Can an agent push to the default branch of the state repo? | Assumed from the Qoder repo-mount docs. |
 | Which field holds a skill's version in the upload response? | `deploy.py` reads `latest_version`. If absent, templates bind the latest version, which the handbook advises against. Check after the first deploy. |
 | What does one Watchdog run cost in credits? | Not measured. At 84 runs a session this decides whether a 5-minute interval is affordable. |
 | Is `tzdata` needed in the container? | Added to the environment's packages. The scripts fail loudly without a timezone database. |

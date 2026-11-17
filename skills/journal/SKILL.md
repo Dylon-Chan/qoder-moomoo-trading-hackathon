@@ -26,12 +26,6 @@ python scripts/journal.py metrics --state-dir $STATE_DIR --out report.json
 
 Reads `$STATE_DIR/equity.csv` (`date,equity`, one row per session close) and every journal file. Returns daily and cumulative return, annualised Sharpe, maximum drawdown, hit rate, expectancy, profit factor, results per leg, and decision counts.
 
-## Saving state
+## Where state lives
 
-State lives in its own repo at `$STATE_DIR`. After your work:
-
-```bash
-cd $STATE_DIR && git add -A && git commit -m "state: <role> <cycle>" && git pull --rebase && git push
-```
-
-If the push is rejected, pull with rebase and push again. Each agent writes only its own files, so a rebase never conflicts.
+`$STATE_DIR` is a Qoder Memory Store. A file written there is visible to later sessions. There is nothing to commit or push. Each agent writes only its own files, and each file must stay under 100 KB.

@@ -7,11 +7,8 @@
     },
     "environment_variables": {
       "TZ": "America/New_York",
-      "REPO_DIR": "/data/workspace/repo",
-      "STATE_DIR": "/data/workspace/state"
-    },
-    "repo_mount_path": "/data/workspace/repo",
-    "state_mount_path": "/data/workspace/state"
+      "STATE_DIR": "/data/.qoder/awareness/trader"
+    }
   },
   "agents": [
     {

@@ -8,7 +8,8 @@ The source is [architecture.drawio](architecture.drawio), which opens in draw.io
 
 - **One coordinator, four children.** The Orchestrator is a Forward Template with a `multiagent` roster of Analyst, Strategist, Risk Manager and Executor. Qoder allows one level of delegation, so the children cannot delegate further.
 - **Two independent agents.** The Watchdog and the Reporter run on their own schedules. A stuck trading cycle cannot block a stop or the kill switch.
-- **Two repos.** Every scheduled run is a fresh session with no memory. Each agent mounts this repo read-only for code, config and skills, and a second state repo read-write. Each agent commits only the files it owns there.
+- **State in a Qoder Memory Store.** Every scheduled run is a fresh session with no memory. One Memory Store is mounted read-write on all seven templates. See [state](state.md).
+- **Rules inside the skills.** Each skill zip carries its scripts and the config they need, pinned to an uploaded version. No GitHub repo is mounted, and no agent holds a GitHub token.
 - **Hand-offs are files.** A child does not see the coordinator's context. The Orchestrator tells each child which file to read and which to write.
 
 ## Why separate agents
@@ -16,7 +17,7 @@ The source is [architecture.drawio](architecture.drawio), which opens in draw.io
 Qoder fixes tool permissions per template, not per step. A single agent doing everything would hold order tools while reading news. Splitting the roles means:
 
 - the agent that reads untrusted news (Analyst) cannot trade;
-- the agent that decides entries (Strategist) never reads news and cannot trade;
+- the agent that decides entries (Strategist) never calls a news tool and cannot trade. It reads a watchlist of symbols and numbers, and the Analyst keeps news text in a separate notes file;
 - the agent that approves (Risk Manager) cannot place orders;
 - the agent that places orders (Executor) acts only on approved tickets.
 
@@ -39,11 +40,11 @@ Each template lists the Moomoo tools it may call as `always_allow` and every oth
 
 ## What is not isolated
 
-Tool access is isolated per agent. Files are not. Every agent can write anywhere in the state repo, and children in one coordinator session share a filesystem. An agent manipulated through something it read could forge a watchlist, a `signals.json` or a `tickets.json`.
+Tool access is isolated per agent. Files are not. Every agent can write anywhere in the Memory Store, and children in one coordinator session share a filesystem. An agent manipulated through something it read could forge a watchlist, a `signals.json` or a `tickets.json`.
 
 What bounds the damage:
 
-- Code, limits and the account pin are in the read-only repo, so the rules cannot be rewritten.
+- Code, limits and the account pin are inside versioned skills, not in the store. A session can change its own copy, but not what the next session loads.
 - The Executor re-runs the risk gate, so a forged ticket still has to pass every limit: size, exposure, entry window, daily loss stop and kill switch.
 - The Watchdog reads the account directly and closes anything past its stop or past the loss limits.
 
@@ -51,9 +52,9 @@ The worst case is a small, limit-compliant paper trade in an eligible stock the 
 
 ## Timing between sessions
 
-The trading cycle and the Watchdog are separate sessions with separate clones of the state repo. The Executor commits and pushes a position's stop before it sends the order, because the Watchdog closes any position with no stop on file. The Watchdog cancels a symbol's open orders before closing it, so a slow close cannot be sent twice.
+The trading cycle and the Watchdog are separate sessions that share the Memory Store. The Executor writes a position's stop before it sends the order, because the Watchdog closes any position with no stop on file. This relies on a write in one session being visible to a session that starts moments later, which the Qoder docs do not state. It is the first check in [setup](setup.md). If it fails, the fallback that stays inside Qoder and Moomoo is to carry the stop in the order's `text` field, which the Watchdog can read from order history. The Watchdog cancels a symbol's open orders before closing it, so a slow close cannot be sent twice.
 
-Scripts take the time in US Eastern from `zoneinfo` and the session type from `config/calendar.json`. No agent passes a time to a script.
+Scripts take the time in US Eastern from `zoneinfo` and the session type from their bundled `config/calendar.json`. No agent passes a time to a script.
 
 ## Fallback
 
