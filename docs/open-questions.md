@@ -24,7 +24,7 @@ Nothing in this repo has run on Qoder or placed an order. These are the facts th
 | Is there a tool for today's open orders? | None in the catalogue. The Executor uses `sim_trade_history_order_list` and matches orders whose `text` begins with the key. The Watchdog reads the same list to recover stops. Verify it returns same-day orders. |
 | Can a partially filled order be cancelled? | Documented for status 2 only. The Executor logs a failed cancel and the Watchdog closes whatever filled. |
 | What is the default time in force? | Not documented. All positions are closed the same day, and the Watchdog cancels open orders on any halt. |
-| Does a 15-minute bar's time mark its open or its close? | The Strategist takes the 09:30 bar. Check one bar against a chart on day one. |
+| Does a 15-minute bar's time mark its open or its close? | Resolved: close time. The 09:30–09:45 opening range is the bar timestamped 09:45 ET (verified against the daily open and the 5-minute bars). The Strategist takes the first regular-session bar (09:45), not a 09:30 bar. |
 | Is market data real time for this account, including pre-market? | The scout depends on pre-market fields. If they are empty the watchlist is empty and nothing trades. |
 | How large is the historical-bar quota? | Not published. The Strategist fetches daily bars once per symbol per day and reuses them. |
 | Is the 100 requests per minute limit shared across Qoder's outbound address? | Agents make few calls. On a rate-limit code they wait and never blindly resend an order. |

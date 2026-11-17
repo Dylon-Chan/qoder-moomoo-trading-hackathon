@@ -13,7 +13,7 @@ For each symbol in today's watchlist, collect:
 
 | Field | Source |
 |---|---|
-| `opening_bar` | `quote_history_kline`, `ktype` 7 (15-minute), `extended_time` 0, `start` today, `end` tomorrow. Take the 09:30 bar. |
+| `opening_bar` | `quote_history_kline`, `ktype` 7 (15-minute), `extended_time` 0, `start` today, `end` tomorrow. Take the first regular-session bar, timestamped 09:45 ET. Moomoo labels intraday bars by their close time, so the 09:30–09:45 opening range is the 09:45 bar; there is no 09:30 bar. |
 | `daily_bars` | `quote_history_kline`, `ktype` 2, `num` 16. Drop today's bar. Keep 15, oldest first. |
 | `last`, `prev_close`, `day_volume`, `day_turnover` | `quote_stock_quote` for all symbols in one call |
 | `market_cap` | from the watchlist |
@@ -41,4 +41,4 @@ Log one `PROPOSE` journal line per proposal and one `SKIP` line per skipped symb
 
 - Never add, remove or edit a proposal. If you think the script is wrong, log a `NOTE` and leave the output alone.
 - Copy numbers from tool results exactly. Do not round or estimate a missing value. If a value is missing, leave the symbol out and log a `SKIP` with reason `data missing`.
-- Bar times are epoch milliseconds. Convert with the `America/New_York` zone.
+- Bar times are epoch milliseconds. Convert with the `America/New_York` zone. Intraday bars are labelled by their close time, so the opening range (09:30–09:45) is the bar timestamped 09:45, and the first regular-session bar of the day is the opening bar. Never halt because a 09:30-timestamped bar is absent.
