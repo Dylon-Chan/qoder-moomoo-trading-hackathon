@@ -4,6 +4,8 @@ Seven Qoder Cloud Agents that trade a simulated US account for the Moomoo x Qode
 
 All trading is simulated. Do not point these agents at a live account.
 
+![Architecture: schedules trigger an orchestrator with four child agents, plus a watchdog and a reporter, all reaching the Moomoo MCP](docs/architecture.png)
+
 ## How it works
 
 | Agent | Triggered by | Does | Moomoo access |
@@ -57,6 +59,10 @@ uv run --no-project --python 3.12 python scripts/deploy.py apply --dry-run
 
 ```bash
 uv run --no-project --python 3.12 python scripts/check_drawio.py docs/architecture.drawio
+```
+
+```bash
+uv run --no-project --python 3.12 python scripts/render_drawio.py docs/architecture.drawio docs/architecture.png
 ```
 
 ## Status

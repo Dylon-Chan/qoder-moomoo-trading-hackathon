@@ -1,6 +1,8 @@
 # Architecture
 
-Open [architecture.drawio](architecture.drawio) in draw.io or at app.diagrams.net.
+![Architecture diagram](architecture.png)
+
+The source is [architecture.drawio](architecture.drawio), which opens in draw.io or at app.diagrams.net. After editing it, regenerate the image with `scripts/render_drawio.py`.
 
 ## Shape
 
