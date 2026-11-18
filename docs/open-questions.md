@@ -11,7 +11,7 @@ Nothing in this repo has run on Qoder or placed an order. These are the facts th
 | Do child templates keep their own tool limits inside a scheduled coordinator run? | The design depends on it. Qoder documents it for Managed agents only. | Setup check 5. |
 | Does a scheduled coordinator delegate at all? | Qoder says a roster does not force delegation. | Setup check 5. |
 | Does the coordinator's vault reach its children? | Vaults bind to the session. The Orchestrator template enables the vault for that reason, though it declares no Moomoo server. | Setup check 5. |
-| Is a Memory Store write visible to a session started moments later? | The Watchdog reads the Executor's stops this way. The docs say agents can read and write the store, not how fast a write appears elsewhere. | Setup check 1. |
+| Is a Memory Store write visible to a session started moments later? | Resolved: only the Write tool persists a file; a Bash or script write is session-local and lost at session end. Agents re-persist script outputs with the Write tool, and stops also ride in the entry order's `text`. | Setup check 1 verifies the Write-tool path. |
 | Is the Memory Store loaded into the agent's context, or only mounted as files? | The docs say sessions "receive the Store's Memory content automatically" and describe a file mount. If it is also put in context, every run pays for the whole store, and news text the Analyst saved would reach agents with order tools. | Read the first session's transcript in setup check 2. If so, move `.notes.json` files to a second store mounted on the Analyst and Reporter only. |
 | Where do skill files sit inside a session? | The prompts run `scripts/` and `config/` from each skill's own folder and rely on the agent to locate it. | Setup check 2. |
 | Can the vault be connected by OAuth for Forward mode? | The handbook describes it. The Qoder API docs describe the browser flow only for Managed vaults. | Setup step 2. |
@@ -21,10 +21,10 @@ Nothing in this repo has run on Qoder or placed an order. These are the facts th
 | Question | Current handling |
 |---|---|
 | Does a sell with no position open a short in the paper account? | The Executor sells to open a short. If rejected, it logs the rejection and Leg 1 becomes long-only. |
-| Is there a tool for today's open orders? | None in the catalogue. The Executor uses `sim_trade_history_order_list` and matches on the `text` key. Verify it returns same-day orders. |
+| Is there a tool for today's open orders? | None in the catalogue. The Executor uses `sim_trade_history_order_list` and matches orders whose `text` begins with the key. The Watchdog reads the same list to recover stops. Verify it returns same-day orders. |
 | Can a partially filled order be cancelled? | Documented for status 2 only. The Executor logs a failed cancel and the Watchdog closes whatever filled. |
 | What is the default time in force? | Not documented. All positions are closed the same day, and the Watchdog cancels open orders on any halt. |
-| Does a 15-minute bar's time mark its open or its close? | The Strategist takes the 09:30 bar. Check one bar against a chart on day one. |
+| Does a 15-minute bar's time mark its open or its close? | Resolved: close time. The 09:30–09:45 opening range is the bar timestamped 09:45 ET (verified against the daily open and the 5-minute bars). The Strategist takes the first regular-session bar (09:45), not a 09:30 bar. |
 | Is market data real time for this account, including pre-market? | The scout depends on pre-market fields. If they are empty the watchlist is empty and nothing trades. |
 | How large is the historical-bar quota? | Not published. The Strategist fetches daily bars once per symbol per day and reuses them. |
 | Is the 100 requests per minute limit shared across Qoder's outbound address? | Agents make few calls. On a rate-limit code they wait and never blindly resend an order. |

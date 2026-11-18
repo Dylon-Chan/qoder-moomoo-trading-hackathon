@@ -5,7 +5,7 @@ Runs the risk-check script on every proposal, then approves, resizes or rejects 
 | Setting | Value |
 |---|---|
 | Qoder template name | `trader-risk-manager` |
-| Model | `ultimate`, effort `low` |
+| Model | `qmodel_latest`, effort `low` |
 | Max tool rounds | 40 |
 | MCP server | `moomoo` at `https://mcp.moomoo.com/mcp` |
 | Role in multi-agent | Child or standalone |

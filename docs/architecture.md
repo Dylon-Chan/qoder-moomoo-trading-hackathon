@@ -8,7 +8,7 @@ The source is [architecture.drawio](architecture.drawio), which opens in draw.io
 
 - **One coordinator, four children.** The Orchestrator is a Forward Template with a `multiagent` roster of Analyst, Strategist, Risk Manager and Executor. Qoder allows one level of delegation, so the children cannot delegate further.
 - **Two independent agents.** The Watchdog and the Reporter run on their own schedules. A stuck trading cycle cannot block a stop or the kill switch.
-- **State in a Qoder Memory Store.** Every scheduled run is a fresh session with no memory. One Memory Store is mounted read-write on all seven templates. See [state](state.md).
+- **State in a Qoder Memory Store.** Every scheduled run is a fresh session with no memory. One Memory Store is mounted read-write on all seven templates; agents persist files with the Write tool. See [state](state.md).
 - **Rules inside the skills.** Each skill zip carries its scripts and the config they need, pinned to an uploaded version. No GitHub repo is mounted, and no agent holds a GitHub token.
 - **Hand-offs are files.** A child does not see the coordinator's context. The Orchestrator tells each child which file to read and which to write.
 
@@ -28,7 +28,7 @@ Each template lists the Moomoo tools it may call as `always_allow` and every oth
 1. **Scout, 09:00 ET.** Analyst screens liquid US stocks, ranks them by pre-market activity, adds the catalyst, and writes the watchlist.
 2. **Entries, 09:47 to 11:15 ET, every 15 minutes.** Strategist runs `signal_rules.py`. If there are no proposals the cycle ends. Otherwise the Risk Manager runs `risk_check.py`, and the Executor places what was approved.
 3. **SPY leg, 15:30 ET.** The same three steps for the SPY last-half-hour trade.
-4. **Watchdog, every 5 minutes, 09:30 to 16:00 ET.** Runs `stop_check.py` and closes what it says to close. Flattens everything at 15:50, or 12:50 on a half day.
+4. **Watchdog, 09:00 to 15:55 ET.** Runs `stop_check.py` and closes what it says to close. Four schedules cover the day: a 15-minute base (`*/15 9-15`), a denser morning fill from 09:05 to 11:55, and dedicated flatten runs at 15:50 and 15:55 — or 12:50 and 12:55 on the half day — so the end-of-day flatten always fires.
 5. **Report, 16:20 ET.** Reporter appends the day's equity, computes metrics, and writes the report.
 
 ## What makes an Orchestrator mistake harmless
@@ -52,7 +52,9 @@ The worst case is a small, limit-compliant paper trade in an eligible stock the 
 
 ## Timing between sessions
 
-The trading cycle and the Watchdog are separate sessions that share the Memory Store. The Executor writes a position's stop before it sends the order, because the Watchdog closes any position with no stop on file. This relies on a write in one session being visible to a session that starts moments later, which the Qoder docs do not state. It is the first check in [setup](setup.md). If it fails, the fallback that stays inside Qoder and Moomoo is to carry the stop in the order's `text` field, which the Watchdog can read from order history. The Watchdog cancels a symbol's open orders before closing it, so a slow close cannot be sent twice.
+The trading cycle and the Watchdog are separate sessions that share the Memory Store. Only the Write tool persists a file to the store; a Bash or script write is session-local and is lost when the session ends (see [state](state.md)). Each agent therefore re-persists its script outputs with the Write tool, which writes through to the store immediately. The Executor writes a position's stop to the plan file before it sends the order, because the Watchdog closes any position with no stop on file.
+
+As a fallback that stays inside Qoder and Moomoo, the stop also rides in the entry order's `text` field (`<key> stop=<price> vwap=<0|1>`). The Watchdog runs `stops_from_orders.py` to merge those stops with the plan file, so a stop reaches it even if the plan file did not persist. The Watchdog cancels a symbol's open orders before closing it, so a slow close cannot be sent twice.
 
 Scripts take the time in US Eastern from `zoneinfo` and the session type from their bundled `config/calendar.json`. No agent passes a time to a script.
 

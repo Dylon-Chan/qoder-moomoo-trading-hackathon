@@ -5,7 +5,7 @@ Re-runs the risk gate, then places approved tickets in the competition paper acc
 | Setting | Value |
 |---|---|
 | Qoder template name | `trader-executor` |
-| Model | `ultimate`, effort `low` |
+| Model | `qmodel_latest`, effort `low` |
 | Max tool rounds | 60 |
 | MCP server | `moomoo` at `https://mcp.moomoo.com/mcp` |
 | Role in multi-agent | Child or standalone |

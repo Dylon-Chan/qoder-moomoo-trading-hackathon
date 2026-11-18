@@ -1,18 +1,24 @@
+import datetime
 import json
 import pathlib
 import sys
+import tempfile
+import types
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 for skill in ("risk-check", "signal-rules", "journal", "scout"):
     sys.path.insert(0, str(ROOT / "skills" / skill / "scripts"))
 
+import bar_close
 import clock
 import journal
+import opening_history
 import rank_candidates
 import risk_check
 import signal_rules
 import stop_check
+import stops_from_orders
 
 LIMITS = json.loads((ROOT / "config" / "limits.json").read_text())
 STRATEGY = json.loads((ROOT / "config" / "strategy.json").read_text())
@@ -118,11 +124,49 @@ class Watchdog(unittest.TestCase):
         self.assertTrue(result["set_kill_switch"])
         self.assertEqual(len(result["closes"]), 1)
 
-    def test_vwap_exit_only_on_the_half_hour(self):
+    def test_vwap_exit_fires_in_the_first_ten_minutes_of_each_half_hour(self):
         position = self.LONG | {"vwap": 99.0}
         plan = {"US.AAA": {"stop_price": 90.0, "vwap_exit": True}}
-        self.assertEqual(watch([position], plan, now="10:30")["closes"][0]["reason"], "price crossed VWAP against the position")
-        self.assertEqual(watch([position], plan, now="10:35")["closes"], [])
+        for now in ("10:00", "10:03", "10:30", "10:31"):
+            self.assertEqual(watch([position], plan, now=now)["closes"][0]["reason"],
+                             "price crossed VWAP against the position", now)
+        for now in ("10:15", "10:45"):
+            self.assertEqual(watch([position], plan, now=now)["closes"], [], now)
+
+
+class StopsFromOrders(unittest.TestCase):
+    ENTRY = {"symbol": "NVDA", "text": "2026-11-18T10:00-US.NVDA-orb stop=146.30 vwap=1", "side": 1, "status": 6}
+
+    def test_recovers_stop_and_vwap_from_entry_text(self):
+        plan = stops_from_orders.run([self.ENTRY], {})
+        self.assertEqual(plan, {"US.NVDA": {"stop_price": 146.30, "vwap_exit": True}})
+
+    def test_spy_close_leg_carries_vwap_false(self):
+        order = {"symbol": "SPY", "text": "c-US.SPY-spy_close stop=599.70 vwap=0"}
+        self.assertEqual(stops_from_orders.run([order], {})["US.SPY"], {"stop_price": 599.70, "vwap_exit": False})
+
+    def test_plan_file_wins_over_order_text(self):
+        plan = {"US.NVDA": {"stop_price": 145.0, "vwap_exit": True}}
+        self.assertEqual(stops_from_orders.run([self.ENTRY], plan)["US.NVDA"]["stop_price"], 145.0)
+
+    def test_order_text_fills_a_symbol_missing_from_the_plan(self):
+        plan = {"US.AAA": {"stop_price": 98.5, "vwap_exit": True}}
+        result = stops_from_orders.run([self.ENTRY], plan)
+        self.assertEqual(set(result), {"US.AAA", "US.NVDA"})
+
+    def test_close_orders_without_a_stop_are_ignored(self):
+        close = {"symbol": "NVDA", "text": "wd-2026-11-18-US.NVDA-1030", "side": 2}
+        self.assertEqual(stops_from_orders.run([close], {}), {})
+
+    def test_accepts_the_full_tool_result_shape(self):
+        result = {"ret_code": 0, "data": {"orders": [self.ENTRY]}}
+        self.assertEqual(stops_from_orders.run(result, {}), {"US.NVDA": {"stop_price": 146.30, "vwap_exit": True}})
+
+    def test_recovered_stop_drives_the_watchdog(self):
+        plan = stops_from_orders.run([self.ENTRY], {})
+        position = {"symbol": "US.NVDA", "qty": 100, "cur_price": 146.0}
+        result = stop_check.run(account(positions=[position]), plan, LIMITS, "10:05", False)
+        self.assertEqual(result["closes"][0]["reason"], "stop hit")
 
 
 def stock(**overrides):
@@ -220,6 +264,33 @@ class Reporting(unittest.TestCase):
         self.assertIsNone(journal.summarise([("2026-11-17", 100_500.0)], [])["sharpe_annualised"])
 
 
+    def test_closing_equity_is_the_watchdogs_last_total_asset(self):
+        lines = [
+            {"ts_et": "2026-11-17T15:46", "agent": "watchdog", "data": {"total_asset": 100406.55}},
+            {"ts_et": "2026-11-17T15:56", "agent": "watchdog", "data": {"total_asset": 100345.186}},
+            {"ts_et": "2026-11-17T15:51", "agent": "watchdog", "data": {"qty": 142}},
+            {"ts_et": "2026-11-17T16:00", "agent": "trader-risk-manager", "data": {"total_asset": 1.0}},
+        ]
+        self.assertEqual(journal.closing_equity(lines), 100345.186)
+        self.assertIsNone(journal.closing_equity(lines[2:]))
+
+    def test_equity_command_backfills_and_is_safe_to_rerun(self):
+        with tempfile.TemporaryDirectory() as folder:
+            state = pathlib.Path(folder)
+            for date, agent, value in (("2026-11-17", "watchdog", 100345.186), ("2026-11-18", "trader-watchdog", 100100.0)):
+                (state / "journal" / date).mkdir(parents=True)
+                (state / "journal" / date / f"{agent}.jsonl").write_text(
+                    "not json\n" + json.dumps({"ts_et": date, "agent": agent, "data": {"total_asset": value}}) + "\n")
+            for _ in range(2):
+                journal.equity(types.SimpleNamespace(state_dir=folder))
+            self.assertEqual(journal.read_equity(folder), [("2026-11-17", 100345.186), ("2026-11-18", 100100.0)])
+
+    def test_metrics_work_before_any_equity_row_exists(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(journal.read_equity(folder), [])
+        self.assertEqual(journal.summarise([], [])["sessions"], 0)
+
+
 class Scouting(unittest.TestCase):
     def test_ranks_by_pre_market_activity_and_filters_ineligible(self):
         snaps = [
@@ -230,6 +301,102 @@ class Scouting(unittest.TestCase):
         result = rank_candidates.run(snaps, STRATEGY["orb"], top=1)
         self.assertEqual([c["symbol"] for c in result["candidates"]], ["US.BIG"])
         self.assertEqual({d["symbol"] for d in result["dropped"]}, {"US.MID", "US.TINY"})
+
+
+def kbar(date_str, hhmm, volume):
+    moment = datetime.datetime.fromisoformat(f"{date_str}T{hhmm}:00").replace(tzinfo=opening_history.ET)
+    return {"time_key": int(moment.timestamp() * 1000), "volume": volume}
+
+
+class SpyTenOClock(unittest.TestCase):
+    def test_reads_the_close_of_todays_1000_bar(self):
+        bars = [dict(kbar("2026-11-17", "10:00", 1), close=739.33), dict(kbar("2026-11-18", "09:45", 1), close=700.0),
+                dict(kbar("2026-11-18", "10:00", 1), close=701.5), dict(kbar("2026-11-18", "10:15", 1), close=702.0)]
+        self.assertEqual(bar_close.close_at({"data": {"kline_list": bars}}, "2026-11-18", "10:00"), 701.5)
+
+    def test_a_missing_bar_is_never_guessed(self):
+        bars = [dict(kbar("2026-11-18", "09:45", 1), close=700.0)]
+        self.assertIsNone(bar_close.close_at(bars, "2026-11-18", "10:00"))
+
+
+class OpeningHistory(unittest.TestCase):
+    def test_takes_only_the_0945_opening_bar_oldest_first(self):
+        bars = [
+            kbar("2026-11-16", "09:35", 100), kbar("2026-11-16", "09:45", 200), kbar("2026-11-16", "10:00", 300),
+            kbar("2026-11-17", "09:45", 400), kbar("2026-11-17", "10:00", 500),
+        ]
+        self.assertEqual(opening_history.opening_volumes(bars), [200, 400])
+
+    def test_skips_days_without_a_usable_opening_bar(self):
+        bars = [kbar("2026-11-16", "09:45", 200), kbar("2026-11-17", "09:45", 0), kbar("2026-11-17", "10:00", 500)]
+        self.assertEqual(opening_history.opening_volumes(bars), [200])
+
+    def test_limits_to_the_most_recent_days(self):
+        bars = [kbar(f"2026-10-{day:02d}", "09:45", day) for day in range(1, 17)]
+        self.assertEqual(opening_history.opening_volumes(bars, days=14), list(range(3, 17)))
+
+    def test_accepts_the_full_tool_result_shape(self):
+        payload = {"ret_code": 0, "data": {"kline_list": [kbar("2026-11-17", "09:45", 400)]}}
+        self.assertEqual(opening_history.opening_volumes(payload), [400])
+
+
+def cron_field(field, lo, hi):
+    values = set()
+    for part in field.split(","):
+        base, _, step = part.partition("/")
+        step = int(step) if step else 1
+        if base == "*":
+            start, end = lo, hi
+        elif "-" in base:
+            start, end = (int(x) for x in base.split("-"))
+        else:
+            start = end = int(base)
+        values.update(range(start, end + 1, step))
+    return values
+
+
+def cron_runs_on(cron, date):
+    minute, hour, dom, month, dow = cron.split()
+    if date.month not in cron_field(month, 1, 12):
+        return []
+    dom_match = date.day in cron_field(dom, 1, 31)
+    dow_match = ((date.weekday() + 1) % 7) in cron_field(dow, 0, 6)
+    day_ok = (dom_match or dow_match) if dom != "*" and dow != "*" else (dom_match and dow_match)
+    if not day_ok:
+        return []
+    return [h * 60 + m for h in sorted(cron_field(hour, 0, 23)) for m in sorted(cron_field(minute, 0, 59))]
+
+
+class WatchdogScheduleCoverage(unittest.TestCase):
+    """The Watchdog schedules must produce a run at or after the flatten time, so positions never hold overnight."""
+
+    @classmethod
+    def setUpClass(cls):
+        schedules = json.loads((ROOT / "schedules" / "schedules.json").read_text())
+        cls.crons = [s["cron"] for s in schedules if s["template"] == "watchdog"]
+        calendar = json.loads((ROOT / "config" / "calendar.json").read_text())
+        half, closed = set(calendar["half_days"]), set(calendar["closed"])
+        cls.full_day = datetime.date.fromisoformat(next(d for d in calendar["sessions"] if d not in half and d not in closed))
+        cls.half_day = datetime.date.fromisoformat(calendar["half_days"][0])
+
+    def runs(self, date):
+        return sorted(r for cron in self.crons for r in cron_runs_on(cron, date))
+
+    @staticmethod
+    def minutes(hhmm):
+        return int(hhmm[:2]) * 60 + int(hhmm[3:])
+
+    def test_full_day_runs_at_or_after_flatten_and_before_16(self):
+        flatten = self.minutes(LIMITS["design"]["flatten_et"])
+        runs = self.runs(self.full_day)
+        self.assertTrue(any(flatten <= r < 16 * 60 for r in runs),
+                        f"no Watchdog run at/after flatten_et and before 16:00 on {self.full_day}: {runs}")
+
+    def test_half_day_runs_at_or_after_flatten_and_before_13(self):
+        flatten = self.minutes(LIMITS["design"]["flatten_half_day_et"])
+        runs = self.runs(self.half_day)
+        self.assertTrue(any(flatten <= r < 13 * 60 for r in runs),
+                        f"no Watchdog run at/after flatten_half_day_et and before 13:00 on {self.half_day}: {runs}")
 
 
 if __name__ == "__main__":

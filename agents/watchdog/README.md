@@ -1,18 +1,21 @@
 # trader-watchdog
 
-Runs every 5 minutes. Enforces stop-losses, the daily loss cap, the kill switch and the end-of-day flatten. May only cancel and close.
+Runs every 15 minutes. Enforces stop-losses, the daily loss cap, the kill switch and the end-of-day flatten. May only cancel and close.
 
 | Setting | Value |
 |---|---|
 | Qoder template name | `trader-watchdog` |
-| Model | `ultimate`, effort `low` |
+| Model | `qmodel_latest`, effort `low` |
 | Max tool rounds | 40 |
 | MCP server | `moomoo` at `https://mcp.moomoo.com/mcp` |
 | Role in multi-agent | Child or standalone |
 
 ## Triggers
 
-- `trader-watchdog`: cron `*/5 9-15 * * 1-5` (America/New_York), message "Run the watchdog check."
+- `trader-watchdog`: cron `*/15 9-15 * * 1-5` (America/New_York), message "Run the watchdog check."
+- `trader-watchdog-morning`: cron `5,10,20,25,35,40,50,55 9-11 * * 1-5` (America/New_York), message "Run the watchdog check."
+- `trader-watchdog-flatten`: cron `50,55 15 * * 1-5` (America/New_York), message "Run the watchdog check."
+- `trader-watchdog-flatten-half`: cron `50,55 12 27 11 *` (America/New_York), message "Run the watchdog check."
 
 ## Built-in tools
 

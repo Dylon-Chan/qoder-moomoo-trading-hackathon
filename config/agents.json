@@ -75,7 +75,7 @@
       "name": "trader-risk-manager",
       "description": "Runs the risk-check script on every proposal, then approves, resizes or rejects it. Reads the paper account only.",
       "model": {
-        "id": "ultimate",
+        "id": "qmodel_latest",
         "effort": "low"
       },
       "max_tool_rounds": 40,
@@ -107,7 +107,7 @@
       "name": "trader-executor",
       "description": "Re-runs the risk gate, then places approved tickets in the competition paper account with limit orders. The only agent that opens positions.",
       "model": {
-        "id": "ultimate",
+        "id": "qmodel_latest",
         "effort": "low"
       },
       "max_tool_rounds": 60,
@@ -141,7 +141,7 @@
       "name": "trader-orchestrator",
       "description": "Coordinator. Runs Analyst, Strategist, Risk Manager and Executor in order with file hand-offs. Holds no Moomoo tools.",
       "model": {
-        "id": "ultimate",
+        "id": "qmodel_latest",
         "effort": "low"
       },
       "max_tool_rounds": 40,
@@ -166,9 +166,9 @@
     {
       "folder": "watchdog",
       "name": "trader-watchdog",
-      "description": "Runs every 5 minutes. Enforces stop-losses, the daily loss cap, the kill switch and the end-of-day flatten. May only cancel and close.",
+      "description": "Runs every 15 minutes. Enforces stop-losses, the daily loss cap, the kill switch and the end-of-day flatten. May only cancel and close.",
       "model": {
-        "id": "ultimate",
+        "id": "qmodel_latest",
         "effort": "low"
       },
       "max_tool_rounds": 40,

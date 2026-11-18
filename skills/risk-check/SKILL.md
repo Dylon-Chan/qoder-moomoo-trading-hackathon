@@ -33,10 +33,18 @@ Log one `APPROVE` line per ticket and one `REJECT` line per rejection, with the 
 
 ## Watch positions (Watchdog)
 
-Add `vwap` to each position (`day_turnover / day_volume` from `quote_stock_quote`), then:
+Add `vwap` to each position (`day_turnover / day_volume` from `quote_stock_quote`).
+
+Recover stops that may not have reached the plan file. Call `sim_trade_history_order_list` for today, save the result to `orders.json`, then merge it with the plan file:
 
 ```bash
-python scripts/stop_check.py --account account.json --plan $STATE_DIR/plan/<date>.json \
+python scripts/stops_from_orders.py --orders orders.json --plan $STATE_DIR/plan/<date>.json --out plan.json
+```
+
+The plan file wins where present; stops carried in entry orders' `text` fill any symbol missing from it. Then:
+
+```bash
+python scripts/stop_check.py --account account.json --plan plan.json \
   --limits config/limits.json --calendar config/calendar.json --out actions.json
 ```
 
