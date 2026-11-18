@@ -20,6 +20,14 @@ Actions: `SCOUT`, `PROPOSE`, `SKIP`, `APPROVE`, `REJECT`, `ENTER`, `EXIT`, `CANC
 
 Each agent writes only its own file, `$STATE_DIR/journal/<date>/<agent>.jsonl`. Never edit another agent's file or an earlier line.
 
+## Equity curve
+
+```bash
+python scripts/journal.py equity --state-dir $STATE_DIR
+```
+
+Sets one `date,equity` row per session in `$STATE_DIR/equity.csv`, taken from the Watchdog's last journal line that carries `total_asset`. It fills earlier missing days and is safe to re-run. It prints `missing`, the dates whose Watchdog journal has no `total_asset`. Persist `equity.csv` with the Write tool afterwards.
+
 ## Metrics
 
 ```bash

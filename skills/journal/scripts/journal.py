@@ -2,6 +2,7 @@
 
     python journal.py log --state-dir $STATE_DIR --agent executor --action ENTER \
         --symbol US.NVDA --leg orb --reason "ticket approved" --data '{"qty": 100, "fill": 146.3}'
+    python journal.py equity --state-dir $STATE_DIR
     python journal.py metrics --state-dir $STATE_DIR --out report.json
 
 Each agent appends to its own file, <state-dir>/journal/<date>/<agent>.jsonl, so
@@ -21,6 +22,7 @@ import zoneinfo
 ACTIONS = ["SCOUT", "PROPOSE", "SKIP", "APPROVE", "REJECT", "ENTER", "EXIT", "CANCEL", "HALT", "KILL_SWITCH", "NOTE"]
 NEW_YORK = zoneinfo.ZoneInfo("America/New_York")
 START_EQUITY = 100_000.0
+WATCHDOG = "watchdog"
 
 
 def log(args):
@@ -42,8 +44,54 @@ def log(args):
 
 
 def read_equity(state_dir):
-    with (pathlib.Path(state_dir) / "equity.csv").open() as handle:
+    path = pathlib.Path(state_dir) / "equity.csv"
+    if not path.exists():
+        return []
+    with path.open() as handle:
         return [(row["date"], float(row["equity"])) for row in csv.DictReader(handle)]
+
+
+def closing_equity(lines):
+    """total_asset from the Watchdog's latest journal line that carries one, or None."""
+    closing = None
+    for line in sorted(lines, key=lambda line: str(line.get("ts_et"))):
+        data = line.get("data")
+        if str(line.get("agent", "")).endswith(WATCHDOG) and isinstance(data, dict) \
+                and isinstance(data.get("total_asset"), (int, float)):
+            closing = float(data["total_asset"])
+    return closing
+
+
+def parse_lines(text):
+    """Journal lines that parse as JSON objects. A damaged line is skipped, not fatal."""
+    lines = []
+    for row in text.splitlines():
+        try:
+            line = json.loads(row)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(line, dict):
+            lines.append(line)
+    return lines
+
+
+def equity(args):
+    """Set one equity.csv row per session from the Watchdog journals. Safe to re-run; fills earlier missing days."""
+    state_dir = pathlib.Path(args.state_dir)
+    rows = dict(read_equity(state_dir))
+    by_date = {}
+    for path in sorted((state_dir / "journal").glob(f"*/*{WATCHDOG}.jsonl")):
+        by_date.setdefault(path.parent.name, []).extend(parse_lines(path.read_text()))
+    missing = []
+    for date, lines in by_date.items():
+        closing = closing_equity(lines)
+        if closing is None:
+            missing.append(date)
+        else:
+            rows[date] = closing
+    text = "\n".join(["date,equity"] + [f"{date},{rows[date]}" for date in sorted(rows)]) + "\n"
+    (state_dir / "equity.csv").write_text(text)
+    print(json.dumps({"equity_csv": str(state_dir / "equity.csv"), "rows": len(rows), "missing": missing}))
 
 
 def read_journal(state_dir):
@@ -109,6 +157,9 @@ def main():
     log_parser.add_argument("--reason", required=True)
     log_parser.add_argument("--data", default="{}")
     log_parser.set_defaults(run=log)
+    equity_parser = commands.add_parser("equity")
+    equity_parser.add_argument("--state-dir", required=True)
+    equity_parser.set_defaults(run=equity)
     metrics_parser = commands.add_parser("metrics")
     metrics_parser.add_argument("--state-dir", required=True)
     metrics_parser.add_argument("--out", required=True)

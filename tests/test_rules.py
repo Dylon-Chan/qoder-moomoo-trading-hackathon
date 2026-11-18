@@ -2,12 +2,15 @@ import datetime
 import json
 import pathlib
 import sys
+import tempfile
+import types
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 for skill in ("risk-check", "signal-rules", "journal", "scout"):
     sys.path.insert(0, str(ROOT / "skills" / skill / "scripts"))
 
+import bar_close
 import clock
 import journal
 import opening_history
@@ -261,6 +264,33 @@ class Reporting(unittest.TestCase):
         self.assertIsNone(journal.summarise([("2026-11-17", 100_500.0)], [])["sharpe_annualised"])
 
 
+    def test_closing_equity_is_the_watchdogs_last_total_asset(self):
+        lines = [
+            {"ts_et": "2026-11-17T15:46", "agent": "watchdog", "data": {"total_asset": 100406.55}},
+            {"ts_et": "2026-11-17T15:56", "agent": "watchdog", "data": {"total_asset": 100345.186}},
+            {"ts_et": "2026-11-17T15:51", "agent": "watchdog", "data": {"qty": 142}},
+            {"ts_et": "2026-11-17T16:00", "agent": "trader-risk-manager", "data": {"total_asset": 1.0}},
+        ]
+        self.assertEqual(journal.closing_equity(lines), 100345.186)
+        self.assertIsNone(journal.closing_equity(lines[2:]))
+
+    def test_equity_command_backfills_and_is_safe_to_rerun(self):
+        with tempfile.TemporaryDirectory() as folder:
+            state = pathlib.Path(folder)
+            for date, agent, value in (("2026-11-17", "watchdog", 100345.186), ("2026-11-18", "trader-watchdog", 100100.0)):
+                (state / "journal" / date).mkdir(parents=True)
+                (state / "journal" / date / f"{agent}.jsonl").write_text(
+                    "not json\n" + json.dumps({"ts_et": date, "agent": agent, "data": {"total_asset": value}}) + "\n")
+            for _ in range(2):
+                journal.equity(types.SimpleNamespace(state_dir=folder))
+            self.assertEqual(journal.read_equity(folder), [("2026-11-17", 100345.186), ("2026-11-18", 100100.0)])
+
+    def test_metrics_work_before_any_equity_row_exists(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(journal.read_equity(folder), [])
+        self.assertEqual(journal.summarise([], [])["sessions"], 0)
+
+
 class Scouting(unittest.TestCase):
     def test_ranks_by_pre_market_activity_and_filters_ineligible(self):
         snaps = [
@@ -276,6 +306,17 @@ class Scouting(unittest.TestCase):
 def kbar(date_str, hhmm, volume):
     moment = datetime.datetime.fromisoformat(f"{date_str}T{hhmm}:00").replace(tzinfo=opening_history.ET)
     return {"time_key": int(moment.timestamp() * 1000), "volume": volume}
+
+
+class SpyTenOClock(unittest.TestCase):
+    def test_reads_the_close_of_todays_1000_bar(self):
+        bars = [dict(kbar("2026-11-17", "10:00", 1), close=739.33), dict(kbar("2026-11-18", "09:45", 1), close=700.0),
+                dict(kbar("2026-11-18", "10:00", 1), close=701.5), dict(kbar("2026-11-18", "10:15", 1), close=702.0)]
+        self.assertEqual(bar_close.close_at({"data": {"kline_list": bars}}, "2026-11-18", "10:00"), 701.5)
+
+    def test_a_missing_bar_is_never_guessed(self):
+        bars = [dict(kbar("2026-11-18", "09:45", 1), close=700.0)]
+        self.assertIsNone(bar_close.close_at(bars, "2026-11-18", "10:00"))
 
 
 class OpeningHistory(unittest.TestCase):

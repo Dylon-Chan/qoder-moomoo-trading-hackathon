@@ -23,7 +23,14 @@ Fetch `daily_bars`, `opening_bar` and `opening_volume_history` once per day and 
 
 ## Leg `spy_close`: SPY last half hour, 15:30 ET
 
-Collect `prev_close`, `price_1000` (the SPY price at 10:00, saved by the 10:00 cycle) and `last` for `US.SPY`. The script skips this leg on a half day.
+Collect for `US.SPY`:
+
+| Field | Source |
+|---|---|
+| `prev_close`, `last` | `quote_stock_quote` |
+| `price_1000` | `quote_history_kline`, `ktype` 7 (15-minute), `extended_time` 0, `start` today, `end` tomorrow. Save the response to `spy_today.json`, then run `python scripts/bar_close.py --kline spy_today.json --date <date> --time 10:00 --out spy_1000.json` and copy its `price_1000`. This is the close of the bar timestamped 10:00 ET. |
+
+No earlier cycle saves `price_1000`; always read it from today's bars. If `bar_close.py` fails, log a `HALT`. The script skips this leg on a half day.
 
 ## Run
 
