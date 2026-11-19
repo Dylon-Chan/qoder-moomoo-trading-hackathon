@@ -1,0 +1,1309 @@
+{
+ "source": "api.nasdaq.com/api/calendar/earnings?date=YYYY-MM-DD, pulled 2026-11-19 from my machine; Nasdaq times are projections; mcap >= 0.5B only",
+ "by_report_date": {
+  "2026-11-17": [
+   {
+    "symbol": "NVDA",
+    "name": "NVIDIA Corporation",
+    "mcap_b": 3746.59,
+    "time": "not-supplied",
+    "eps_est": "$2.47",
+    "n_est": "14"
+   },
+   {
+    "symbol": "HD",
+    "name": "Home Depot, Inc. (The)",
+    "mcap_b": 338.23,
+    "time": "not-supplied",
+    "eps_est": "$3.86",
+    "n_est": "11"
+   },
+   {
+    "symbol": "DIS",
+    "name": "Walt Disney Company (The)",
+    "mcap_b": 201.92,
+    "time": "not-supplied",
+    "eps_est": "$1.67",
+    "n_est": "9"
+   },
+   {
+    "symbol": "BHP",
+    "name": "BHP Group Limited",
+    "mcap_b": 189.4,
+    "time": "not-supplied",
+    "eps_est": "",
+    "n_est": "N/A"
+   },
+   {
+    "symbol": "VIK",
+    "name": "Viking Holdings Ltd",
+    "mcap_b": 42.03,
+    "time": "not-supplied",
+    "eps_est": "$1.23",
+    "n_est": "4"
+   },
+   {
+    "symbol": "JD",
+    "name": "JD.com, Inc.",
+    "mcap_b": 34.18,
+    "time": "not-supplied",
+    "eps_est": "$0.89",
+    "n_est": "2"
+   },
+   {
+    "symbol": "ESLT",
+    "name": "Elbit Systems Ltd.",
+    "mcap_b": 33.51,
+    "time": "not-supplied",
+    "eps_est": "$3.85",
+    "n_est": "2"
+   },
+   {
+    "symbol": "AS",
+    "name": "Amer Sports, Inc.",
+    "mcap_b": 16.86,
+    "time": "not-supplied",
+    "eps_est": "$0.34",
+    "n_est": "5"
+   },
+   {
+    "symbol": "ZTO",
+    "name": "ZTO Express (Cayman) Inc.",
+    "mcap_b": 15.81,
+    "time": "not-supplied",
+    "eps_est": "",
+    "n_est": "N/A"
+   },
+   {
+    "symbol": "TME",
+    "name": "Tencent Music Entertainment Group",
+    "mcap_b": 14.9,
+    "time": "not-supplied",
+    "eps_est": "$0.21",
+    "n_est": "2"
+   },
+   {
+    "symbol": "SQM",
+    "name": "Sociedad Quimica y Minera S.A.",
+    "mcap_b": 14.74,
+    "time": "not-supplied",
+    "eps_est": "$1.97",
+    "n_est": "3"
+   },
+   {
+    "symbol": "KLAR",
+    "name": "Klarna Group plc",
+    "mcap_b": 10.07,
+    "time": "not-supplied",
+    "eps_est": "($0.16)",
+    "n_est": "4"
+   },
+   {
+    "symbol": "DLB",
+    "name": "Dolby Laboratories",
+    "mcap_b": 5.51,
+    "time": "not-supplied",
+    "eps_est": "$0.91",
+    "n_est": "3"
+   },
+   {
+    "symbol": "SR",
+    "name": "Spire Inc.",
+    "mcap_b": 5.14,
+    "time": "not-supplied",
+    "eps_est": "($1.01)",
+    "n_est": "4"
+   },
+   {
+    "symbol": "GFF",
+    "name": "Griffon Corporation",
+    "mcap_b": 4.74,
+    "time": "not-supplied",
+    "eps_est": "$1.59",
+    "n_est": "5"
+   },
+   {
+    "symbol": "CAAP",
+    "name": "Corporacion America Airports SA",
+    "mcap_b": 3.98,
+    "time": "not-supplied",
+    "eps_est": "$0.61",
+    "n_est": "1"
+   },
+   {
+    "symbol": "MNSO",
+    "name": "MINISO Group Holding Limited",
+    "mcap_b": 3.77,
+    "time": "not-supplied",
+    "eps_est": "$0.37",
+    "n_est": "1"
+   },
+   {
+    "symbol": "GBDC",
+    "name": "Golub Capital BDC, Inc.",
+    "mcap_b": 3.14,
+    "time": "not-supplied",
+    "eps_est": "$0.33",
+    "n_est": "3"
+   },
+   {
+    "symbol": "MFP",
+    "name": "Midera Food Processing, Inc.",
+    "mcap_b": 1.92,
+    "time": "not-supplied",
+    "eps_est": "$0.51",
+    "n_est": "4"
+   },
+   {
+    "symbol": "ENR",
+    "name": "Energizer Holdings, Inc.",
+    "mcap_b": 1.88,
+    "time": "not-supplied",
+    "eps_est": "$1.31",
+    "n_est": "3"
+   },
+   {
+    "symbol": "LUXE",
+    "name": "LuxExperience B.V.",
+    "mcap_b": 1.67,
+    "time": "not-supplied",
+    "eps_est": "($0.24)",
+    "n_est": "2"
+   },
+   {
+    "symbol": "WB",
+    "name": "Weibo Corporation",
+    "mcap_b": 1.42,
+    "time": "not-supplied",
+    "eps_est": "$0.27",
+    "n_est": "1"
+   },
+   {
+    "symbol": "OPRA",
+    "name": "Opera Limited",
+    "mcap_b": 1.27,
+    "time": "not-supplied",
+    "eps_est": "$0.26",
+    "n_est": "1"
+   },
+   {
+    "symbol": "LZB",
+    "name": "La-Z-Boy Incorporated",
+    "mcap_b": 1.21,
+    "time": "not-supplied",
+    "eps_est": "$0.48",
+    "n_est": "3"
+   },
+   {
+    "symbol": "OCSL",
+    "name": "Oaktree Specialty Lending Corporation",
+    "mcap_b": 1.04,
+    "time": "not-supplied",
+    "eps_est": "$0.34",
+    "n_est": "3"
+   },
+   {
+    "symbol": "SMWB",
+    "name": "Similarweb Ltd.",
+    "mcap_b": 0.79,
+    "time": "not-supplied",
+    "eps_est": "$0.03",
+    "n_est": "2"
+   },
+   {
+    "symbol": "VREX",
+    "name": "Varex Imaging Corporation",
+    "mcap_b": 0.76,
+    "time": "not-supplied",
+    "eps_est": "$0.33",
+    "n_est": "1"
+   },
+   {
+    "symbol": "FUBO",
+    "name": "fuboTV Inc.",
+    "mcap_b": 0.75,
+    "time": "not-supplied",
+    "eps_est": "($0.18)",
+    "n_est": "1"
+   }
+  ],
+  "2026-11-18": [
+   {
+    "symbol": "PANW",
+    "name": "Palo Alto Networks, Inc.",
+    "mcap_b": 253.14,
+    "time": "after-hours",
+    "eps_est": "$0.52",
+    "n_est": "16"
+   },
+   {
+    "symbol": "TJX",
+    "name": "TJX Companies, Inc. (The)",
+    "mcap_b": 142.83,
+    "time": "pre-market",
+    "eps_est": "$1.33",
+    "n_est": "7"
+   },
+   {
+    "symbol": "LOW",
+    "name": "Lowe's Companies, Inc.",
+    "mcap_b": 123.69,
+    "time": "pre-market",
+    "eps_est": "$2.86",
+    "n_est": "11"
+   },
+   {
+    "symbol": "TGT",
+    "name": "Target Corporation",
+    "mcap_b": 72.47,
+    "time": "pre-market",
+    "eps_est": "$2.05",
+    "n_est": "13"
+   },
+   {
+    "symbol": "P",
+    "name": "Everpure, Inc.",
+    "mcap_b": 33.92,
+    "time": "after-hours",
+    "eps_est": "$0.28",
+    "n_est": "8"
+   },
+   {
+    "symbol": "WWD",
+    "name": "Woodward, Inc.",
+    "mcap_b": 18.29,
+    "time": "after-hours",
+    "eps_est": "$2.50",
+    "n_est": "3"
+   },
+   {
+    "symbol": "UGI",
+    "name": "UGI Corporation",
+    "mcap_b": 8.03,
+    "time": "after-hours",
+    "eps_est": "($0.32)",
+    "n_est": "1"
+   },
+   {
+    "symbol": "GLBE",
+    "name": "Global-E Online Ltd.",
+    "mcap_b": 6.67,
+    "time": "pre-market",
+    "eps_est": "$0.25",
+    "n_est": "2"
+   },
+   {
+    "symbol": "SNEX",
+    "name": "StoneX Group Inc.",
+    "mcap_b": 6.62,
+    "time": "after-hours",
+    "eps_est": "$0.86",
+    "n_est": "1"
+   },
+   {
+    "symbol": "NJR",
+    "name": "NewJersey Resources Corporation",
+    "mcap_b": 5.62,
+    "time": "after-hours",
+    "eps_est": "$0.12",
+    "n_est": "3"
+   },
+   {
+    "symbol": "CPA",
+    "name": "Copa Holdings, S.A.",
+    "mcap_b": 5.53,
+    "time": "after-hours",
+    "eps_est": "$4",
+    "n_est": "6"
+   },
+   {
+    "symbol": "GLNG",
+    "name": "Golar LNG Limited",
+    "mcap_b": 4.26,
+    "time": "pre-market",
+    "eps_est": "($0.01)",
+    "n_est": "2"
+   },
+   {
+    "symbol": "JOYY",
+    "name": "JOYY Inc.",
+    "mcap_b": 3.86,
+    "time": "after-hours",
+    "eps_est": "$1.16",
+    "n_est": "1"
+   },
+   {
+    "symbol": "HP",
+    "name": "Helmerich & Payne, Inc.",
+    "mcap_b": 3.59,
+    "time": "after-hours",
+    "eps_est": "$0.21",
+    "n_est": "8"
+   },
+   {
+    "symbol": "ZIM",
+    "name": "ZIM Integrated Shipping Services Ltd.",
+    "mcap_b": 3.58,
+    "time": "pre-market",
+    "eps_est": "$4.77",
+    "n_est": "1"
+   },
+   {
+    "symbol": "KLIC",
+    "name": "Kulicke and Soffa Industries, Inc.",
+    "mcap_b": 3.43,
+    "time": "after-hours",
+    "eps_est": "$1.31",
+    "n_est": "2"
+   },
+   {
+    "symbol": "BLSH",
+    "name": "Bullish",
+    "mcap_b": 3.08,
+    "time": "pre-market",
+    "eps_est": "$0.08",
+    "n_est": "4"
+   },
+   {
+    "symbol": "SBLK",
+    "name": "Star Bulk Carriers Corp.",
+    "mcap_b": 3.03,
+    "time": "after-hours",
+    "eps_est": "$1.27",
+    "n_est": "1"
+   },
+   {
+    "symbol": "PONY",
+    "name": "Pony AI Inc.",
+    "mcap_b": 1.73,
+    "time": "pre-market",
+    "eps_est": "",
+    "n_est": "N/A"
+   },
+   {
+    "symbol": "JJSF",
+    "name": "J & J Snack Foods Corp.",
+    "mcap_b": 1.69,
+    "time": "pre-market",
+    "eps_est": "$1.21",
+    "n_est": "1"
+   },
+   {
+    "symbol": "BRBR",
+    "name": "BellRing Brands, Inc.",
+    "mcap_b": 1.28,
+    "time": "pre-market",
+    "eps_est": "$0.21",
+    "n_est": "5"
+   },
+   {
+    "symbol": "UTI",
+    "name": "Universal Technical Institute Inc",
+    "mcap_b": 1.2,
+    "time": "after-hours",
+    "eps_est": "$0.33",
+    "n_est": "3"
+   },
+   {
+    "symbol": "NWCL",
+    "name": "newcleo plc",
+    "mcap_b": 1.13,
+    "time": "not-supplied",
+    "eps_est": "",
+    "n_est": "1"
+   },
+   {
+    "symbol": "BORR",
+    "name": "Borr Drilling Limited",
+    "mcap_b": 0.98,
+    "time": "after-hours",
+    "eps_est": "($0.11)",
+    "n_est": "1"
+   },
+   {
+    "symbol": "KRNT",
+    "name": "Kornit Digital Ltd.",
+    "mcap_b": 0.71,
+    "time": "pre-market",
+    "eps_est": "($0.06)",
+    "n_est": "2"
+   },
+   {
+    "symbol": "JMIA",
+    "name": "Jumia Technologies AG",
+    "mcap_b": 0.62,
+    "time": "pre-market",
+    "eps_est": "($0.05)",
+    "n_est": "1"
+   }
+  ],
+  "2026-11-19": [
+   {
+    "symbol": "WMT",
+    "name": "Walmart Inc.",
+    "mcap_b": 1011.71,
+    "time": "pre-market",
+    "eps_est": "$0.64",
+    "n_est": "13"
+   },
+   {
+    "symbol": "BABA",
+    "name": "Alibaba Group Holding Limited",
+    "mcap_b": 209.91,
+    "time": "pre-market",
+    "eps_est": "$1.56",
+    "n_est": "2"
+   },
+   {
+    "symbol": "PDD",
+    "name": "PDD Holdings Inc.",
+    "mcap_b": 110.16,
+    "time": "pre-market",
+    "eps_est": "$2.61",
+    "n_est": "2"
+   },
+   {
+    "symbol": "INTU",
+    "name": "Intuit Inc.",
+    "mcap_b": 85.73,
+    "time": "after-hours",
+    "eps_est": "$2.47",
+    "n_est": "9"
+   },
+   {
+    "symbol": "NTES",
+    "name": "NetEase, Inc.",
+    "mcap_b": 76.33,
+    "time": "pre-market",
+    "eps_est": "$2.40",
+    "n_est": "2"
+   },
+   {
+    "symbol": "ROST",
+    "name": "Ross Stores, Inc.",
+    "mcap_b": 70.42,
+    "time": "after-hours",
+    "eps_est": "$1.85",
+    "n_est": "7"
+   },
+   {
+    "symbol": "KEYS",
+    "name": "Keysight Technologies Inc.",
+    "mcap_b": 48.43,
+    "time": "after-hours",
+    "eps_est": "$3.09",
+    "n_est": "2"
+   },
+   {
+    "symbol": "WSM",
+    "name": "Williams-Sonoma, Inc.",
+    "mcap_b": 29.45,
+    "time": "pre-market",
+    "eps_est": "$2.18",
+    "n_est": "11"
+   },
+   {
+    "symbol": "WMG",
+    "name": "Warner Music Group Corp.",
+    "mcap_b": 16.96,
+    "time": "pre-market",
+    "eps_est": "$0.39",
+    "n_est": "3"
+   },
+   {
+    "symbol": "FUTU",
+    "name": "Futu Holdings Limited",
+    "mcap_b": 12.18,
+    "time": "pre-market",
+    "eps_est": "",
+    "n_est": "N/A"
+   },
+   {
+    "symbol": "YMM",
+    "name": "Full Truck Alliance Co. Ltd.",
+    "mcap_b": 8.68,
+    "time": "pre-market",
+    "eps_est": "$0.19",
+    "n_est": "1"
+   },
+   {
+    "symbol": "ESTC",
+    "name": "Elastic N.V.",
+    "mcap_b": 8.52,
+    "time": "after-hours",
+    "eps_est": "$0.14",
+    "n_est": "7"
+   },
+   {
+    "symbol": "ESE",
+    "name": "ESCO Technologies Inc.",
+    "mcap_b": 7.11,
+    "time": "after-hours",
+    "eps_est": "$2.59",
+    "n_est": "3"
+   },
+   {
+    "symbol": "GAP",
+    "name": "Gap, Inc. (The)",
+    "mcap_b": 6.8,
+    "time": "after-hours",
+    "eps_est": "$0.76",
+    "n_est": "6"
+   },
+   {
+    "symbol": "ROAD",
+    "name": "Construction Partners, Inc.",
+    "mcap_b": 4.52,
+    "time": "pre-market",
+    "eps_est": "$1",
+    "n_est": "2"
+   },
+   {
+    "symbol": "VVV",
+    "name": "Valvoline Inc.",
+    "mcap_b": 4.22,
+    "time": "pre-market",
+    "eps_est": "$0.42",
+    "n_est": "4"
+   },
+   {
+    "symbol": "MANU",
+    "name": "Manchester United Ltd.",
+    "mcap_b": 3.74,
+    "time": "pre-market",
+    "eps_est": "",
+    "n_est": "3"
+   },
+   {
+    "symbol": "BBWI",
+    "name": "Bath & Body Works, Inc.",
+    "mcap_b": 3.71,
+    "time": "pre-market",
+    "eps_est": "$0.12",
+    "n_est": "9"
+   },
+   {
+    "symbol": "POST",
+    "name": "Post Holdings, Inc.",
+    "mcap_b": 3.53,
+    "time": "after-hours",
+    "eps_est": "$1.66",
+    "n_est": "2"
+   },
+   {
+    "symbol": "MMS",
+    "name": "Maximus, Inc.",
+    "mcap_b": 3.37,
+    "time": "pre-market",
+    "eps_est": "$1.88",
+    "n_est": "3"
+   },
+   {
+    "symbol": "BULL",
+    "name": "Webull Corporation",
+    "mcap_b": 2.56,
+    "time": "after-hours",
+    "eps_est": "$0.05",
+    "n_est": "2"
+   },
+   {
+    "symbol": "DAO",
+    "name": "Youdao, Inc.",
+    "mcap_b": 2.35,
+    "time": "pre-market",
+    "eps_est": "",
+    "n_est": "3"
+   },
+   {
+    "symbol": "FORTY",
+    "name": "Formula Systems (1985) Ltd.",
+    "mcap_b": 1.88,
+    "time": "not-supplied",
+    "eps_est": "",
+    "n_est": "3"
+   },
+   {
+    "symbol": "GLOB",
+    "name": "Globant S.A.",
+    "mcap_b": 1.84,
+    "time": "after-hours",
+    "eps_est": "$1.13",
+    "n_est": "6"
+   },
+   {
+    "symbol": "HUBG",
+    "name": "Hub Group, Inc.",
+    "mcap_b": 1.5,
+    "time": "not-supplied",
+    "eps_est": "$0.26",
+    "n_est": "3"
+   },
+   {
+    "symbol": "LQDT",
+    "name": "Liquidity Services, Inc.",
+    "mcap_b": 1.37,
+    "time": "pre-market",
+    "eps_est": "$0.34",
+    "n_est": "2"
+   },
+   {
+    "symbol": "TEN",
+    "name": "Tsakos Energy Navigation Ltd",
+    "mcap_b": 1.35,
+    "time": "pre-market",
+    "eps_est": "",
+    "n_est": "3"
+   },
+   {
+    "symbol": "DRTS",
+    "name": "Alpha Tau Medical Ltd.",
+    "mcap_b": 1.12,
+    "time": "not-supplied",
+    "eps_est": "($0.15)",
+    "n_est": "2"
+   },
+   {
+    "symbol": "RERE",
+    "name": "ATRenew Inc.",
+    "mcap_b": 0.89,
+    "time": "pre-market",
+    "eps_est": "$0.10",
+    "n_est": "1"
+   },
+   {
+    "symbol": "QUIT",
+    "name": "Achieve Life Sciences, Inc. ",
+    "mcap_b": 0.67,
+    "time": "not-supplied",
+    "eps_est": "($0.19)",
+    "n_est": "5"
+   },
+   {
+    "symbol": "NGVC",
+    "name": "Natural Grocers by Vitamin Cottage, Inc.",
+    "mcap_b": 0.65,
+    "time": "after-hours",
+    "eps_est": "",
+    "n_est": "N/A"
+   },
+   {
+    "symbol": "MATW",
+    "name": "Matthews International Corporation",
+    "mcap_b": 0.58,
+    "time": "after-hours",
+    "eps_est": "$0.27",
+    "n_est": "3"
+   }
+  ],
+  "2026-11-20": [
+   {
+    "symbol": "BSP",
+    "name": "Bending Spoons S.p.A.",
+    "mcap_b": 29.4,
+    "time": "pre-market",
+    "eps_est": "$0.25",
+    "n_est": "1"
+   },
+   {
+    "symbol": "BJ",
+    "name": "BJ's Wholesale Club Holdings, Inc.",
+    "mcap_b": 14.08,
+    "time": "pre-market",
+    "eps_est": "$1.24",
+    "n_est": "10"
+   },
+   {
+    "symbol": "MOG.A",
+    "name": "Moog Inc.",
+    "mcap_b": 10.39,
+    "time": "pre-market",
+    "eps_est": "$2.70",
+    "n_est": "4"
+   },
+   {
+    "symbol": "MOG.B",
+    "name": "Moog Inc.",
+    "mcap_b": 10.39,
+    "time": "pre-market",
+    "eps_est": "",
+    "n_est": "1"
+   },
+   {
+    "symbol": "FRO",
+    "name": "Frontline Plc",
+    "mcap_b": 10.09,
+    "time": "pre-market",
+    "eps_est": "",
+    "n_est": "1"
+   },
+   {
+    "symbol": "KT",
+    "name": "KT Corporation",
+    "mcap_b": 8.93,
+    "time": "not-supplied",
+    "eps_est": "",
+    "n_est": "N/A"
+   },
+   {
+    "symbol": "IESC",
+    "name": "IES Holdings, Inc.",
+    "mcap_b": 6.85,
+    "time": "pre-market",
+    "eps_est": "",
+    "n_est": "1"
+   },
+   {
+    "symbol": "BKE",
+    "name": "Buckle, Inc. (The)",
+    "mcap_b": 2.17,
+    "time": "pre-market",
+    "eps_est": "",
+    "n_est": "1"
+   },
+   {
+    "symbol": "RLX",
+    "name": "RLX Technology Inc.",
+    "mcap_b": 1.85,
+    "time": "pre-market",
+    "eps_est": "",
+    "n_est": "1"
+   },
+   {
+    "symbol": "WRD",
+    "name": "WeRide Inc.",
+    "mcap_b": 1.32,
+    "time": "pre-market",
+    "eps_est": "",
+    "n_est": "N/A"
+   }
+  ],
+  "2026-11-23": [
+   {
+    "symbol": "HPE",
+    "name": "Hewlett Packard Enterprise Company",
+    "mcap_b": 61.18,
+    "time": "after-hours",
+    "eps_est": "$1.17",
+    "n_est": "7"
+   },
+   {
+    "symbol": "A",
+    "name": "Agilent Technologies, Inc.",
+    "mcap_b": 48.55,
+    "time": "after-hours",
+    "eps_est": "$1.72",
+    "n_est": "7"
+   },
+   {
+    "symbol": "ZM",
+    "name": "Zoom Communications, Inc.",
+    "mcap_b": 26.7,
+    "time": "after-hours",
+    "eps_est": "$1",
+    "n_est": "8"
+   },
+   {
+    "symbol": "SYM",
+    "name": "Symbotic Inc.",
+    "mcap_b": 19.99,
+    "time": "after-hours",
+    "eps_est": "$0.08",
+    "n_est": "5"
+   },
+   {
+    "symbol": "J",
+    "name": "Jacobs Solutions Inc.",
+    "mcap_b": 18.52,
+    "time": "after-hours",
+    "eps_est": "$2.11",
+    "n_est": "3"
+   },
+   {
+    "symbol": "SMTC",
+    "name": "Semtech Corporation",
+    "mcap_b": 9.96,
+    "time": "after-hours",
+    "eps_est": "$0.92",
+    "n_est": "8"
+   },
+   {
+    "symbol": "AMTM",
+    "name": "Amentum Holdings, Inc.",
+    "mcap_b": 5.19,
+    "time": "after-hours",
+    "eps_est": "$0.63",
+    "n_est": "3"
+   },
+   {
+    "symbol": "CENT",
+    "name": "Central Garden & Pet Company",
+    "mcap_b": 2.91,
+    "time": "after-hours",
+    "eps_est": "($0.06)",
+    "n_est": "3"
+   },
+   {
+    "symbol": "CENTA",
+    "name": "Central Garden & Pet Company",
+    "mcap_b": 2.91,
+    "time": "after-hours",
+    "eps_est": "($0.06)",
+    "n_est": "3"
+   },
+   {
+    "symbol": "DAC",
+    "name": "Danaos Corporation",
+    "mcap_b": 2.67,
+    "time": "after-hours",
+    "eps_est": "",
+    "n_est": "1"
+   },
+   {
+    "symbol": "BLBD",
+    "name": "Blue Bird Corporation",
+    "mcap_b": 1.69,
+    "time": "not-supplied",
+    "eps_est": "$1.42",
+    "n_est": "2"
+   },
+   {
+    "symbol": "FSCO",
+    "name": "FS Credit Opportunities Corp.",
+    "mcap_b": 1.0,
+    "time": "after-hours",
+    "eps_est": "",
+    "n_est": "1"
+   },
+   {
+    "symbol": "TUYA",
+    "name": "Tuya Inc.",
+    "mcap_b": 0.98,
+    "time": "after-hours",
+    "eps_est": "$0.03",
+    "n_est": "1"
+   },
+   {
+    "symbol": "CMP",
+    "name": "Compass Minerals International, Inc.",
+    "mcap_b": 0.9,
+    "time": "after-hours",
+    "eps_est": "($0.01)",
+    "n_est": "2"
+   },
+   {
+    "symbol": "FLNC",
+    "name": "Fluence Energy, Inc.",
+    "mcap_b": 0.75,
+    "time": "after-hours",
+    "eps_est": "($0.54)",
+    "n_est": "4"
+   },
+   {
+    "symbol": "VNET",
+    "name": "VNET Group, Inc.",
+    "mcap_b": 0.73,
+    "time": "pre-market",
+    "eps_est": "$0.53",
+    "n_est": "2"
+   },
+   {
+    "symbol": "TRON",
+    "name": "Tron Inc.",
+    "mcap_b": 0.66,
+    "time": "not-supplied",
+    "eps_est": "",
+    "n_est": "1"
+   },
+   {
+    "symbol": "PFLT",
+    "name": "PennantPark Floating Rate Capital Ltd.",
+    "mcap_b": 0.63,
+    "time": "after-hours",
+    "eps_est": "$0.27",
+    "n_est": "2"
+   }
+  ],
+  "2026-11-24": [
+   {
+    "symbol": "DELL",
+    "name": "Dell Technologies Inc.",
+    "mcap_b": 205.23,
+    "time": "after-hours",
+    "eps_est": "$6.41",
+    "n_est": "8"
+   },
+   {
+    "symbol": "ADI",
+    "name": "Analog Devices, Inc.",
+    "mcap_b": 185.91,
+    "time": "pre-market",
+    "eps_est": "$3.89",
+    "n_est": "10"
+   },
+   {
+    "symbol": "MDT",
+    "name": "Medtronic plc",
+    "mcap_b": 130.88,
+    "time": "pre-market",
+    "eps_est": "$1.34",
+    "n_est": "8"
+   },
+   {
+    "symbol": "ADSK",
+    "name": "Autodesk, Inc.",
+    "mcap_b": 53.34,
+    "time": "after-hours",
+    "eps_est": "$2.27",
+    "n_est": "10"
+   },
+   {
+    "symbol": "WDAY",
+    "name": "Workday, Inc.",
+    "mcap_b": 44.05,
+    "time": "after-hours",
+    "eps_est": "$1.28",
+    "n_est": "10"
+   },
+   {
+    "symbol": "DLTR",
+    "name": "Dollar Tree, Inc.",
+    "mcap_b": 26.21,
+    "time": "pre-market",
+    "eps_est": "$0.88",
+    "n_est": "9"
+   },
+   {
+    "symbol": "HPQ",
+    "name": "HP Inc.",
+    "mcap_b": 25.89,
+    "time": "after-hours",
+    "eps_est": "$0.74",
+    "n_est": "5"
+   },
+   {
+    "symbol": "BBY",
+    "name": "Best Buy Co., Inc.",
+    "mcap_b": 20.64,
+    "time": "pre-market",
+    "eps_est": "$1.48",
+    "n_est": "9"
+   },
+   {
+    "symbol": "NTNX",
+    "name": "Nutanix, Inc.",
+    "mcap_b": 15.41,
+    "time": "after-hours",
+    "eps_est": "$0.29",
+    "n_est": "8"
+   },
+   {
+    "symbol": "BURL",
+    "name": "Burlington Stores, Inc.",
+    "mcap_b": 14.77,
+    "time": "pre-market",
+    "eps_est": "$1.67",
+    "n_est": "7"
+   },
+   {
+    "symbol": "SJM",
+    "name": "The J.M. Smucker Company ",
+    "mcap_b": 14.25,
+    "time": "pre-market",
+    "eps_est": "$2.56",
+    "n_est": "5"
+   },
+   {
+    "symbol": "DKS",
+    "name": "Dick's Sporting Goods Inc",
+    "mcap_b": 12.53,
+    "time": "pre-market",
+    "eps_est": "$1.38",
+    "n_est": "8"
+   },
+   {
+    "symbol": "URBN",
+    "name": "Urban Outfitters, Inc.",
+    "mcap_b": 7.07,
+    "time": "after-hours",
+    "eps_est": "$1.53",
+    "n_est": "5"
+   },
+   {
+    "symbol": "DY",
+    "name": "Dycom Industries, Inc.",
+    "mcap_b": 6.66,
+    "time": "pre-market",
+    "eps_est": "$4.33",
+    "n_est": "5"
+   },
+   {
+    "symbol": "VIPS",
+    "name": "Vipshop Holdings Limited",
+    "mcap_b": 6.18,
+    "time": "pre-market",
+    "eps_est": "$0.31",
+    "n_est": "2"
+   },
+   {
+    "symbol": "ANF",
+    "name": "Abercrombie & Fitch Company",
+    "mcap_b": 6.06,
+    "time": "pre-market",
+    "eps_est": "$3.14",
+    "n_est": "4"
+   },
+   {
+    "symbol": "MMED",
+    "name": "MiniMed Group, Inc.",
+    "mcap_b": 5.0,
+    "time": "pre-market",
+    "eps_est": "$0.10",
+    "n_est": "3"
+   },
+   {
+    "symbol": "CMBT",
+    "name": "CMB.TECH NV",
+    "mcap_b": 4.98,
+    "time": "pre-market",
+    "eps_est": "",
+    "n_est": "N/A"
+   },
+   {
+    "symbol": "BILI",
+    "name": "Bilibili Inc.",
+    "mcap_b": 4.97,
+    "time": "pre-market",
+    "eps_est": "$0.17",
+    "n_est": "2"
+   },
+   {
+    "symbol": "GGAL",
+    "name": "Grupo Financiero Galicia S.A.",
+    "mcap_b": 4.58,
+    "time": "not-supplied",
+    "eps_est": "$1.05",
+    "n_est": "3"
+   },
+   {
+    "symbol": "BWLP",
+    "name": "BW LPG Limited",
+    "mcap_b": 3.5,
+    "time": "pre-market",
+    "eps_est": "",
+    "n_est": "3"
+   },
+   {
+    "symbol": "KSS",
+    "name": "Kohl's Corporation",
+    "mcap_b": 2.62,
+    "time": "pre-market",
+    "eps_est": "($0.01)",
+    "n_est": "6"
+   },
+   {
+    "symbol": "AMBA",
+    "name": "Ambarella, Inc.",
+    "mcap_b": 2.36,
+    "time": "after-hours",
+    "eps_est": "($0.17)",
+    "n_est": "5"
+   },
+   {
+    "symbol": "BBAR",
+    "name": "Banco BBVA Argentina S.A.",
+    "mcap_b": 2.05,
+    "time": "after-hours",
+    "eps_est": "$0.41",
+    "n_est": "1"
+   },
+   {
+    "symbol": "KC",
+    "name": "Kingsoft Cloud Holdings Limited",
+    "mcap_b": 1.89,
+    "time": "pre-market",
+    "eps_est": "($0.08)",
+    "n_est": "2"
+   },
+   {
+    "symbol": "DRVN",
+    "name": "Driven Brands Holdings Inc.",
+    "mcap_b": 1.78,
+    "time": "not-supplied",
+    "eps_est": "$0.27",
+    "n_est": "3"
+   },
+   {
+    "symbol": "CLSK",
+    "name": "CleanSpark, Inc.",
+    "mcap_b": 1.58,
+    "time": "not-supplied",
+    "eps_est": "($0.36)",
+    "n_est": "3"
+   },
+   {
+    "symbol": "PD",
+    "name": "PagerDuty, Inc.",
+    "mcap_b": 1.21,
+    "time": "not-supplied",
+    "eps_est": "$0.19",
+    "n_est": "2"
+   },
+   {
+    "symbol": "GDRX",
+    "name": "GoodRx Holdings, Inc.",
+    "mcap_b": 1.18,
+    "time": "not-supplied",
+    "eps_est": "$0.04",
+    "n_est": "3"
+   },
+   {
+    "symbol": "ITRN",
+    "name": "Ituran Location and Control Ltd.",
+    "mcap_b": 0.93,
+    "time": "pre-market",
+    "eps_est": "$0.91",
+    "n_est": "1"
+   },
+   {
+    "symbol": "WOOF",
+    "name": "Petco Health and Wellness Company, Inc.",
+    "mcap_b": 0.77,
+    "time": "not-supplied",
+    "eps_est": "$0",
+    "n_est": "1"
+   },
+   {
+    "symbol": "MOV",
+    "name": "Movado Group Inc.",
+    "mcap_b": 0.69,
+    "time": "pre-market",
+    "eps_est": "$0.55",
+    "n_est": "2"
+   },
+   {
+    "symbol": "TIGR",
+    "name": "UP Fintech Holding Limited",
+    "mcap_b": 0.68,
+    "time": "pre-market",
+    "eps_est": "",
+    "n_est": "N/A"
+   },
+   {
+    "symbol": "QFIN",
+    "name": "Qfin Holdings, Inc. ",
+    "mcap_b": 0.59,
+    "time": "after-hours",
+    "eps_est": "$0.46",
+    "n_est": "2"
+   },
+   {
+    "symbol": "VALN",
+    "name": "Valneva SE",
+    "mcap_b": 0.53,
+    "time": "pre-market",
+    "eps_est": "($0.23)",
+    "n_est": "2"
+   },
+   {
+    "symbol": "TITN",
+    "name": "Titan Machinery Inc.",
+    "mcap_b": 0.51,
+    "time": "pre-market",
+    "eps_est": "($0.08)",
+    "n_est": "2"
+   }
+  ],
+  "2026-11-25": [
+   {
+    "symbol": "DE",
+    "name": "Deere & Company",
+    "mcap_b": 175.05,
+    "time": "pre-market",
+    "eps_est": "$4.07",
+    "n_est": "1"
+   },
+   {
+    "symbol": "LI",
+    "name": "Li Auto Inc.",
+    "mcap_b": 11.31,
+    "time": "pre-market",
+    "eps_est": "($0.08)",
+    "n_est": "1"
+   },
+   {
+    "symbol": "BZ",
+    "name": "KANZHUN LIMITED",
+    "mcap_b": 6.18,
+    "time": "pre-market",
+    "eps_est": "$0.27",
+    "n_est": "2"
+   },
+   {
+    "symbol": "BMA",
+    "name": "Macro Bank Inc.",
+    "mcap_b": 3.4,
+    "time": "not-supplied",
+    "eps_est": "$1.44",
+    "n_est": "2"
+   },
+   {
+    "symbol": "GDS",
+    "name": "GDS Holdings Limited",
+    "mcap_b": 3.29,
+    "time": "pre-market",
+    "eps_est": "$1.31",
+    "n_est": "1"
+   },
+   {
+    "symbol": "IMKTA",
+    "name": "Ingles Markets, Incorporated",
+    "mcap_b": 1.61,
+    "time": "not-supplied",
+    "eps_est": "",
+    "n_est": "1"
+   },
+   {
+    "symbol": "HDL",
+    "name": "SUPER HI INTERNATIONAL HOLDING LTD.",
+    "mcap_b": 0.7,
+    "time": "pre-market",
+    "eps_est": "$0.01",
+    "n_est": "1"
+   },
+   {
+    "symbol": "FINV",
+    "name": "FinVolution Group",
+    "mcap_b": 0.61,
+    "time": "after-hours",
+    "eps_est": "",
+    "n_est": "1"
+   },
+   {
+    "symbol": "GOTU",
+    "name": "Gaotu Techedu Inc.",
+    "mcap_b": 0.57,
+    "time": "pre-market",
+    "eps_est": "",
+    "n_est": "1"
+   }
+  ],
+  "2026-11-27": [
+   {
+    "symbol": "CHA",
+    "name": "Chagee Holdings Limited",
+    "mcap_b": 2.61,
+    "time": "not-supplied",
+    "eps_est": "$0.34",
+    "n_est": "2"
+   },
+   {
+    "symbol": "NAT",
+    "name": "Nordic American Tankers Limited",
+    "mcap_b": 1.35,
+    "time": "not-supplied",
+    "eps_est": "$0.10",
+    "n_est": "1"
+   }
+  ]
+ }
+}
