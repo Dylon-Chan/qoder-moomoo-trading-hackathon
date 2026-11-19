@@ -13,9 +13,13 @@ Coordinator. Runs Analyst, Strategist, Risk Manager and Executor in order with f
 ## Triggers
 
 - `trader-scout`: cron `0 9 * * 1-5` (America/New_York), message "Cycle type: scout."
+- `trader-scout-retry`: cron `20 9 * * 1-5` (America/New_York), message "Cycle type: scout."
+- `trader-prepare`: cron `30 9 * * 1-5` (America/New_York), message "Cycle type: prepare."
 - `trader-entries-open`: cron `47 9 * * 1-5` (America/New_York), message "Cycle type: entries."
 - `trader-entries-10`: cron `0,15,30,45 10 * * 1-5` (America/New_York), message "Cycle type: entries."
 - `trader-entries-11`: cron `0,15 11 * * 1-5` (America/New_York), message "Cycle type: entries."
+- `trader-entries-1130`: cron `30,45 11 * * 1-5` (America/New_York), message "Cycle type: entries."
+- `trader-entries-12`: cron `0,15,30,45 12-13 * * 1-5` (America/New_York), message "Cycle type: entries."
 - `trader-spy-close`: cron `30 15 * * 1-5` (America/New_York), message "Cycle type: spy_close."
 
 ## Built-in tools

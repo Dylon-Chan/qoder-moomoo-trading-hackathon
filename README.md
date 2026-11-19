@@ -10,12 +10,12 @@ All trading is simulated. Do not point these agents at a live account.
 
 | Agent | Triggered by | Does | Moomoo access |
 |---|---|---|---|
-| [Orchestrator](agents/orchestrator) | Cron, 6 schedules | Runs the four steps in order, passes file paths | None |
+| [Orchestrator](agents/orchestrator) | Cron, 9 schedules | Runs the four steps in order, passes file paths | None |
 | [Analyst](agents/analyst) | Orchestrator | Scouts stocks in play, writes the watchlist | Quotes and news |
 | [Strategist](agents/strategist) | Orchestrator | Runs the entry rules, writes proposals | Price bars |
 | [Risk Manager](agents/risk-manager) | Orchestrator | Runs the risk gate, writes approved tickets | Account, read-only |
 | [Executor](agents/executor) | Orchestrator | Re-runs the risk gate, places approved tickets | Paper orders |
-| [Watchdog](agents/watchdog) | Cron, 4 schedules (15-min base, morning fill, flatten) | Stops, daily loss cap, kill switch, end-of-day flatten | Cancel and close |
+| [Watchdog](agents/watchdog) | Cron, 3 active schedules on a 5-minute grid, never two at once | Stops, daily loss cap, kill switch, end-of-day flatten | Cancel and close |
 | [Reporter](agents/reporter) | Cron, 16:20 ET | Daily report and metrics | None |
 
 Every decision an agent makes about a trade comes from a script, not from the model. The model gathers inputs, runs the script and records the result.
@@ -67,4 +67,4 @@ uv run --no-project --python 3.12 python scripts/render_drawio.py docs/architect
 
 ## Status
 
-The rule scripts are tested. The Qoder templates are generated and pass a dry run. Nothing has been created on Qoder yet, and no order has been placed. See [open questions](docs/open-questions.md) for the checks to run first.
+The system has traded live on the paper account since 17 Nov. The rule scripts and the schedule timing are tested. The agents follow the prompts and skills, and those paths are only proven by a live session: see [open questions](docs/open-questions.md).

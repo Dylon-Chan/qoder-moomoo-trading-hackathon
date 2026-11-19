@@ -36,7 +36,7 @@ def halt_reason(account, limits, kill_switch):
     return None
 
 
-def size_proposal(proposal, account, limits, open_symbols, gross_exposure, orders_used, now_hhmm):
+def size_proposal(proposal, account, limits, open_symbols, gross_exposure, orders_used, now_hhmm, half_day=False):
     """Return (ticket, None) when approved or (None, reason) when rejected."""
     design, competition = limits["design"], limits["competition"]
     equity = account["total_asset"]
@@ -44,6 +44,8 @@ def size_proposal(proposal, account, limits, open_symbols, gross_exposure, order
     side = proposal["side"]
 
     opens, closes = design["entry_windows_et"][proposal["leg"]]
+    if half_day:
+        closes = min(closes, design["entry_window_close_half_day_et"].get(proposal["leg"], closes))
     if not opens <= now_hhmm < closes:
         return None, f"outside the {opens}-{closes} ET entry window"
     if proposal["price"] < max(design["min_price"], competition["min_price"]):
@@ -64,8 +66,10 @@ def size_proposal(proposal, account, limits, open_symbols, gross_exposure, order
         return None, "stop too close for 5-minute polling"
 
     by_risk = equity * design["risk_per_trade_pct"] / stop_distance
-    position_cap_pct = min(design["max_position_pct"], competition["max_single_stock_pct"])
-    by_position = equity * position_cap_pct / entry
+    # The competition cap is a share of the starting balance, not of today's equity.
+    position_cap = min(equity * design["max_position_pct"],
+                       account["start_equity"] * competition["max_single_stock_pct"])
+    by_position = position_cap / entry
     by_exposure = (equity * design["max_gross_exposure_pct"] - gross_exposure) / entry
     qty = math.floor(min(by_risk, by_position, by_exposure))
     if qty < 1:
@@ -86,7 +90,7 @@ def size_proposal(proposal, account, limits, open_symbols, gross_exposure, order
     }, None
 
 
-def run(signals, account, limits, kill_switch, now_hhmm):
+def run(signals, account, limits, kill_switch, now_hhmm, half_day=False):
     cycle_id = signals["cycle_id"]
     result = {"cycle_id": cycle_id, "approved": [], "rejected": [], "halt": None}
     halt = halt_reason(account, limits, kill_switch)
@@ -99,7 +103,7 @@ def run(signals, account, limits, kill_switch, now_hhmm):
     gross = sum(abs(p["qty"]) * p["cur_price"] for p in account["positions"])
     orders_used = account["orders_today"]
     for proposal in signals["proposals"]:
-        ticket, reason = size_proposal(proposal, account, limits, open_symbols, gross, orders_used, now_hhmm)
+        ticket, reason = size_proposal(proposal, account, limits, open_symbols, gross, orders_used, now_hhmm, half_day)
         if reason:
             result["rejected"].append({"proposal_id": proposal["id"], "symbol": proposal["symbol"], "reason": reason})
             continue
@@ -119,14 +123,15 @@ def main():
     args = parser.parse_args()
     date, now_hhmm = clock.now_et(args.now)
     signals = load(args.proposals)
-    if clock.session_kind(args.calendar, date) == "closed":
+    session = clock.session_kind(args.calendar, date)
+    if session == "closed":
         result = {"cycle_id": signals["cycle_id"], "approved": [], "halt": "market closed today", "rejected": [
             {"proposal_id": p["id"], "symbol": p["symbol"], "reason": "market closed today"} for p in signals["proposals"]]}
     else:
         switch_file = pathlib.Path(args.kill_switch)
         # An unreadable kill switch is treated as set: never trade when the state store is not visible.
         kill_switch = load(switch_file) if switch_file.exists() else {"active": True, "reason": "kill switch file not found"}
-        result = run(signals, load(args.account), load(args.limits), kill_switch, now_hhmm)
+        result = run(signals, load(args.account), load(args.limits), kill_switch, now_hhmm, session == "half")
     pathlib.Path(args.out).write_text(json.dumps(result, indent=2) + "\n")
     print(f"{len(result['approved'])} approved, {len(result['rejected'])} rejected, halt={result['halt']}")
 

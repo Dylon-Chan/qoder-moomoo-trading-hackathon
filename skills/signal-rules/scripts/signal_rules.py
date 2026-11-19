@@ -1,7 +1,11 @@
 """Deterministic entry rules. Turns market data into trade proposals.
 
 Usage:
-    python signal_rules.py --market market.json --strategy strategy.json --calendar calendar.json --out signals.json
+    python signal_rules.py --market market.json --strategy strategy.json --calendar calendar.json \
+        --entered plan.json --out signals.json
+
+--entered is the day's plan file, keyed by every symbol the Executor has entered today. A breakout is traded
+once per symbol per day, so those symbols are skipped and do not take a candidate slot. A missing file means none.
 
 market.json:
     {"cycle_id": "2026-11-18T10:00",
@@ -131,10 +135,13 @@ def spy_close_proposal(spy, rules, half_day):
     }, None
 
 
-def run(market, strategy):
+def run(market, strategy, entered=()):
     proposals, skipped = [], []
     candidates = []
     for symbol, data in market.get("symbols", {}).items():
+        if symbol in entered:
+            skipped.append({"symbol": symbol, "leg": "orb", "reason": "already entered today"})
+            continue
         candidate, reason = screen_orb(symbol, data, strategy["orb"])
         if reason:
             skipped.append({"symbol": symbol, "leg": "orb", "reason": reason})
@@ -163,15 +170,18 @@ def main():
     parser = argparse.ArgumentParser()
     for name in ("market", "strategy", "calendar", "out"):
         parser.add_argument(f"--{name}", required=True)
+    parser.add_argument("--entered")
     parser.add_argument("--now")
     args = parser.parse_args()
     market = load(args.market)
+    entered_file = pathlib.Path(args.entered) if args.entered else None
+    entered = set(load(entered_file)) if entered_file and entered_file.exists() else set()
     date, _ = clock.now_et(args.now)
     kind = clock.session_kind(args.calendar, date)
     if kind == "closed":
         result = {"cycle_id": market["cycle_id"], "proposals": [], "skipped": [{"symbol": None, "leg": None, "reason": "market closed today"}]}
     else:
-        result = run(market | {"half_day": kind == "half"}, load(args.strategy))
+        result = run(market | {"half_day": kind == "half"}, load(args.strategy), entered)
     pathlib.Path(args.out).write_text(json.dumps(result, indent=2) + "\n")
     print(f"{len(result['proposals'])} proposals, {len(result['skipped'])} skipped")
 

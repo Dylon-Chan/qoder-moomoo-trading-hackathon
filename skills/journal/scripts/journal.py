@@ -4,11 +4,13 @@
         --symbol US.NVDA --leg orb --reason "ticket approved" --data '{"qty": 100, "fill": 146.3}'
     python journal.py equity --state-dir $STATE_DIR
     python journal.py metrics --state-dir $STATE_DIR --out report.json
+    python journal.py show --state-dir $STATE_DIR --date 2026-11-18
 
-Each agent appends to its own file, <state-dir>/journal/<date>/<agent>.jsonl, so
-concurrent sessions never edit the same file. The equity curve is
+Each run appends to its own file, <state-dir>/journal/<date>/<agent>.<part>.jsonl, so
+no session edits another's file and no file grows through the day. The equity curve is
 <state-dir>/equity.csv with rows "date,equity" for each session's close.
-Closed trades are journal lines with action EXIT and data {"pnl": ..., "risk_usd": ...}.
+Closed trades are journal lines with action EXIT and data {"pnl": ..., "risk_usd": ..., "order_id": ...}.
+An order_id logged by two sessions is one trade.
 """
 import argparse
 import csv
@@ -36,7 +38,8 @@ def log(args):
         "reason": args.reason,
         "data": json.loads(args.data),
     }
-    path = pathlib.Path(args.state_dir) / "journal" / str(now.date()) / f"{args.agent}.jsonl"
+    name = f"{args.agent}.{args.part}.jsonl" if args.part else f"{args.agent}.jsonl"
+    path = pathlib.Path(args.state_dir) / "journal" / str(now.date()) / name
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a") as handle:
         handle.write(json.dumps(line) + "\n")
@@ -80,7 +83,7 @@ def equity(args):
     state_dir = pathlib.Path(args.state_dir)
     rows = dict(read_equity(state_dir))
     by_date = {}
-    for path in sorted((state_dir / "journal").glob(f"*/*{WATCHDOG}.jsonl")):
+    for path in sorted((state_dir / "journal").glob(f"*/*{WATCHDOG}*.jsonl")):
         by_date.setdefault(path.parent.name, []).extend(parse_lines(path.read_text()))
     missing = []
     for date, lines in by_date.items():
@@ -94,11 +97,34 @@ def equity(args):
     print(json.dumps({"equity_csv": str(state_dir / "equity.csv"), "rows": len(rows), "missing": missing}))
 
 
-def read_journal(state_dir):
+def read_journal(state_dir, date="*"):
     lines = []
-    for path in sorted((pathlib.Path(state_dir) / "journal").glob("*/*.jsonl")):
-        lines += [json.loads(text) for text in path.read_text().splitlines() if text.strip()]
+    for path in sorted((pathlib.Path(state_dir) / "journal").glob(f"{date}/*.jsonl")):
+        lines += [line for line in parse_lines(path.read_text()) if "ts_et" in line and "action" in line]
     return sorted(lines, key=lambda line: line["ts_et"])
+
+
+def show(args):
+    """Print one day's decisions in time order. Routine watchdog notes are left out unless --all."""
+    for line in read_journal(args.state_dir, args.date):
+        routine = str(line.get("agent", "")).endswith(WATCHDOG) and line["action"] in ("NOTE", "SKIP")
+        if args.all or not routine:
+            print(json.dumps(line))
+
+
+def closed_trades(journal):
+    """EXIT lines with a P&L, one per closing order. Two sessions that log the same order count once."""
+    exits, seen = [], set()
+    for line in journal:
+        if line["action"] != "EXIT" or "pnl" not in line["data"]:
+            continue
+        order_id = line["data"].get("order_id")
+        if order_id is not None:
+            if str(order_id) in seen:
+                continue
+            seen.add(str(order_id))
+        exits.append(line)
+    return exits
 
 
 def summarise(equity, journal):
@@ -118,7 +144,7 @@ def summarise(equity, journal):
     if len(returns) >= 2 and statistics.stdev(returns) > 0:
         report["sharpe_annualised"] = statistics.mean(returns) / statistics.stdev(returns) * math.sqrt(252)
 
-    exits = [line for line in journal if line["action"] == "EXIT" and "pnl" in line["data"]]
+    exits = closed_trades(journal)
     wins = [line["data"]["pnl"] for line in exits if line["data"]["pnl"] > 0]
     losses = [line["data"]["pnl"] for line in exits if line["data"]["pnl"] <= 0]
     report["trades"] = {
@@ -156,6 +182,7 @@ def main():
     log_parser.add_argument("--leg", default=None)
     log_parser.add_argument("--reason", required=True)
     log_parser.add_argument("--data", default="{}")
+    log_parser.add_argument("--part", default=None, help="this run's file suffix, e.g. the cycle time 1115")
     log_parser.set_defaults(run=log)
     equity_parser = commands.add_parser("equity")
     equity_parser.add_argument("--state-dir", required=True)
@@ -164,6 +191,11 @@ def main():
     metrics_parser.add_argument("--state-dir", required=True)
     metrics_parser.add_argument("--out", required=True)
     metrics_parser.set_defaults(run=metrics)
+    show_parser = commands.add_parser("show")
+    show_parser.add_argument("--state-dir", required=True)
+    show_parser.add_argument("--date", required=True)
+    show_parser.add_argument("--all", action="store_true")
+    show_parser.set_defaults(run=show)
     args = parser.parse_args()
     args.run(args)
 

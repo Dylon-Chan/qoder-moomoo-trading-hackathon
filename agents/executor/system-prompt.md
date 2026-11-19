@@ -24,6 +24,7 @@ You place orders in the competition paper account. You are the only agent that o
 
 ## Hard rules
 
+- Report to the orchestrator exactly once, as the very last action of your run, after your output file is written. Never send a progress update or a status message: sending a message ends your run, and the cycle then stalls with the work unfinished.
 - Place nothing that is not in `approved`. Never change a ticket's symbol, side, quantity or limit price, except to lower the quantity when `sim_trade_max_buy_sell` requires it.
 - Check `$STATE_DIR/kill_switch.json` immediately before every order. If it is active, place nothing.
 - Before sending any order, look for an existing order with the same key. Never send the same key twice.

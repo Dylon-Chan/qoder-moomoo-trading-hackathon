@@ -6,7 +6,7 @@ Every limit is a number in `config/limits.json`, enforced by a script and covere
 
 | Rule | Limit | Enforced by |
 |---|---|---|
-| Single-stock exposure | 40% of account | `risk_check.py`, and our own 15% cap is tighter |
+| Single-stock exposure | 40% of account | `risk_check.py`, with our own cap at 38% of equity so slippage cannot breach it |
 | Executed orders per day | 200 | `risk_check.py`, with our own budget of 60 |
 | Open positions | 100 | `risk_check.py`, with our own cap of 8 |
 | Minimum price | $1 | `rank_candidates.py`, `signal_rules.py`, `risk_check.py` (we use $5) |
@@ -20,30 +20,32 @@ Every limit is a number in `config/limits.json`, enforced by a script and covere
 
 | Control | Value | Script |
 |---|---|---|
-| Risk per trade | 0.25% of equity to the stop | `risk_check.py` |
-| Position size | 15% of equity | `risk_check.py` |
+| Risk per trade | 1% of equity to the stop | `risk_check.py` |
+| Position size | 38% of equity, and never above 40% of the starting balance | `risk_check.py` |
 | Open positions | 8 | `risk_check.py` |
-| Gross exposure | 100% of equity, so no margin | `risk_check.py` |
+| Gross exposure | 140% of equity. Margin is used. An all-short book at this size carries 70% maintenance margin, which leaves the 20% liquidity buffer intact after a 3% losing day | `risk_check.py` |
 | Minimum stop distance | 0.25% of price | `risk_check.py` |
-| Entry windows | Leg 1 09:45 to 11:30, Leg 2 15:30 to 15:40 ET | `risk_check.py` |
+| Entry windows | Leg 1 09:45 to 14:00 (11:30 on a half day), Leg 2 15:30 to 15:40 ET | `risk_check.py` |
 | One position per symbol | No adding, no averaging down | `risk_check.py` |
-| Daily loss stop | Down 1% on the day: close everything, no new entries today | `stop_check.py` and `risk_check.py` |
-| Kill switch | Down 4% from $100,000: close everything, halt until a human resets | `stop_check.py` and `risk_check.py` |
+| One entry per symbol per day | A symbol the Executor has entered today is not proposed again, including after a stop-out | `signal_rules.py`, from the day's plan file |
+| Daily loss stop | Down 3% on the day: close everything, no new entries today | `stop_check.py` and `risk_check.py` |
+| Kill switch | Down 10% from $100,000: close everything, halt until a human resets | `stop_check.py` and `risk_check.py` |
 | Liquidity buffer | Equity minus maintenance margin below 20% of equity: kill switch | `stop_check.py` |
 | Position stop | Price through the stop at a 15-minute check | `stop_check.py` |
 | VWAP exit | Price across VWAP in the first ten minutes of each half hour, Leg 1 only | `stop_check.py` |
-| End-of-day flatten | 15:50 ET, or 12:50 on a half day; dedicated watchdog runs at 15:50/15:55 (12:50/12:55 on the half day) | `stop_check.py` |
+| End-of-day flatten | 15:50 ET, or 12:50 on a half day; one Watchdog run at each of :50 and :55, never two within the run timeout | `stop_check.py` |
+| One close per position | Close key `wd-<date>-<symbol>`; a session that finds a working close with that key waits for it instead of sending another; the position, not the order history, decides whether a close is needed | execution skill |
 | Closed market | Nothing is approved or traded on a date outside `config/calendar.json` | all three scripts |
 | Second gate | The Executor re-runs `risk_check.py` and places only what its own run approves | Executor |
 | Orphan position | A position with no stop on file is closed | `stop_check.py` |
 
-These values are design choices. Sharpe rewards steady days, so they are tighter than common day-trading practice.
+These values are design choices. They were raised on 18 Nov. The first three trades each risked about $250 on positions of 3% to 10% of the account, so a working signal moved equity by a third of a percent at most. Risk per trade now matches the 1% used in the source paper. The paper allows 4x leverage and this account stops at 1.4x. A full day of stopped-out trades costs about 3%, where the daily stop ends the session.
 
 ## Drawdown response
 
 1. **One position at its stop.** The Watchdog closes it at the next 15-minute check.
-2. **Day down 1%.** The Watchdog cancels open orders and closes everything. The Risk Manager rejects every proposal for the rest of the day. Trading resumes the next session.
-3. **Account down 4%.** The same, and the Watchdog sets `kill_switch.json` in the Memory Store. The drawdown check also runs inside the risk gate from the account's equity, so clearing the file alone does not resume trading.
+2. **Day down 3%.** The Watchdog cancels open orders and closes everything. The Risk Manager rejects every proposal for the rest of the day. Trading resumes the next session.
+3. **Account down 10%.** The same, and the Watchdog sets `kill_switch.json` in the Memory Store. The drawdown check also runs inside the risk gate from the account's equity, so clearing the file alone does not resume trading.
 
 ## Kill switches
 
@@ -53,8 +55,8 @@ These values are design choices. Sharpe rewards steady days, so they are tighter
 
 ## Limits of these controls
 
-- **Stops are polled, not resting.** Paper trading has only market and limit orders. A stop is checked every 15 minutes (more often in the morning), so a fast move can exceed the planned loss. Position sizes are small for that reason.
-- **A halted stock cannot be closed.** The 15% position cap bounds that loss.
+- **Stops are polled, not resting.** Paper trading has only market and limit orders. A stop is checked every 5 minutes from 09:05 to 15:55, so a fast move can exceed the planned loss. At 1% risk per trade an overshoot costs four times what it did before 18 Nov.
+- **A halted stock cannot be closed.** The 38% position cap bounds that loss, so one halted stock that gaps 25% costs about 10% of the account.
 - **The liquidity figure is derived.** The paper account does not expose remaining liquidity. The buffer uses the competition's maintenance margin rates.
 - **Order placement is not idempotent.** Each order carries a unique key in its `text` field, and the Executor looks for that key before sending.
 - **Hand-off files are not authenticated.** Any agent can write to the Memory Store. See "What is not isolated" in [architecture](architecture.md) for what bounds that.

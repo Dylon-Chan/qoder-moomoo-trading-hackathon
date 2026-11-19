@@ -25,10 +25,11 @@ Each template lists the Moomoo tools it may call as `always_allow` and every oth
 
 ## One trading cycle
 
-1. **Scout, 09:00 ET.** Analyst screens liquid US stocks, ranks them by pre-market activity, adds the catalyst, and writes the watchlist.
+1. **Scout, 09:00 ET.** Analyst screens liquid US stocks, ranks them by pre-market move times pre-market turnover, adds the catalyst, and writes the watchlist. A second scout slot at 09:20 runs only if the first left no watchlist.
+   **Prepare, 09:30 ET.** Strategist stores each watchlist symbol's daily bars and opening-volume history, so the first entry cycle fetches only the opening bar. If there is still no watchlist, the Orchestrator copies the most recent earlier one: on 18 Nov three scout halts cost every cycle before 10:30. The entry rules test each name on today's bars, so a stale list cannot trade a stock that is not in play.
 2. **Entries, 09:47 to 11:15 ET, every 15 minutes.** Strategist runs `signal_rules.py`. If there are no proposals the cycle ends. Otherwise the Risk Manager runs `risk_check.py`, and the Executor places what was approved.
 3. **SPY leg, 15:30 ET.** The same three steps for the SPY last-half-hour trade.
-4. **Watchdog, 09:00 to 15:55 ET.** Runs `stop_check.py` and closes what it says to close. Four schedules cover the day: a 15-minute base (`*/15 9-15`), a denser morning fill from 09:05 to 11:55, and dedicated flatten runs at 15:50 and 15:55 — or 12:50 and 12:55 on the half day — so the end-of-day flatten always fires.
+4. **Watchdog, 09:00 to 15:55 ET.** Runs `stop_check.py` and closes what it says to close. Four schedules cover the day and no two fire in the same minute: a 15-minute base (`*/15 9-15`), a fill at :05, :10, :20, :25, :35 and :40, and a third at :50 and :55 that carries the 15:50 and 12:50 flattens. The old half-day schedule is parked at 16:30 on 27 Nov, after the close, because the deploy script cannot delete a schedule; pause it in the Qoder console. On 18 Nov two schedules both fired at 15:50 and both sessions sent a close for the same position; the paper account rejected the second. A test now fails if two Watchdog runs start closer together than the run timeout, and the close key is `wd-<date>-<symbol>`, so a second session sees the first one's working order and waits.
 5. **Report, 16:20 ET.** Reporter appends the day's equity, computes metrics, and writes the report.
 
 ## What makes an Orchestrator mistake harmless

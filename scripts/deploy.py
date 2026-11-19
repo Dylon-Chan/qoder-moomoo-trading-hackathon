@@ -5,6 +5,7 @@
     python scripts/deploy.py apply               # environment, identity, memory store, skills, templates, schedules
     python scripts/deploy.py kill-switch on --reason "manual stop"
     python scripts/deploy.py kill-switch off
+    python scripts/deploy.py run trader-scout    # start one run of a schedule now, outside its cron slot
     python scripts/deploy.py export --out export # download the state (journal, reports) from the memory store
 
 Reads QODER_PAT and MOOMOO_VAULT_ID from the environment or .env.
@@ -214,6 +215,16 @@ def kill_switch(args):
     print(f"kill switch {args.state}")
 
 
+def run_now(args):
+    """Start one run of a schedule immediately, outside its cron slot."""
+    schedule_id = load_ids().get(f"schedule:{args.schedule}")
+    if not schedule_id:
+        names = sorted(key.split(":", 1)[1] for key in load_ids() if key.startswith("schedule:"))
+        sys.exit(f"unknown schedule {args.schedule}; choose one of: {', '.join(names)}")
+    run = Client(settings()["QODER_PAT"]).send(f"/schedules/{schedule_id}/run", {})
+    print(f"started {args.schedule}: {run['id']} ({run['status']})")
+
+
 def export(args):
     client = Client(settings()["QODER_PAT"])
     store = load_ids()["memory_store"]
@@ -237,6 +248,9 @@ def main():
     switch_parser.add_argument("state", choices=["on", "off"])
     switch_parser.add_argument("--reason", default="manual stop")
     switch_parser.set_defaults(run=kill_switch)
+    run_parser = commands.add_parser("run")
+    run_parser.add_argument("schedule", help="schedule name, e.g. trader-scout")
+    run_parser.set_defaults(run=run_now)
     export_parser = commands.add_parser("export")
     export_parser.add_argument("--out", required=True)
     export_parser.set_defaults(run=export)
