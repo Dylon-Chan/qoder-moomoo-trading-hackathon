@@ -4,9 +4,11 @@ This is a strategy for a simulated competition. It is not investment advice.
 
 ## What is traded
 
-Liquid US stocks and SPY, intraday, flat before the close. No options, no leveraged ETFs, no margin, no overnight positions.
+Liquid US stocks and SPY, intraday, flat before the close. No options, no leveraged ETFs, no overnight positions. Margin is used up to 1.4x gross.
 
-The score for return is risk-adjusted. Leverage scales return and volatility together, so it does not raise a Sharpe ratio. With about eight daily observations one bad day dominates the ratio, so the design favours many small independent trades and no overnight gaps.
+The score for return is risk-adjusted, and the leaderboard ranks on return. Leverage scales return and volatility together, so it does not raise a Sharpe ratio, but it does raise the return a working signal earns. From 18 Nov each trade risks 1% of equity, the figure the source paper uses, with gross exposure capped at 1.4x. With about eight daily observations one bad day dominates the ratio, so the design still holds no overnight positions and ends a session at a 3% loss.
+
+**Scout ranking.** The watchlist ranks the 400 most liquid stocks by pre-market move times pre-market turnover, which is dollar volume over market cap. Until 18 Nov it weighted by raw dollar volume. That filled the list with mega-caps: on 18 Nov, 15 of 20 names opened below 1x relative volume and could never trade. Re-ranking that day's list by turnover moves four of the five names that did pass (AAOI, AES, TTWO, MDLN) into the top five. That is one day and 20 names, so it shows direction, not size.
 
 ## Leg 1: opening-range breakout on stocks in play
 
@@ -26,11 +28,12 @@ The score for return is risk-adjusted. Leverage scales return and volatility tog
 | 8 | Opening gap | skip if above 15% | Design choice |
 | 9 | Trigger | price beyond the range high or low at a cycle check | Adapted. The paper uses a resting stop order |
 | 10 | Confirmation | price above VWAP for longs, below for shorts | Adapted from the SPY paper |
-| 11 | No chasing | skip if price is more than half a stop distance past the range | Design choice |
+| 11 | No chasing | skip if price is more than one stop distance past the range | Design choice. Widened from half on 18 Nov: with 15-minute polling both breakouts that ran (SHAZ, TJX) were skipped as too extended |
 | 12 | Short block | no short if the stock is down 10% on the day | SEC Rule 201 |
 | 13 | Stop | 0.5 x ATR from entry | Adapted. The paper uses 0.1 x ATR with a resting stop |
-| 14 | Entry window | 09:45 to 11:30 ET | Design choice |
+| 14 | Entry window | 09:45 to 14:00 ET | Design choice. Extended from 11:30 on 18 Nov: both trades so far triggered after 10:45, and positions still flatten at 15:50 |
 | 15 | Exit | stop, VWAP cross at a half-hour check, or 15:50 ET | Paper holds to the close. VWAP exit from the SPY paper |
+| 16 | One trade per symbol per day | a symbol already entered today is skipped and frees its candidate slot | Paper. Added 18 Nov: a held symbol was re-proposed and rejected in every cycle |
 
 **Invalidation.** A position is wrong when it reaches its stop or crosses VWAP against it. The leg is wrong if, after 20 closed trades, expectancy per trade is negative after fees. Stop trading it and say so in the report.
 
@@ -69,7 +72,7 @@ This leg is small and close to noise over eight sessions. It is included because
 What does not carry over:
 
 - The papers assume a commission of $0.0035 a share. Here each order costs $0.99, about $2 a round trip.
-- The papers use resting stop orders and up to 4x leverage. This design uses neither.
+- The papers use resting stop orders and up to 4x leverage. This design has no resting stops and caps gross exposure at 1.4x.
 - These are backtests. A later study reports the SPY effect weakening after 2013.
 - Eight sessions cannot confirm any edge. With a true annual Sharpe of 2, the standard error of an eight-day estimate is several times that. The result will be mostly variance.
 

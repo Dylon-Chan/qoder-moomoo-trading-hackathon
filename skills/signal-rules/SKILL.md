@@ -7,19 +7,30 @@ description: Apply the deterministic if-then entry rules (opening-range breakout
 
 The script decides every entry. You gather its inputs and run it. The output is `$STATE_DIR/cycles/<cycle_id>/signals.json`.
 
-## Leg `orb`: opening-range breakout, 09:45 to 11:30 ET
+## Leg `orb`: opening-range breakout, 09:45 to 14:00 ET
 
 For each symbol in today's watchlist, collect:
 
 | Field | Source |
 |---|---|
 | `opening_bar` | `quote_history_kline`, `ktype` 7 (15-minute), `extended_time` 0, `start` today, `end` tomorrow. Take the first regular-session bar, timestamped 09:45 ET. Moomoo labels intraday bars by their close time, so the 09:30–09:45 opening range is the 09:45 bar; there is no 09:30 bar. |
-| `daily_bars` | `quote_history_kline`, `ktype` 2, `num` 16. Drop today's bar. Keep 15, oldest first. |
+| `daily_bars` | `quote_history_kline`, `ktype` 2, `num` 16. Drop today's bar if there is one (before the open there is none). Keep the 15 most recent completed sessions, oldest first. |
 | `opening_volume_history` | The opening-range (09:45) volume for each of the 14 sessions before today, so the script uses the exact relative-volume path. Call `quote_history_kline`, `ktype` 7, `extended_time` 0, `end` today, `num` 370, with no `start` (the API walks backward from `end`, which is exclusive, so this returns the last ~14 sessions through yesterday). Save the response to `history_<symbol>.json`, then run `python scripts/opening_history.py --kline history_<symbol>.json --out history_vol_<symbol>.json`. Use the returned list as `opening_volume_history`. |
 | `last`, `prev_close`, `day_volume`, `day_turnover` | `quote_stock_quote` for all symbols in one call |
 | `market_cap` | from the watchlist |
 
-Fetch `daily_bars`, `opening_bar` and `opening_volume_history` once per day and reuse them from `$STATE_DIR/cycles/` on later cycles. Only the quote changes. Three kline calls per symbol plus one batched quote is 61 calls for 20 symbols, under the 100-requests-a-minute limit. Save large kline responses to files and let `opening_history.py` extract the volumes; never copy a full history response into `market.json`.
+`daily_bars`, `opening_bar` and `opening_volume_history` do not change during the day. Keep them in one file, `$STATE_DIR/cycles/<date>.static.json`, shaped `{"US.NVDA": {"opening_bar": ..., "daily_bars": [...], "opening_volume_history": [...]}}`. The 09:30 prepare run stores `daily_bars` and `opening_volume_history` before the open, so the first entry cycle normally needs one kline call per symbol, for `opening_bar`. At the start of a cycle read that file. For each watchlist symbol fetch only the inputs it lacks, whichever they are, add them, and write the whole file back once with the Write tool. If the file is absent, fetch all three for every symbol: that is the old slow path, not a reason to stop. When every symbol is complete, make no kline call at all: the only call in the cycle is the batched quote. Three kline calls per symbol plus one batched quote is 61 calls for 20 symbols, under the 100-requests-a-minute limit. If a call is rate-limited, wait for the retry window and carry on. Save large kline responses to files and let `opening_history.py` extract the volumes; never copy a full history response into `market.json`.
+
+## Prepare the static file (09:30 ET, before the open)
+
+Do this only when asked to prepare. It moves the slow history calls out of the first entry cycle, where they cost eight minutes on 18 Nov.
+
+1. Read today's watchlist and the static file, if it exists.
+2. For each watchlist symbol that lacks them, fetch `daily_bars` and `opening_volume_history` exactly as the table above says. Both describe completed sessions, so they are final before the open. Do not fetch `opening_bar`: it does not exist until 09:45.
+3. Write `$STATE_DIR/cycles/<date>.static.json` once with the Write tool, shaped `{"US.NVDA": {"daily_bars": [...], "opening_volume_history": [...]}}`. Keep any symbols and fields already in it.
+4. Log one `NOTE` with the number of symbols stored and the number missing, and persist the journal file.
+
+Build no `market.json`, run no signal script and write no `signals.json` in this run. If one symbol fails, leave it out: the entry cycle fetches what is missing.
 
 ## Leg `spy_close`: SPY last half hour, 15:30 ET
 
@@ -38,12 +49,18 @@ Write the inputs to `market.json` in the shape documented at the top of the scri
 
 ```bash
 python scripts/signal_rules.py --market market.json \
-  --strategy config/strategy.json --calendar config/calendar.json --out signals.json
+  --strategy config/strategy.json --calendar config/calendar.json \
+  --entered $STATE_DIR/plan/<date>.json --out signals.json
 ```
 
-Write `signals.json` to `$STATE_DIR/cycles/<cycle_id>/signals.json` with the Write tool. Persist any bar files you cache under `$STATE_DIR/cycles/` the same way, so later cycles can reuse them.
+Speed decides whether a breakout is still tradable, so do the steps in this order and nothing extra:
 
-Log one `PROPOSE` journal line per proposal and one `SKIP` line per skipped symbol, copying the script's reason. Write all the lines in a single Bash command, then persist the journal file once with the Write tool, so a 20-symbol cycle stays inside its timeout.
+1. Build `market.json` and run the script with Bash. `market.json` is scratch: never persist it with the Write tool, and never persist quotes or bar files.
+2. Write `signals.json` to `$STATE_DIR/cycles/<cycle_id>/signals.json` with the Write tool. It is small.
+3. Log the journal lines and persist this run's journal file once.
+4. Only if you fetched kline data this cycle, write the static file back. Do this last. The static file is the only cache you persist. Never persist `history_<symbol>.json`, `history_vol_<symbol>.json` or any other per-symbol file: they are scratch, and writing them costs the cycle minutes.
+
+Log one `PROPOSE` journal line per proposal and one `SKIP` line per skipped symbol, copying the script's reason. Write all the lines in a single Bash command with the same `--part`.
 
 ## Rules
 

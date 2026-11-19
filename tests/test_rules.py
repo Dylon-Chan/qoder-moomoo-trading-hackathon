@@ -1,4 +1,6 @@
+import contextlib
 import datetime
+import io
 import json
 import pathlib
 import sys
@@ -44,14 +46,19 @@ def gate(proposals, now="10:00", kill=None, **account_overrides):
 class RiskGate(unittest.TestCase):
     def test_position_cap_binds_before_the_risk_budget(self):
         ticket = gate([proposal()])["approved"][0]
-        self.assertEqual(ticket["qty"], 150)
-        self.assertLessEqual(ticket["risk_usd"], 250)
+        self.assertEqual(ticket["qty"], 380)
+        self.assertLess(ticket["risk_usd"], 1000)
         self.assertEqual(ticket["limit_price"], 100.1)
         self.assertEqual(ticket["key"], "c1-US.AAA-orb")
 
     def test_wide_stop_is_sized_by_risk(self):
         ticket = gate([proposal(stop_price=90.0)])["approved"][0]
-        self.assertEqual(ticket["qty"], 25)
+        self.assertEqual(ticket["qty"], 100)
+        self.assertEqual(ticket["risk_usd"], 1000)
+
+    def test_competition_cap_is_a_share_of_the_starting_balance(self):
+        ticket = gate([proposal()], total_asset=110_000, day_start_equity=110_000)["approved"][0]
+        self.assertEqual(ticket["notional_usd"], 40_000)
 
     def test_short_gets_a_limit_below_the_reference(self):
         ticket = gate([proposal(side="short", stop_price=101.5)])["approved"][0]
@@ -63,12 +70,12 @@ class RiskGate(unittest.TestCase):
         self.assertIn("kill switch", result["halt"])
 
     def test_daily_loss_stop_rejects_everything(self):
-        result = gate([proposal()], total_asset=98_900)
+        result = gate([proposal()], total_asset=96_900)
         self.assertEqual(result["halt"], "daily loss stop reached")
 
     def test_rejections_carry_a_reason(self):
         cases = {
-            "outside the 09:45-11:30 ET entry window": dict(now="12:00"),
+            "outside the 09:45-14:00 ET entry window": dict(now="14:15"),
             "stop is on the wrong side of the entry": dict(proposals=[proposal(stop_price=101)]),
             "stop too close for 5-minute polling": dict(proposals=[proposal(stop_price=99.9)]),
             "market cap below USD 500M": dict(proposals=[proposal(market_cap=4e8)]),
@@ -83,8 +90,16 @@ class RiskGate(unittest.TestCase):
     def test_gross_exposure_cap_limits_later_tickets(self):
         many = [proposal(id=f"p{i}", symbol=f"US.S{i}") for i in range(8)]
         result = gate(many)
-        self.assertEqual(len(result["approved"]), 7)
-        self.assertLessEqual(sum(t["notional_usd"] for t in result["approved"]), 100_000)
+        self.assertEqual(len(result["approved"]), 4)
+        self.assertEqual(sum(t["notional_usd"] for t in result["approved"]), 140_000)
+        self.assertEqual(result["rejected"][0]["reason"], "size rounds to zero after the caps")
+
+    def test_half_day_keeps_the_morning_cutoff_for_breakout_entries(self):
+        signals = {"cycle_id": "c1", "proposals": [proposal()]}
+        full = risk_check.run(signals, account(), LIMITS, {"active": False}, "12:15")
+        half = risk_check.run(signals, account(), LIMITS, {"active": False}, "12:15", half_day=True)
+        self.assertEqual(len(full["approved"]), 1)
+        self.assertEqual(half["rejected"][0]["reason"], "outside the 09:45-11:30 ET entry window")
 
     def test_spy_leg_only_inside_its_window(self):
         spy = proposal(id="spy-close", leg="spy_close", symbol="US.SPY", market_cap=None, stop_price=99.7)
@@ -120,7 +135,7 @@ class Watchdog(unittest.TestCase):
         self.assertEqual(watch([self.LONG], plan, now="12:50", half_day=True)["halt"], "end-of-day flatten")
 
     def test_drawdown_sets_the_kill_switch(self):
-        result = watch([self.LONG], {"US.AAA": {"stop_price": 90.0}}, total_asset=95_900)
+        result = watch([self.LONG], {"US.AAA": {"stop_price": 90.0}}, total_asset=89_900)
         self.assertTrue(result["set_kill_switch"])
         self.assertEqual(len(result["closes"]), 1)
 
@@ -178,11 +193,11 @@ def stock(**overrides):
     return base | overrides
 
 
-def signals(symbols=None, spy=None, half_day=False):
+def signals(symbols=None, spy=None, half_day=False, entered=()):
     market = {"cycle_id": "c1", "half_day": half_day, "symbols": symbols or {}}
     if spy:
         market["spy"] = spy
-    return signal_rules.run(market, STRATEGY)
+    return signal_rules.run(market, STRATEGY, entered)
 
 
 class EntryRules(unittest.TestCase):
@@ -211,6 +226,17 @@ class EntryRules(unittest.TestCase):
             result = signals({"US.AAA": data})
             self.assertEqual(result["proposals"], [], reason)
             self.assertEqual(result["skipped"][0]["reason"], reason)
+
+    def test_a_symbol_entered_today_is_not_proposed_again(self):
+        result = signals({"US.AAA": stock()}, entered={"US.AAA"})
+        self.assertEqual(result["proposals"], [])
+        self.assertEqual(result["skipped"][0]["reason"], "already entered today")
+
+    def test_an_entered_symbol_frees_its_candidate_slot(self):
+        loud = stock(opening_bar={"open": 101.0, "high": 103.0, "low": 100.8, "close": 102.8, "volume": 900_000})
+        names = {f"US.S{i}": loud for i in range(STRATEGY["orb"]["max_candidates"])} | {"US.NEXT": stock()}
+        self.assertNotIn("US.NEXT", [p["symbol"] for p in signals(names)["proposals"]])
+        self.assertIn("US.NEXT", [p["symbol"] for p in signals(names, entered={"US.S0"})["proposals"]])
 
     def test_exact_relative_volume_is_used_when_history_is_given(self):
         quiet = stock(opening_volume_history=[900_000] * 14)
@@ -260,6 +286,17 @@ class Reporting(unittest.TestCase):
         self.assertEqual(report["trades"]["expectancy_usd"], 100.0)
         self.assertEqual(report["trades"]["profit_factor"], 3.0)
 
+    def test_an_exit_logged_by_two_sessions_is_one_trade(self):
+        lines = [
+            {"action": "EXIT", "symbol": "US.TTWO", "leg": "orb", "data": {"pnl": -152.725, "order_id": "3299769"}},
+            {"action": "EXIT", "symbol": "US.MDLN", "leg": "orb", "data": {"pnl": 62.99, "order_id": "3299903"}},
+            {"action": "EXIT", "symbol": "US.MDLN", "leg": "orb", "data": {"pnl": 62.992, "order_id": 3299903}},
+        ]
+        trades = journal.summarise([], lines)["trades"]
+        self.assertEqual(trades["closed"], 2)
+        self.assertEqual(trades["hit_rate"], 0.5)
+        self.assertAlmostEqual(trades["by_leg"]["orb"]["pnl"], -152.725 + 62.99)
+
     def test_sharpe_is_withheld_for_a_single_session(self):
         self.assertIsNone(journal.summarise([("2026-11-17", 100_500.0)], [])["sharpe_annualised"])
 
@@ -285,6 +322,26 @@ class Reporting(unittest.TestCase):
                 journal.equity(types.SimpleNamespace(state_dir=folder))
             self.assertEqual(journal.read_equity(folder), [("2026-11-17", 100345.186), ("2026-11-18", 100100.0)])
 
+    def test_each_run_logs_to_its_own_part_file_and_the_day_reads_as_one(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for agent, part, action in (("trader-strategist", "1100", "SKIP"), ("trader-strategist", "1115", "PROPOSE"),
+                                        ("trader-watchdog", "1115", "NOTE"), ("trader-watchdog", None, "EXIT")):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    journal.log(types.SimpleNamespace(state_dir=folder, agent=agent, action=action, symbol="US.TTWO",
+                                                      leg="orb", reason="r", data='{"total_asset": 100500.0}', part=part))
+            day = next((pathlib.Path(folder) / "journal").iterdir())
+            self.assertEqual(sorted(p.name for p in day.iterdir()), [
+                "trader-strategist.1100.jsonl", "trader-strategist.1115.jsonl",
+                "trader-watchdog.1115.jsonl", "trader-watchdog.jsonl"])
+            (day / "trader-strategist.1100.jsonl").write_text((day / "trader-strategist.1100.jsonl").read_text().strip() + '{"broken"\n')
+            self.assertEqual([line["action"] for line in journal.read_journal(folder)].count("PROPOSE"), 1)
+            shown = io.StringIO()
+            with contextlib.redirect_stdout(shown):
+                journal.show(types.SimpleNamespace(state_dir=folder, date=day.name, all=False))
+                journal.equity(types.SimpleNamespace(state_dir=folder))
+            self.assertEqual([json.loads(row)["action"] for row in shown.getvalue().splitlines()[:-1]], ["PROPOSE", "EXIT"])
+            self.assertEqual(journal.read_equity(folder), [(day.name, 100500.0)])
+
     def test_metrics_work_before_any_equity_row_exists(self):
         with tempfile.TemporaryDirectory() as folder:
             self.assertEqual(journal.read_equity(folder), [])
@@ -301,6 +358,20 @@ class Scouting(unittest.TestCase):
         result = rank_candidates.run(snaps, STRATEGY["orb"], top=1)
         self.assertEqual([c["symbol"] for c in result["candidates"]], ["US.BIG"])
         self.assertEqual({d["symbol"] for d in result["dropped"]}, {"US.MID", "US.TINY"})
+
+    def test_a_repriced_mid_cap_outranks_a_mega_cap_on_an_ordinary_morning(self):
+        snaps = [
+            {"symbol": "US.MEGA", "price": 150, "prev_close": 150, "market_cap": 3e12, "pre_market_price": 153, "pre_market_volume": 12_000_000},
+            {"symbol": "US.MOVER", "price": 40, "prev_close": 40, "market_cap": 4e9, "pre_market_price": 42, "pre_market_volume": 1_000_000},
+        ]
+        result = rank_candidates.run(snaps, STRATEGY["orb"], top=1)
+        self.assertEqual([c["symbol"] for c in result["candidates"]], ["US.MOVER"])
+
+    def test_a_thin_pre_market_is_dropped(self):
+        snaps = [{"symbol": "US.THIN", "price": 20, "prev_close": 20, "market_cap": 1e9, "pre_market_price": 22, "pre_market_volume": 5_000}]
+        result = rank_candidates.run(snaps, STRATEGY["orb"], top=5)
+        self.assertEqual(result["candidates"], [])
+        self.assertEqual(result["dropped"][0]["reason"], "pre-market dollar volume too low")
 
 
 def kbar(date_str, hhmm, volume):
@@ -374,6 +445,7 @@ class WatchdogScheduleCoverage(unittest.TestCase):
     def setUpClass(cls):
         schedules = json.loads((ROOT / "schedules" / "schedules.json").read_text())
         cls.crons = [s["cron"] for s in schedules if s["template"] == "watchdog"]
+        cls.timeout_minutes = max(s["timeout_ms"] for s in schedules if s["template"] == "watchdog") / 60000
         calendar = json.loads((ROOT / "config" / "calendar.json").read_text())
         half, closed = set(calendar["half_days"]), set(calendar["closed"])
         cls.full_day = datetime.date.fromisoformat(next(d for d in calendar["sessions"] if d not in half and d not in closed))
@@ -386,6 +458,15 @@ class WatchdogScheduleCoverage(unittest.TestCase):
     def minutes(hhmm):
         return int(hhmm[:2]) * 60 + int(hhmm[3:])
 
+    def test_a_watchdog_run_never_starts_while_another_may_still_be_running(self):
+        """Two overlapping sessions both read the position before either closes it, and both send a close."""
+        calendar = json.loads((ROOT / "config" / "calendar.json").read_text())
+        for day in calendar["sessions"]:
+            runs = self.runs(datetime.date.fromisoformat(day))
+            close = [f"{a // 60:02d}:{a % 60:02d}/{b // 60:02d}:{b % 60:02d}" for a, b in zip(runs, runs[1:])
+                     if b - a < self.timeout_minutes]
+            self.assertEqual(close, [], f"Watchdog runs closer than their {self.timeout_minutes}-minute timeout on {day}")
+
     def test_full_day_runs_at_or_after_flatten_and_before_16(self):
         flatten = self.minutes(LIMITS["design"]["flatten_et"])
         runs = self.runs(self.full_day)
@@ -397,6 +478,29 @@ class WatchdogScheduleCoverage(unittest.TestCase):
         runs = self.runs(self.half_day)
         self.assertTrue(any(flatten <= r < 13 * 60 for r in runs),
                         f"no Watchdog run at/after flatten_half_day_et and before 13:00 on {self.half_day}: {runs}")
+
+
+class MorningSchedule(unittest.TestCase):
+    """A failed 09:00 scout gets a second try, and the slow history calls finish before the first entry cycle."""
+
+    @classmethod
+    def setUpClass(cls):
+        schedules = json.loads((ROOT / "schedules" / "schedules.json").read_text())
+        day = datetime.date(2026, 11, 19)
+        cls.first = {}
+        for schedule in schedules:
+            kind = schedule["message"].removeprefix("Cycle type: ").rstrip(".")
+            for run in cron_runs_on(schedule["cron"], day):
+                cls.first.setdefault(kind, []).append((run, schedule["timeout_ms"] / 60000))
+
+    def test_the_scout_runs_twice_before_the_prepare_cycle(self):
+        scouts = sorted(run for run, _ in self.first["scout"])
+        self.assertGreaterEqual(len(scouts), 2)
+        self.assertLess(scouts[1], min(run for run, _ in self.first["prepare"]))
+
+    def test_the_prepare_cycle_ends_before_the_first_entry_cycle(self):
+        start, timeout = min(self.first["prepare"])
+        self.assertLessEqual(start + timeout, min(run for run, _ in self.first["entries"]))
 
 
 if __name__ == "__main__":

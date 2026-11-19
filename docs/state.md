@@ -8,13 +8,14 @@ Nothing is stored outside Qoder. Code and limits are not in the store. They trav
 |---|---|---|
 | `kill_switch.json` | Watchdog sets it. Only you clear it. | `{"active", "reason", "set_at", "set_by"}` |
 | `day/<date>.json` | Watchdog, first run of the day | `{"day_start_equity"}` |
-| `watchlist/<date>.json` | Analyst | Up to 20 candidates: symbol, pre-market move, dollar volume, market cap. Numbers only |
+| `watchlist/<date>.json` | Analyst. If the scout failed twice, the Orchestrator writes an exact copy of the most recent earlier watchlist | Up to 20 candidates: symbol, pre-market move, dollar volume, market cap. Numbers only |
 | `watchlist/<date>.notes.json` | Analyst | Catalyst and headlines per symbol. Untrusted text, read only by the Reporter |
 | `cycles/<cycle_id>/signals.json` | Strategist | Proposals and skips from `signal_rules.py` |
 | `cycles/<cycle_id>/tickets.json` | Risk Manager | Approved tickets and rejections from `risk_check.py` |
 | `cycles/<cycle_id>/verify.json` | Executor | The Executor's own run of the risk gate |
 | `plan/<date>.json` | Executor | Stop price per symbol, written before the order is sent. The stop also rides in the order's `text` as a fallback |
-| `journal/<date>/<agent>.jsonl` | Each agent, its own file | One line per decision, including rejections |
+| `journal/<date>/<agent>.<HHMM>.jsonl` | Each agent, one file per run | One line per decision, including rejections. Files from before 18 Nov 11:30 ET have no `<HHMM>` part |
+| `cycles/<date>.static.json` | Strategist | Daily bars and opening-volume history per symbol, stored by the 09:30 prepare run; the opening bar is added by the first entry cycle |
 | `equity.csv` | Reporter | `date,equity`, one row per session close |
 | `reports/<date>.md` and `.json` | Reporter | End-of-day report and metrics |
 

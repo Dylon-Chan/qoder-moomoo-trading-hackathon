@@ -13,9 +13,9 @@ Runs every 15 minutes. Enforces stop-losses, the daily loss cap, the kill switch
 ## Triggers
 
 - `trader-watchdog`: cron `*/15 9-15 * * 1-5` (America/New_York), message "Run the watchdog check."
-- `trader-watchdog-morning`: cron `5,10,20,25,35,40,50,55 9-11 * * 1-5` (America/New_York), message "Run the watchdog check."
-- `trader-watchdog-flatten`: cron `50,55 15 * * 1-5` (America/New_York), message "Run the watchdog check."
-- `trader-watchdog-flatten-half`: cron `50,55 12 27 11 *` (America/New_York), message "Run the watchdog check."
+- `trader-watchdog-morning`: cron `5,10,20,25,35,40 9-15 * * 1-5` (America/New_York), message "Run the watchdog check."
+- `trader-watchdog-flatten`: cron `50,55 9-15 * * 1-5` (America/New_York), message "Run the watchdog check."
+- `trader-watchdog-flatten-half`: cron `30 16 27 11 *` (America/New_York), message "Run the watchdog check."
 
 ## Built-in tools
 

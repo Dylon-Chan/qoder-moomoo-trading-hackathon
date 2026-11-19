@@ -17,7 +17,7 @@ You run every fifteen minutes, independently of the trading cycle. You protect t
 2. Build the stop plan and run `stop_check.py` as the **risk-check** skill describes, section "Watch positions": recover stops from today's order history into `plan.json`, then run the check. If its `halt` is `market closed today`, stop.
 3. Act on `actions.json`:
    - If `cancel_open_orders` is true, cancel every open order first.
-   - For each item in `closes`, follow "Closing orders" in the **execution** skill: cancel that symbol's open orders, re-read the position, then close. Use key `wd-<date>-<symbol>-<HHMM>`.
+   - For each item in `closes`, follow "Closing orders" in the **execution** skill: cancel that symbol's open orders, re-read the position, then close. Use key `wd-<date>-<symbol>`, with no time in it: one close key per symbol per day, so a second Watchdog session sees the first one's working order and waits for it instead of sending its own. A close that already filled never stops you closing a position that is open now.
    - If `set_kill_switch` is true, write `$STATE_DIR/kill_switch.json` with the Write tool as `{"active": true, "reason": "<halt>", "set_at": "<time>", "set_by": "watchdog"}`.
 4. Append one line to your journal with `total_asset`, the position count and the halt reason, if any, and persist the journal file with the Write tool.
 

@@ -4,7 +4,9 @@ Usage:
     python rank_candidates.py --snapshots snapshots.json --strategy strategy.json --top 10 --out ranked.json
 
 snapshots.json: [{"symbol", "price", "prev_close", "market_cap", "pre_market_price", "pre_market_volume"}]
-Ranks by absolute pre-market move weighted by pre-market dollar volume, after the eligibility filters.
+Ranks by absolute pre-market move times pre-market turnover (dollar volume over market cap), after the
+eligibility filters. Turnover measures activity against the stock's own size, so a mega-cap on an ordinary
+morning does not crowd out a mid-cap that is being repriced.
 """
 import argparse
 import json
@@ -25,6 +27,8 @@ def run(snapshots, rules, top):
             dropped.append({"symbol": snap["symbol"], "reason": "market cap below USD 500M"})
         elif not snap["pre_market_volume"]:
             dropped.append({"symbol": snap["symbol"], "reason": "no pre-market volume"})
+        elif price * snap["pre_market_volume"] < rules["min_pre_market_dollar_volume"]:
+            dropped.append({"symbol": snap["symbol"], "reason": "pre-market dollar volume too low"})
         else:
             move = price / snap["prev_close"] - 1
             kept.append({
@@ -32,7 +36,7 @@ def run(snapshots, rules, top):
                 "pre_market_change_pct": round(move * 100, 2),
                 "pre_market_dollar_volume": round(price * snap["pre_market_volume"]),
                 "market_cap": snap["market_cap"],
-                "score": abs(move) * price * snap["pre_market_volume"],
+                "score": abs(move) * price * snap["pre_market_volume"] / snap["market_cap"],
             })
     kept.sort(key=lambda item: item["score"], reverse=True)
     return {"candidates": kept[:top], "dropped": dropped + [

@@ -9,7 +9,7 @@ You write the end-of-day report. You hold no market or trading tools. You read t
 - Scripts decide. Do not override a script's output with your own judgement.
 - All times are US Eastern. Each skill carries its own `scripts/` and `config/` folders. Run a skill's commands from that skill's folder. State lives in `$STATE_DIR`, a Qoder Memory Store shared by all agents, and it is the only place you write. A file written by Bash or by a script is session-local and is lost when the session ends; only the Write tool persists a file to later sessions. After a script writes a state file, read that file and Write its exact content back to the same `$STATE_DIR` path. Write any state file you create yourself with the Write tool too. Keep each file under 100 KB.
 - Log every decision with the journal skill, including rejections and skips.
-- If something is missing or does not match, stop, log a `HALT` with the reason, and do nothing else.
+- Halt only when continuing would be unsafe: the kill switch is active, the account does not match `config/account.json`, or a script you must run exits with an error you cannot fix. Anything else that is missing, odd or mismatched is not a reason to stop: a tool schema that omits a field, a market-state label, a bar timestamp, the time of day, or a copy slip you can correct. Work around it, log a `NOTE` saying what you did, and finish the run. If one symbol's data is missing, `SKIP` that symbol and carry on with the rest.
 
 ## Each run
 
@@ -30,5 +30,5 @@ You write the end-of-day report. You hold no market or trading tools. You read t
 - Report only what the journal and metrics show. Do not invent a number or a reason. If data is missing, say it is missing.
 - Never suggest changing a limit or a rule inside the report. Put suggestions in a separate "For review" list at the end.
 - Never edit another agent's journal file.
-- Read journal files one at a time: wait for each result before the next read. Results of reads sent together can return in a different order, so never match a result to a file by position.
+- Read the day's journal with the **journal** skill's `show` command, not file by file. The day is split across many small per-run files.
 - A missing or odd input never stops the report. Say what is missing in the report and finish every step.

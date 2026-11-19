@@ -11,14 +11,24 @@ Every decision gets one line, including the ones rejected. Judges ask what faile
 
 ```bash
 python scripts/journal.py log --state-dir $STATE_DIR --agent <your role> \
-  --action <ACTION> --symbol US.NVDA --leg orb --reason "<one sentence>" --data '<json>'
+  --action <ACTION> --symbol US.NVDA --leg orb --reason "<one sentence>" --data '<json>' --part <HHMM>
 ```
+
+`--part` names this run's own file. Choose it once at the start of the run, as the run's start time in Eastern `HHMM` (the cycle id's time for a trading cycle, for example `1115`), and pass the same value to every log call in the run.
 
 Actions: `SCOUT`, `PROPOSE`, `SKIP`, `APPROVE`, `REJECT`, `ENTER`, `EXIT`, `CANCEL`, `HALT`, `KILL_SWITCH`, `NOTE`.
 
-`journal.py` appends to the file locally, and a local write is session-local. After every log, persist the file: read `$STATE_DIR/journal/<date>/<agent>.jsonl` and Write its full content back to that same path with the Write tool. Only the Write tool keeps the line for later sessions and the Reporter.
+`journal.py` appends to `$STATE_DIR/journal/<date>/<agent>.<part>.jsonl` locally, and a local write is session-local. Log every line of the run first, in as few Bash commands as you can. Then persist once, as the last step of the run: read that one file and Write its full content back to the same path with the Write tool. The file holds only this run's lines, so the write is small. Only the Write tool keeps the lines for later sessions and the Reporter.
 
-Each agent writes only its own file, `$STATE_DIR/journal/<date>/<agent>.jsonl`. Never edit another agent's file or an earlier line.
+Never read, rewrite or repair a journal file from an earlier run, yours or another agent's. Earlier files are already persisted.
+
+## Read a day
+
+```bash
+python scripts/journal.py show --state-dir $STATE_DIR --date <date>
+```
+
+Prints every decision of the day in time order from all files. Routine Watchdog notes are left out; add `--all` to include them.
 
 ## Equity curve
 
@@ -34,7 +44,7 @@ Sets one `date,equity` row per session in `$STATE_DIR/equity.csv`, taken from th
 python scripts/journal.py metrics --state-dir $STATE_DIR --out report.json
 ```
 
-Reads `$STATE_DIR/equity.csv` (`date,equity`, one row per session close) and every journal file. Returns daily and cumulative return, annualised Sharpe, maximum drawdown, hit rate, expectancy, profit factor, results per leg, and decision counts.
+Reads `$STATE_DIR/equity.csv` (`date,equity`, one row per session close) and every journal file. Returns daily and cumulative return, annualised Sharpe, maximum drawdown, hit rate, expectancy, profit factor, results per leg, and decision counts. A closing order logged twice (two `EXIT` lines with the same `order_id`) counts as one trade.
 
 ## Where state lives
 
