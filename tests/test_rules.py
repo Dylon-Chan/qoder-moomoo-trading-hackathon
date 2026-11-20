@@ -7,6 +7,7 @@ import sys
 import tempfile
 import types
 import unittest
+import unittest.mock
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 for skill in ("risk-check", "signal-rules", "journal", "scout"):
@@ -404,6 +405,39 @@ class Scouting(unittest.TestCase):
         result = rank_candidates.run(snaps, STRATEGY["orb"], top=5)
         self.assertEqual(result["candidates"], [])
         self.assertEqual(result["dropped"][0]["reason"], "pre-market dollar volume too low")
+
+    def test_a_move_too_large_to_be_real_is_dropped(self):
+        # 20 Nov: SNDK ranked first at -88.6% pre-market, a bad quote that took a watchlist slot.
+        snaps = [{"symbol": "US.BAD", "price": 100, "prev_close": 100, "market_cap": 5e9, "pre_market_price": 11.4, "pre_market_volume": 900_000},
+                 {"symbol": "US.REAL", "price": 50, "prev_close": 50, "market_cap": 5e9, "pre_market_price": 60, "pre_market_volume": 100_000}]
+        result = rank_candidates.run(snaps, STRATEGY["orb"], top=5)
+        self.assertEqual([c["symbol"] for c in result["candidates"]], ["US.REAL"])
+        self.assertEqual(result["dropped"], [{"symbol": "US.BAD", "reason": "pre-market move too large to be a real quote"}])
+
+    def test_the_watchlist_file_holds_the_candidates_without_the_drops(self):
+        snaps = [{"symbol": "US.REAL", "price": 50, "prev_close": 50, "market_cap": 5e9, "pre_market_price": 55, "pre_market_volume": 100_000},
+                 {"symbol": "US.THIN", "price": 20, "prev_close": 20, "market_cap": 1e9, "pre_market_price": 22, "pre_market_volume": 5_000}]
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = pathlib.Path(tmp)
+            (folder / "snaps.json").write_text(json.dumps(snaps))
+            argv = ["rank", "--snapshots", str(folder / "snaps.json"), "--strategy", str(ROOT / "config" / "strategy.json"),
+                    "--out", str(folder / "ranked.json"), "--watchlist-out", str(folder / "watchlist.json")]
+            with unittest.mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(io.StringIO()):
+                rank_candidates.main()
+            watchlist = json.loads((folder / "watchlist.json").read_text())
+            ranked = json.loads((folder / "ranked.json").read_text())
+        self.assertEqual(watchlist, {"candidates": ranked["candidates"]})
+        self.assertEqual(len(ranked["dropped"]), 1)
+
+    def test_the_scout_journal_is_one_line_per_pick_and_one_note_for_the_drops(self):
+        ranked = {"candidates": [{"symbol": "US.A", "pre_market_change_pct": 5.0, "pre_market_dollar_volume": 2e6, "score": 1e-4}],
+                  "dropped": [{"symbol": f"US.Q{i}", "reason": "outside the top by pre-market activity"} for i in range(300)]
+                             + [{"symbol": "US.BAD", "reason": "pre-market move too large to be a real quote"}]}
+        entries = journal.scout_entries(ranked)
+        self.assertEqual([e[0] for e in entries], ["SCOUT", "NOTE"])
+        summary = entries[1][4]["dropped_by_reason"]
+        self.assertEqual(summary["outside the top by pre-market activity"], {"count": 300})
+        self.assertEqual(summary["pre-market move too large to be a real quote"], {"count": 1, "symbols": ["US.BAD"]})
 
 
 def kbar(date_str, hhmm, volume):

@@ -3,6 +3,7 @@
     python journal.py log --state-dir $STATE_DIR --agent executor --action ENTER \
         --symbol US.NVDA --leg orb --reason "ticket approved" --data '{"qty": 100, "fill": 146.3}'
     python journal.py signals --state-dir $STATE_DIR --agent trader-strategist --signals signals.json --part 1115
+    python journal.py scout --state-dir $STATE_DIR --agent trader-analyst --ranked ranked.json --part 0900
     python journal.py equity --state-dir $STATE_DIR
     python journal.py metrics --state-dir $STATE_DIR --out report.json
     python journal.py show --state-dir $STATE_DIR --date 2026-11-18
@@ -57,6 +58,31 @@ def signal_entries(signals):
     entries += [("SKIP", s["symbol"], s["leg"], s["reason"], {"cycle_id": cycle} | s.get("evidence", {}))
                 for s in signals.get("skipped", [])]
     return entries
+
+
+def scout_entries(ranked, list_up_to=5):
+    """One SCOUT per kept symbol, and one NOTE that counts the drops by reason.
+
+    A reason that drops at most `list_up_to` symbols also names them, so a rare drop such as bad data stays
+    visible while the hundreds of routine drops cost one short line instead of one line each.
+    """
+    entries = [("SCOUT", c["symbol"], None, "selected by ranking script",
+                {k: c[k] for k in ("pre_market_change_pct", "pre_market_dollar_volume", "score") if k in c})
+               for c in ranked.get("candidates", [])]
+    by_reason = {}
+    for drop in ranked.get("dropped", []):
+        by_reason.setdefault(drop["reason"], []).append(drop["symbol"])
+    summary = {reason: {"count": len(symbols)} | ({"symbols": symbols} if len(symbols) <= list_up_to else {})
+               for reason, symbols in by_reason.items()}
+    total = sum(len(symbols) for symbols in by_reason.values())
+    entries.append(("NOTE", None, None, f"scout dropped {total} symbols", {"dropped_by_reason": summary}))
+    return entries
+
+
+def log_scout(args):
+    entries = scout_entries(json.loads(pathlib.Path(args.ranked).read_text()))
+    path = append(args.state_dir, args.agent, args.part, entries)
+    print(f"logged {len(entries)} lines to {path}")
 
 
 def log_signals(args):
@@ -209,6 +235,12 @@ def main():
     signals_parser.add_argument("--signals", required=True)
     signals_parser.add_argument("--part", default=None)
     signals_parser.set_defaults(run=log_signals)
+    scout_parser = commands.add_parser("scout", help="log a ranked.json: one SCOUT per pick, one NOTE for the drops")
+    scout_parser.add_argument("--state-dir", required=True)
+    scout_parser.add_argument("--agent", required=True)
+    scout_parser.add_argument("--ranked", required=True)
+    scout_parser.add_argument("--part", default=None)
+    scout_parser.set_defaults(run=log_scout)
     equity_parser = commands.add_parser("equity")
     equity_parser.add_argument("--state-dir", required=True)
     equity_parser.set_defaults(run=equity)
