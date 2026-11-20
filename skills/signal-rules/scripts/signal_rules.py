@@ -17,7 +17,11 @@ market.json:
          "opening_volume_history": [optional: same-window volume for each of the last 14 sessions]}},
      "spy": {"prev_close": 590.0, "price_1000": 591.2, "last": 592.0}}
 
+`quote_time` per symbol is optional: the quote's update time in epoch milliseconds, echoed into the evidence.
+
 Leg "orb": opening-range breakout on stocks in play. Leg "spy_close": SPY last half hour.
+
+Every skip carries `evidence`: the numbers the rule compared, so a skip can be checked after the fact.
 """
 import argparse
 import json
@@ -52,46 +56,57 @@ def relative_volume(data, average_daily_volume, rules):
 
 
 def screen_orb(symbol, data, rules):
-    """Return (candidate, None) for a stock in play, or (None, reason)."""
+    """Return (candidate, None, evidence) for a stock in play, or (None, reason, evidence)."""
     bar = data["opening_bar"]
     daily = data["daily_bars"]
     average_volume = sum(b["volume"] for b in daily[-14:]) / len(daily[-14:])
     atr14 = atr(daily)
+    gap = bar["open"] / data["prev_close"] - 1
     if bar["open"] < rules["min_price"]:
-        return None, "opening price below the minimum"
+        return None, "opening price below the minimum", {"open": bar["open"], "min_price": rules["min_price"]}
     if data["market_cap"] < rules["min_market_cap"]:
-        return None, "market cap below USD 500M"
+        return None, "market cap below USD 500M", {"market_cap": data["market_cap"]}
     if average_volume < rules["min_avg_daily_volume"]:
-        return None, "average daily volume too low"
+        return None, "average daily volume too low", {"avg_daily_volume": round(average_volume),
+                                                      "min_avg_daily_volume": rules["min_avg_daily_volume"]}
     if atr14 < rules["min_atr"]:
-        return None, "ATR too low"
-    if abs(bar["open"] / data["prev_close"] - 1) > rules["max_gap_pct"]:
-        return None, "opening gap too large"
+        return None, "ATR too low", {"atr14": round(atr14, 4), "min_atr": rules["min_atr"]}
+    if abs(gap) > rules["max_gap_pct"]:
+        return None, "opening gap too large", {"gap_pct": round(gap * 100, 2), "max_gap_pct": rules["max_gap_pct"] * 100}
     if bar["close"] == bar["open"]:
-        return None, "opening bar is a doji"
+        return None, "opening bar is a doji", {"open": bar["open"], "close": bar["close"]}
     score, passes = relative_volume(data, average_volume, rules)
+    exact = bool(data.get("opening_volume_history"))
+    volume = {"relative_volume": round(score, 2), "threshold": rules["min_relative_volume"] if exact else 1.0,
+              "method": "exact" if exact else "share_of_daily_volume", "opening_volume": bar["volume"]}
     if not passes:
-        return None, "relative volume below the threshold"
+        return None, "relative volume below the threshold", volume
     return {"symbol": symbol, "data": data, "atr": atr14, "relative_volume": round(score, 2),
-            "side": "long" if bar["close"] > bar["open"] else "short"}, None
+            "side": "long" if bar["close"] > bar["open"] else "short"}, None, volume
 
 
 def trigger_orb(candidate, rules):
-    """Return (proposal, None) when the breakout is live, or (None, reason)."""
+    """Return (proposal, None, evidence) when the breakout is live, or (None, reason, evidence)."""
     data, side = candidate["data"], candidate["side"]
     bar, last = data["opening_bar"], data["last"]
     vwap = data["day_turnover"] / data["day_volume"]
     stop_distance = rules["stop_atr_multiple"] * candidate["atr"]
     level = bar["high"] if side == "long" else bar["low"]
     beyond = last - level if side == "long" else level - last
+    evidence = {"side": side, "last": last, "breakout_level": level, "range_high": bar["high"],
+                "range_low": bar["low"], "vwap": round(vwap, 4), "beyond": round(beyond, 4),
+                "max_beyond": round(rules["max_chase_stop_fraction"] * stop_distance, 4),
+                "relative_volume": candidate["relative_volume"]}
+    if "quote_time" in data:
+        evidence["quote_time"] = data["quote_time"]
     if beyond <= 0:
-        return None, "no breakout yet"
+        return None, "no breakout yet", evidence
     if (side == "long" and last <= vwap) or (side == "short" and last >= vwap):
-        return None, "price on the wrong side of VWAP"
+        return None, "price on the wrong side of VWAP", evidence
     if beyond > rules["max_chase_stop_fraction"] * stop_distance:
-        return None, "price already too far past the range"
+        return None, "price already too far past the range", evidence
     if side == "short" and last / data["prev_close"] - 1 <= -rules["short_block_day_drop_pct"]:
-        return None, "short blocked: down 10% on the day"
+        return None, "short blocked: down 10% on the day", evidence | {"day_change_pct": round((last / data["prev_close"] - 1) * 100, 2)}
     stop = last - stop_distance if side == "long" else last + stop_distance
     direction = "above" if side == "long" else "below"
     return {
@@ -107,16 +122,18 @@ def trigger_orb(candidate, rules):
         "invalidation": "Price reaches the stop, crosses VWAP at a half-hour check, or the session reaches the flatten time.",
         "inputs": {"range_high": bar["high"], "range_low": bar["low"], "vwap": round(vwap, 4),
                    "atr14": round(candidate["atr"], 4), "relative_volume": candidate["relative_volume"]},
-    }, None
+    }, None, evidence
 
 
 def spy_close_proposal(spy, rules, half_day):
     if half_day:
-        return None, "no 15:30 window on a half day"
+        return None, "no 15:30 window on a half day", {}
     first_half_hour = spy["price_1000"] / spy["prev_close"] - 1
     rest_of_day = spy["last"] / spy["prev_close"] - 1
+    evidence = {"prev_close": spy["prev_close"], "price_1000": spy["price_1000"], "last": spy["last"],
+                "first_half_hour_return": round(first_half_hour, 5), "rest_of_day_return": round(rest_of_day, 5)}
     if first_half_hour == 0 or rest_of_day == 0 or (first_half_hour > 0) != (rest_of_day > 0):
-        return None, "first half hour and rest of day disagree"
+        return None, "first half hour and rest of day disagree", evidence
     side = "long" if first_half_hour > 0 else "short"
     last = spy["last"]
     stop = last * (1 - rules["stop_pct"] if side == "long" else 1 + rules["stop_pct"])
@@ -132,7 +149,11 @@ def spy_close_proposal(spy, rules, half_day):
         "thesis": "First half hour and rest-of-day returns agree, so the last half hour tends to continue the move.",
         "invalidation": "SPY moves 0.3% against the position, or the session reaches the flatten time.",
         "inputs": {"first_half_hour_return": round(first_half_hour, 5), "rest_of_day_return": round(rest_of_day, 5)},
-    }, None
+    }, None, evidence
+
+
+def skip(symbol, leg, reason, evidence=None):
+    return {"symbol": symbol, "leg": leg, "reason": reason, "evidence": evidence or {}}
 
 
 def run(market, strategy, entered=()):
@@ -140,27 +161,29 @@ def run(market, strategy, entered=()):
     candidates = []
     for symbol, data in market.get("symbols", {}).items():
         if symbol in entered:
-            skipped.append({"symbol": symbol, "leg": "orb", "reason": "already entered today"})
+            skipped.append(skip(symbol, "orb", "already entered today"))
             continue
-        candidate, reason = screen_orb(symbol, data, strategy["orb"])
+        candidate, reason, evidence = screen_orb(symbol, data, strategy["orb"])
         if reason:
-            skipped.append({"symbol": symbol, "leg": "orb", "reason": reason})
+            skipped.append(skip(symbol, "orb", reason, evidence))
         else:
             candidates.append(candidate)
     candidates.sort(key=lambda c: c["relative_volume"], reverse=True)
     for rank, candidate in enumerate(candidates):
         if rank >= strategy["orb"]["max_candidates"]:
-            skipped.append({"symbol": candidate["symbol"], "leg": "orb", "reason": "outside the top candidates by relative volume"})
+            skipped.append(skip(candidate["symbol"], "orb", "outside the top candidates by relative volume",
+                                {"relative_volume": candidate["relative_volume"], "rank": rank + 1,
+                                 "max_candidates": strategy["orb"]["max_candidates"]}))
             continue
-        proposal, reason = trigger_orb(candidate, strategy["orb"])
+        proposal, reason, evidence = trigger_orb(candidate, strategy["orb"])
         if reason:
-            skipped.append({"symbol": candidate["symbol"], "leg": "orb", "reason": reason})
+            skipped.append(skip(candidate["symbol"], "orb", reason, evidence))
         else:
             proposals.append(proposal)
     if "spy" in market:
-        proposal, reason = spy_close_proposal(market["spy"], strategy["spy_close"], market.get("half_day", False))
+        proposal, reason, evidence = spy_close_proposal(market["spy"], strategy["spy_close"], market.get("half_day", False))
         if reason:
-            skipped.append({"symbol": strategy["spy_close"]["symbol"], "leg": "spy_close", "reason": reason})
+            skipped.append(skip(strategy["spy_close"]["symbol"], "spy_close", reason, evidence))
         else:
             proposals.append(proposal)
     return {"cycle_id": market["cycle_id"], "proposals": proposals, "skipped": skipped}
@@ -179,7 +202,7 @@ def main():
     date, _ = clock.now_et(args.now)
     kind = clock.session_kind(args.calendar, date)
     if kind == "closed":
-        result = {"cycle_id": market["cycle_id"], "proposals": [], "skipped": [{"symbol": None, "leg": None, "reason": "market closed today"}]}
+        result = {"cycle_id": market["cycle_id"], "proposals": [], "skipped": [skip(None, None, "market closed today")]}
     else:
         result = run(market | {"half_day": kind == "half"}, load(args.strategy), entered)
     pathlib.Path(args.out).write_text(json.dumps(result, indent=2) + "\n")

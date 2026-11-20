@@ -16,7 +16,7 @@ For each symbol in today's watchlist, collect:
 | `opening_bar` | `quote_history_kline`, `ktype` 7 (15-minute), `extended_time` 0, `start` today, `end` tomorrow. Take the first regular-session bar, timestamped 09:45 ET. Moomoo labels intraday bars by their close time, so the 09:30–09:45 opening range is the 09:45 bar; there is no 09:30 bar. |
 | `daily_bars` | `quote_history_kline`, `ktype` 2, `num` 16. Drop today's bar if there is one (before the open there is none). Keep the 15 most recent completed sessions, oldest first. |
 | `opening_volume_history` | The opening-range (09:45) volume for each of the 14 sessions before today, so the script uses the exact relative-volume path. Call `quote_history_kline`, `ktype` 7, `extended_time` 0, `end` today, `num` 370, with no `start` (the API walks backward from `end`, which is exclusive, so this returns the last ~14 sessions through yesterday). Save the response to `history_<symbol>.json`, then run `python scripts/opening_history.py --kline history_<symbol>.json --out history_vol_<symbol>.json`. Use the returned list as `opening_volume_history`. |
-| `last`, `prev_close`, `day_volume`, `day_turnover` | `quote_stock_quote` for all symbols in one call |
+| `last`, `prev_close`, `day_volume`, `day_turnover`, `quote_time` | `quote_stock_quote` for all symbols in one call. `quote_time` is the quote's update time in epoch milliseconds, as returned. |
 | `market_cap` | from the watchlist |
 
 `daily_bars`, `opening_bar` and `opening_volume_history` do not change during the day. Keep them in one file, `$STATE_DIR/cycles/<date>.static.json`, shaped `{"US.NVDA": {"opening_bar": ..., "daily_bars": [...], "opening_volume_history": [...]}}`. The 09:30 prepare run stores `daily_bars` and `opening_volume_history` before the open, so the first entry cycle normally needs one kline call per symbol, for `opening_bar`. At the start of a cycle read that file. For each watchlist symbol fetch only the inputs it lacks, whichever they are, add them, and write the whole file back once with the Write tool. If the file is absent, fetch all three for every symbol: that is the old slow path, not a reason to stop. When every symbol is complete, make no kline call at all: the only call in the cycle is the batched quote. Three kline calls per symbol plus one batched quote is 61 calls for 20 symbols, under the 100-requests-a-minute limit. If a call is rate-limited, wait for the retry window and carry on. Save large kline responses to files and let `opening_history.py` extract the volumes; never copy a full history response into `market.json`.
@@ -60,7 +60,15 @@ Speed decides whether a breakout is still tradable, so do the steps in this orde
 3. Log the journal lines and persist this run's journal file once.
 4. Only if you fetched kline data this cycle, write the static file back. Do this last. The static file is the only cache you persist. Never persist `history_<symbol>.json`, `history_vol_<symbol>.json` or any other per-symbol file: they are scratch, and writing them costs the cycle minutes.
 
-Log one `PROPOSE` journal line per proposal and one `SKIP` line per skipped symbol, copying the script's reason. Write all the lines in a single Bash command with the same `--part`.
+Log the script's output with one command. It writes one `PROPOSE` line per proposal and one `SKIP` line per skip, each carrying the numbers the rule compared (price, breakout level, VWAP, relative volume and threshold), so every skip can be checked later:
+
+```bash
+# from the journal skill's folder
+python scripts/journal.py signals --state-dir $STATE_DIR --agent trader-strategist \
+  --signals <full path to this cycle's signals.json> --part <HHMM>
+```
+
+Never write `PROPOSE` or `SKIP` lines by hand.
 
 ## Rules
 

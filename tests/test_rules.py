@@ -227,6 +227,36 @@ class EntryRules(unittest.TestCase):
             self.assertEqual(result["proposals"], [], reason)
             self.assertEqual(result["skipped"][0]["reason"], reason)
 
+    def test_a_no_breakout_skip_shows_the_price_against_the_level(self):
+        skipped = signals({"US.AAA": stock(last=102.5, quote_time=1795015858245)})["skipped"][0]
+        self.assertEqual(skipped["reason"], "no breakout yet")
+        self.assertEqual({k: skipped["evidence"][k] for k in ("side", "last", "breakout_level", "beyond", "quote_time")},
+                         {"side": "long", "last": 102.5, "breakout_level": 103.0, "beyond": -0.5, "quote_time": 1795015858245})
+
+    def test_a_short_skip_measures_from_the_range_low(self):
+        bar = {"open": 99.0, "high": 99.2, "low": 97.0, "close": 97.3, "volume": 600_000}
+        evidence = signals({"US.AAA": stock(opening_bar=bar, last=97.4)})["skipped"][0]["evidence"]
+        self.assertEqual((evidence["side"], evidence["breakout_level"], evidence["beyond"]), ("short", 97.0, -0.4))
+
+    def test_a_relative_volume_skip_shows_the_score_and_threshold(self):
+        quiet = stock(opening_volume_history=[900_000] * 14)
+        evidence = signals({"US.AAA": quiet})["skipped"][0]["evidence"]
+        self.assertEqual((evidence["relative_volume"], evidence["threshold"], evidence["method"]), (0.67, 1.0, "exact"))
+
+    def test_a_spy_skip_shows_both_returns(self):
+        evidence = signals(spy={"prev_close": 730.2, "price_1000": 736.25, "last": 716.48})["skipped"][0]["evidence"]
+        self.assertGreater(evidence["first_half_hour_return"], 0)
+        self.assertLess(evidence["rest_of_day_return"], 0)
+
+    def test_every_skip_is_journaled_with_its_evidence(self):
+        result = signals({"US.AAA": stock(), "US.BBB": stock(last=102.5)})
+        with tempfile.TemporaryDirectory() as state:
+            journal.append(state, "trader-strategist", "1115", journal.signal_entries(result))
+            lines = [json.loads(l) for f in pathlib.Path(state).rglob("*.jsonl") for l in f.read_text().splitlines()]
+        self.assertEqual([l["action"] for l in lines], ["PROPOSE", "SKIP"])
+        self.assertEqual(lines[1]["data"]["last"], 102.5)
+        self.assertEqual(lines[1]["data"]["cycle_id"], "c1")
+
     def test_a_symbol_entered_today_is_not_proposed_again(self):
         result = signals({"US.AAA": stock()}, entered={"US.AAA"})
         self.assertEqual(result["proposals"], [])
