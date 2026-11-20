@@ -11,7 +11,7 @@ Nothing is stored outside Qoder. Code and limits are not in the store. They trav
 | `watchlist/<date>.json` | Analyst. If the scout failed twice, the Orchestrator writes an exact copy of the most recent earlier watchlist | Up to 20 candidates: symbol, pre-market move, dollar volume, market cap. Numbers only |
 | `watchlist/<date>.notes.json` | Analyst | Catalyst and headlines per symbol. Untrusted text, read only by the Reporter |
 | `watchlist/<date>.universe.json` | Analyst | The scout's 400 screened symbols with market cap, previous close and 5-day average turnover. Numbers only |
-| `watchlist/<date>.open.json` | Strategist, first entry cycle only | Up to six names added at the open, with their score and method. Once it exists the day's list is locked |
+| `watchlist/<date>.open.json` | Strategist, once a day: the first entry cycle before 10:30 that has no proposals | Up to six names added at the open, with their score and method. Once it exists the day's list is locked |
 | `cycles/<cycle_id>/signals.json` | Strategist | Proposals and skips from `signal_rules.py`. Each skip carries `evidence`: the numbers the rule compared |
 | `cycles/<cycle_id>/tickets.json` | Risk Manager | Approved tickets and rejections from `risk_check.py` |
 | `cycles/<cycle_id>/verify.json` | Executor | The Executor's own run of the risk gate |

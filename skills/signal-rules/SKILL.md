@@ -9,11 +9,17 @@ The script decides every entry. You gather its inputs and run it. The output is 
 
 ## Leg `orb`: opening-range breakout, 09:45 to 14:00 ET
 
-Today's symbols are the `candidates` in `$STATE_DIR/watchlist/<date>.json` plus the `added` list in `$STATE_DIR/watchlist/<date>.open.json`. Take `market_cap` from whichever file lists the symbol. Do the open selection below first if it is due.
+Today's symbols are the `candidates` in `$STATE_DIR/watchlist/<date>.json` plus the `added` list in `$STATE_DIR/watchlist/<date>.open.json` if that file exists. Take `market_cap` from whichever file lists the symbol.
 
-### Open selection (once a day, first entry cycle)
+### Open selection (once a day, after the entry pass)
 
-The pre-market list guesses which stocks will be busy. At the open you can see it, so the first entry cycle adds the busiest few the scout missed. Do this only when `$STATE_DIR/watchlist/<date>.open.json` does not exist and the cycle time is before 10:15. Otherwise read the file if it exists and never select again: the list is locked for the day.
+The pre-market list guesses which stocks will be busy. After the open you can see it, so one cycle a day adds the busiest few the scout missed. It runs after the normal entry pass, so it never delays a trade on today's list. Do it only when all of these hold:
+
+- `$STATE_DIR/watchlist/<date>.open.json` does not exist,
+- the cycle time is before 10:30,
+- this cycle's `signals.json` is written, journaled and persisted, and it has **no proposals**. With a proposal, report straight away: the risk gate and the executor are waiting. A later cycle selects.
+
+Once the file exists the day's list is locked: never select again.
 
 1. Read `$STATE_DIR/watchlist/<date>.universe.json`. It holds numbers only. If it is missing, skip to step 3 with no snapshot file.
 2. Call `quote_market_snapshot` for every symbol in it, in one call, or two halves if the call is refused for size. Build `open_snapshots.json` with a script from the saved output, one row per symbol: `symbol`, `last` (last price), `open` (today's open), `prev_close`, `turnover` (today's dollar turnover), and `volume_ratio` if the row carries it.
@@ -25,10 +31,9 @@ The pre-market list guesses which stocks will be busy. At the open you can see i
      --strategy config/strategy.json --cycle-id <cycle_id> --out open.json
    ```
 
-4. Write `open.json` unchanged to `$STATE_DIR/watchlist/<date>.open.json` with the Write tool straight away, before any kline call. Writing it locks the day's list, also when it adds nothing.
-5. Log one `NOTE` with reason `open selection` and data `{"added": [symbols], "method": ..., "scored": ...}`.
-
-The added names have no static data yet. Fetch all three inputs for them as the next paragraphs say; that is up to 18 extra kline calls in this cycle only. The relative-volume rule in the script still decides whether any of them trades.
+4. Write `open.json` unchanged to `$STATE_DIR/watchlist/<date>.open.json` with the Write tool straight away. Writing it locks the day's list, also when it adds nothing.
+5. Log one `NOTE` with reason `open selection` and data `{"added": [symbols], "method": ..., "scored": ...}`, and persist the journal file again.
+6. For the added symbols, fetch `daily_bars`, `opening_volume_history` and `opening_bar` as the table below says, add them to the static file and write it back once. Then report. They are tested from the next cycle on, by the same rules as every other name.
 
 For each of today's symbols, collect:
 

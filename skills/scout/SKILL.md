@@ -20,7 +20,7 @@ Find at most 20 liquid US stocks with unusual pre-market activity and a real cat
    ```
 
 5. Copy `ranked.json` unchanged to `$STATE_DIR/watchlist/<date>.json` with the Write tool, so it persists to the entry sessions. This is the file the trading agents read, so it must contain no text from news.
-6. Only after step 5 is written, copy `universe.json` unchanged to `$STATE_DIR/watchlist/<date>.universe.json` with the Write tool. The first entry cycle snapshots these symbols at the open and adds the busiest few to the watchlist. If this write fails, log a `NOTE` and carry on: the day still trades the pre-market list.
+6. Only after step 5 is written, copy `universe.json` unchanged to `$STATE_DIR/watchlist/<date>.universe.json` with the Write tool. After the open the Strategist snapshots these symbols once and adds the busiest few to the watchlist. If this write fails, log a `NOTE` and carry on: the day still trades the pre-market list.
 7. For each ranked symbol, call `news_search` with the ticker, then the company name if the ticker returns nothing. Keep items published since yesterday's close. Write `$STATE_DIR/watchlist/<date>.notes.json` with the Write tool, with, per symbol, one line on the catalyst (or `null`) and up to three `news` items (`title`, `url`, `publish_time`).
 8. Log one `SCOUT` journal line per kept symbol and one `SKIP` line per dropped symbol, with the reason.
 

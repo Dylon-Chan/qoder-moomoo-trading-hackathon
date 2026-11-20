@@ -1,4 +1,5 @@
-"""Add the stocks that are busiest at the open to the pre-market watchlist. Runs once a day, in the first entry cycle.
+"""Add the stocks that are busiest at the open to the pre-market watchlist. Runs once a day, after the entry pass
+of the first cycle before 10:30 that has no proposal.
 
 Usage:
     python select_open.py --universe universe.json --snapshots open_snapshots.json \
