@@ -50,7 +50,7 @@ Do this once, as the last step of every `prepare`, `entries` and `spy_close` cyc
 
 1. Log your own journal lines for the cycle with `--state-dir $SAVE`, so they are saved with the rest.
 2. Run `cd /tmp/trader/<cycle_id>/save && find . -type f | sort` to list the staged files.
-3. For each file, Read it and Write its content, unchanged, to `$STATE_DIR/<the same relative path>`. Save `journal/` first, then `watchlist/`, then `cycles/<date>.static/`, then the rest: the journal cannot be rebuilt, while a lost cache file is only fetched again. Issue the Reads for a group in one turn and the Writes in the next, not one file per turn. Never edit, summarise or merge a file. Skip a file larger than 100 KB and log a `NOTE` naming it.
+3. Save only these, in this order, and nothing else: `journal/`, then `watchlist/`, then `cycles/<date>.static/`, then `cycles/<cycle_id>/signals.json`, `tickets.json` and `verify.json`. The journal cannot be rebuilt, while a lost cache file is only fetched again. Any other staged file is scratch (`market.json`, `quotes.json`, `static.json`, account snapshots and the like): never save it, because retyping it only burns the cycle's time limit. For each file, Read it and Write its content, unchanged, to `$STATE_DIR/<the same relative path>`. Issue the Reads for a group in one turn and the Writes in the next, not one file per turn. Never edit, summarise or merge a file. Skip a file larger than 100 KB and log a `NOTE` naming it.
 4. Log nothing after this step: a line logged now would not be saved.
 
 The `scout` cycle has no save step: the analyst saves its own files.

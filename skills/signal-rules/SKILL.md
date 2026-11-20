@@ -116,7 +116,7 @@ python scripts/signal_rules.py --market market.json \
 
 Speed decides whether a breakout is still tradable, so do the steps in this order and nothing extra:
 
-1. Build `market.json` and run the script with Bash. `market.json`, `static.json`, quotes and bar files are scratch in the skill folder.
+1. Build `market.json` and run the script with Bash. `market.json`, `static.json`, quotes and bar files are scratch: keep them in the skill folder, never under `$SAVE`. Under `$SAVE` put only `signals.json`, your journal, staged cache files and the open selection.
 2. Log the journal lines with the command below.
 3. Stage any new static symbols with `static_cache.py stage`. It is a local script and takes a second, so do it on every cycle; otherwise the next cycle fetches them again.
 4. If there is a proposal, report now. Otherwise do the open selection if it is due, then report.
