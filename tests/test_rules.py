@@ -17,6 +17,7 @@ import clock
 import journal
 import opening_history
 import rank_candidates
+import select_open
 import risk_check
 import signal_rules
 import stop_check
@@ -508,6 +509,59 @@ class WatchdogScheduleCoverage(unittest.TestCase):
         runs = self.runs(self.half_day)
         self.assertTrue(any(flatten <= r < 13 * 60 for r in runs),
                         f"no Watchdog run at/after flatten_half_day_et and before 13:00 on {self.half_day}: {runs}")
+
+
+def universe_row(symbol, avg=100e6, cap=5e9):
+    return {"symbol": symbol, "market_cap": cap, "prev_close": 50.0, "avg_daily_turnover": avg}
+
+
+def open_snap(symbol, turnover, **overrides):
+    return {"symbol": symbol, "last": 51.0, "open": 50.5, "prev_close": 50.0, "turnover": turnover} | overrides
+
+
+class OpenSelection(unittest.TestCase):
+    def select(self, universe, snapshots, listed=()):
+        watchlist = {"candidates": [{"symbol": s} for s in listed]}
+        return select_open.run(universe, snapshots, watchlist, STRATEGY["orb"], "2026-11-20T09:47")
+
+    def test_adds_the_busiest_names_by_share_of_normal_turnover(self):
+        universe = [universe_row("US.LOUD", avg=50e6), universe_row("US.BIG", avg=2e9), universe_row("US.MID")]
+        snaps = [open_snap("US.LOUD", 20e6), open_snap("US.BIG", 100e6), open_snap("US.MID", 15e6)]
+        result = self.select(universe, snaps)
+        self.assertEqual([a["symbol"] for a in result["added"]], ["US.LOUD", "US.MID", "US.BIG"])
+        self.assertEqual(result["method"], "turnover_share")
+
+    def test_never_adds_a_name_already_on_the_list_and_adds_at_most_the_configured_number(self):
+        names = [f"US.S{i}" for i in range(10)]
+        result = self.select([universe_row(n) for n in names], [open_snap(n, 1e6 * (i + 1)) for i, n in enumerate(names)],
+                             listed=["US.S9"])
+        added = [a["symbol"] for a in result["added"]]
+        self.assertEqual(len(added), STRATEGY["orb"]["open_select_add"])
+        self.assertNotIn("US.S9", added)
+
+    def test_filters_small_cheap_and_gapped_names(self):
+        universe = [universe_row("US.TINY", cap=2e8), universe_row("US.CHEAP"), universe_row("US.GAP"), universe_row("US.OK")]
+        snaps = [open_snap("US.TINY", 9e9), open_snap("US.CHEAP", 9e9, last=3.0),
+                 open_snap("US.GAP", 9e9, open=60.0), open_snap("US.OK", 1e6)]
+        self.assertEqual([a["symbol"] for a in self.select(universe, snaps)["added"]], ["US.OK"])
+
+    def test_falls_back_to_volume_ratio_without_a_turnover_baseline(self):
+        universe = [universe_row("US.A", avg=None), universe_row("US.B", avg=None)]
+        snaps = [open_snap("US.A", 1e6, volume_ratio=1.2), open_snap("US.B", 1e6, volume_ratio=4.0)]
+        result = self.select(universe, snaps)
+        self.assertEqual((result["method"], [a["symbol"] for a in result["added"]]), ("volume_ratio", ["US.B", "US.A"]))
+
+    def test_missing_input_adds_nothing(self):
+        self.assertEqual(self.select(None, None)["added"], [])
+        self.assertEqual(self.select([universe_row("US.A", avg=None)], [open_snap("US.A", 1e6)])["added"], [])
+
+    def test_the_scout_writes_the_universe_with_its_turnover_baseline(self):
+        snaps = [{"symbol": "US.A", "price": 10, "prev_close": 10, "market_cap": 1e9, "pre_market_price": 11,
+                  "pre_market_volume": 500_000, "avg_daily_turnover": 4e7},
+                 {"symbol": "US.B", "price": 10, "prev_close": 10, "market_cap": 1e9, "pre_market_price": 10,
+                  "pre_market_volume": 0}]
+        rows = rank_candidates.universe(snaps)
+        self.assertEqual([(r["symbol"], r["avg_daily_turnover"]) for r in rows], [("US.A", 4e7), ("US.B", None)])
 
 
 class MorningSchedule(unittest.TestCase):

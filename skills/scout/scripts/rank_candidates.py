@@ -1,9 +1,12 @@
 """Rank pre-market snapshots into the day's watchlist.
 
 Usage:
-    python rank_candidates.py --snapshots snapshots.json --strategy strategy.json --top 10 --out ranked.json
+    python rank_candidates.py --snapshots snapshots.json --strategy strategy.json --top 10 --out ranked.json \
+        --universe-out universe.json
 
-snapshots.json: [{"symbol", "price", "prev_close", "market_cap", "pre_market_price", "pre_market_volume"}]
+snapshots.json: [{"symbol", "price", "prev_close", "market_cap", "pre_market_price", "pre_market_volume",
+                  "avg_daily_turnover" (optional: the screener's 5-day average turnover)}]
+--universe-out writes every snapshot symbol with the numbers the open-time selection needs, numbers only.
 Ranks by absolute pre-market move times pre-market turnover (dollar volume over market cap), after the
 eligibility filters. Turnover measures activity against the stock's own size, so a mega-cap on an ordinary
 morning does not crowd out a mid-cap that is being repriced.
@@ -43,13 +46,22 @@ def run(snapshots, rules, top):
         {"symbol": item["symbol"], "reason": "outside the top by pre-market activity"} for item in kept[top:]]}
 
 
+def universe(snapshots):
+    return [{"symbol": snap["symbol"], "market_cap": snap["market_cap"], "prev_close": snap["prev_close"],
+             "avg_daily_turnover": snap.get("avg_daily_turnover")} for snap in snapshots]
+
+
 def main():
     parser = argparse.ArgumentParser()
     for name in ("snapshots", "strategy", "out"):
         parser.add_argument(f"--{name}", required=True)
     parser.add_argument("--top", type=int, default=10)
+    parser.add_argument("--universe-out")
     args = parser.parse_args()
-    result = run(load(args.snapshots), load(args.strategy)["orb"], args.top)
+    snapshots = load(args.snapshots)
+    result = run(snapshots, load(args.strategy)["orb"], args.top)
+    if args.universe_out:
+        pathlib.Path(args.universe_out).write_text(json.dumps(universe(snapshots)) + "\n")
     pathlib.Path(args.out).write_text(json.dumps(result, indent=2) + "\n")
     print(f"{len(result['candidates'])} candidates, {len(result['dropped'])} dropped")
 

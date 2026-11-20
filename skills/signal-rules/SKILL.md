@@ -9,7 +9,28 @@ The script decides every entry. You gather its inputs and run it. The output is 
 
 ## Leg `orb`: opening-range breakout, 09:45 to 14:00 ET
 
-For each symbol in today's watchlist, collect:
+Today's symbols are the `candidates` in `$STATE_DIR/watchlist/<date>.json` plus the `added` list in `$STATE_DIR/watchlist/<date>.open.json`. Take `market_cap` from whichever file lists the symbol. Do the open selection below first if it is due.
+
+### Open selection (once a day, first entry cycle)
+
+The pre-market list guesses which stocks will be busy. At the open you can see it, so the first entry cycle adds the busiest few the scout missed. Do this only when `$STATE_DIR/watchlist/<date>.open.json` does not exist and the cycle time is before 10:15. Otherwise read the file if it exists and never select again: the list is locked for the day.
+
+1. Read `$STATE_DIR/watchlist/<date>.universe.json`. It holds numbers only. If it is missing, skip to step 3 with no snapshot file.
+2. Call `quote_market_snapshot` for every symbol in it, in one call, or two halves if the call is refused for size. Build `open_snapshots.json` with a script from the saved output, one row per symbol: `symbol`, `last` (last price), `open` (today's open), `prev_close`, `turnover` (today's dollar turnover), and `volume_ratio` if the row carries it.
+3. Run the selection script. Leave out `--snapshots` if step 1 or 2 failed; the script then adds nothing.
+
+   ```bash
+   python scripts/select_open.py --universe $STATE_DIR/watchlist/<date>.universe.json \
+     --watchlist $STATE_DIR/watchlist/<date>.json --snapshots open_snapshots.json \
+     --strategy config/strategy.json --cycle-id <cycle_id> --out open.json
+   ```
+
+4. Write `open.json` unchanged to `$STATE_DIR/watchlist/<date>.open.json` with the Write tool straight away, before any kline call. Writing it locks the day's list, also when it adds nothing.
+5. Log one `NOTE` with reason `open selection` and data `{"added": [symbols], "method": ..., "scored": ...}`.
+
+The added names have no static data yet. Fetch all three inputs for them as the next paragraphs say; that is up to 18 extra kline calls in this cycle only. The relative-volume rule in the script still decides whether any of them trades.
+
+For each of today's symbols, collect:
 
 | Field | Source |
 |---|---|

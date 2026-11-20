@@ -5,7 +5,7 @@
    "message": "Cycle type: scout."},
   {"name": "trader-prepare", "template": "orchestrator", "cron": "30 9 * * 1-5", "timeout_ms": 780000,
    "message": "Cycle type: prepare."},
-  {"name": "trader-entries-open", "template": "orchestrator", "cron": "47 9 * * 1-5", "timeout_ms": 720000,
+  {"name": "trader-entries-open", "template": "orchestrator", "cron": "47 9 * * 1-5", "timeout_ms": 780000,
    "message": "Cycle type: entries."},
   {"name": "trader-entries-10", "template": "orchestrator", "cron": "0,15,30,45 10 * * 1-5", "timeout_ms": 780000,
    "message": "Cycle type: entries."},

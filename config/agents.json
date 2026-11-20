@@ -50,7 +50,7 @@
         "id": "ultimate",
         "effort": "medium"
       },
-      "max_tool_rounds": 60,
+      "max_tool_rounds": 80,
       "builtin_tools": [
         "Bash",
         "Read",

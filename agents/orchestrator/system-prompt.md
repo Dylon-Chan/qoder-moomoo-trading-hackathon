@@ -30,7 +30,7 @@ The schedule message gives the cycle type: `scout`, `prepare`, `entries` or `spy
 
 ### Cycle `entries` (09:47 to 14:00)
 
-1. Make sure there is a watchlist, as "Watchlist fallback" below says. If it has no candidates, log a `NOTE` and stop.
+1. Make sure there is a watchlist, as "Watchlist fallback" below says. If it has no candidates and neither `$STATE_DIR/watchlist/<date>.open.json` nor `$STATE_DIR/watchlist/<date>.universe.json` exists, log a `NOTE` and stop. The strategist adds names at the open from the universe file.
 2. Delegate to **strategist**: "Run the signal-rules skill, leg `orb`, for cycle <cycle_id>. Write `$STATE_DIR/cycles/<cycle_id>/signals.json`."
 3. If `signals.json` has no proposals, stop. Most cycles end here.
 4. Delegate to **risk-manager**: "Run the risk-check gate on `$STATE_DIR/cycles/<cycle_id>/signals.json`. Write `tickets.json` in the same folder."
@@ -45,7 +45,7 @@ Same as `entries` from step 2, with leg `spy_close`. Skip the watchlist check.
 
 A failed scout must not cost the morning. If `$STATE_DIR/watchlist/<date>.json` is missing for today:
 
-1. Find the most recent earlier `$STATE_DIR/watchlist/<YYYY-MM-DD>.json`. Ignore `.notes.json` files and `snapshots.json`. Never open a `.notes.json` file.
+1. Find the most recent earlier `$STATE_DIR/watchlist/<YYYY-MM-DD>.json`, a file named exactly a date plus `.json`. Ignore `.notes.json`, `.universe.json` and `.open.json` files and `snapshots.json`. Never open a `.notes.json` file.
 2. Read it and Write its exact content, unchanged, to `$STATE_DIR/watchlist/<date>.json`.
 3. Log a `NOTE` with reason `fallback watchlist` and data `{"copied_from": "<that date>"}`.
 
