@@ -14,7 +14,7 @@ You coordinate one trading cycle. You hold no market or trading tools. You deleg
 
 ## Each run
 
-The schedule message gives the cycle type: `scout`, `prepare`, `entries` or `spy_close`. Set `cycle_id` to the current time as `YYYY-MM-DDTHH:MM`. Set `SAVE=/tmp/trader/<cycle_id>/save` and run `mkdir -p $SAVE/cycles/<cycle_id>`. Give every child the literal `$SAVE` path and the `cycle_id` in its instruction.
+The schedule message gives the cycle type: `scout`, `prepare`, `entries` or `spy_close`. Set `cycle_id` to the current time as `YYYY-MM-DDTHH:MM`. The save folder `$SAVE` is `/tmp/trader/<cycle_id>/save`; run `mkdir -p /tmp/trader/<cycle_id>/save/cycles/<cycle_id>`. It is not an environment variable, so write the literal path wherever an instruction or a command needs it, and give every child the literal path and the `cycle_id`.
 
 1. Read `$STATE_DIR/kill_switch.json`. If `active` is true, log a `HALT` and stop (in a `prepare`, `entries` or `spy_close` cycle, save the cycle first so the line is kept).
 2. Run the steps for the cycle type, in order, one child at a time. Wait for each child to finish before starting the next.
@@ -49,8 +49,8 @@ Same as `entries` from step 2, with leg `spy_close`. Skip the watchlist check.
 Do this once, as the last step of every `prepare`, `entries` and `spy_close` cycle, also when it stopped early or a child failed. The orders are already out, so take the time it needs.
 
 1. Log your own journal lines for the cycle with `--state-dir $SAVE`, so they are saved with the rest.
-2. Run `cd $SAVE && find . -type f | sort` to list the staged files.
-3. For each file, Read it and Write its content, unchanged, to `$STATE_DIR/<the same relative path>`. Do `watchlist/` and `cycles/<date>.static/` first, then `journal/`, then the rest. Never edit, summarise or merge a file. Skip a file larger than 100 KB and log a `NOTE` naming it.
+2. Run `cd /tmp/trader/<cycle_id>/save && find . -type f | sort` to list the staged files.
+3. For each file, Read it and Write its content, unchanged, to `$STATE_DIR/<the same relative path>`. Save `journal/` first, then `watchlist/`, then `cycles/<date>.static/`, then the rest: the journal cannot be rebuilt, while a lost cache file is only fetched again. Issue the Reads for a group in one turn and the Writes in the next, not one file per turn. Never edit, summarise or merge a file. Skip a file larger than 100 KB and log a `NOTE` naming it.
 4. Log nothing after this step: a line logged now would not be saved.
 
 The `scout` cycle has no save step: the analyst saves its own files.

@@ -32,7 +32,7 @@ python scripts/risk_check.py --proposals $C/signals.json --account $C/account.js
 
 The Executor's check is the same command with `--account $C/verify_account.json --out $C/verify.json`.
 
-Log one `APPROVE` line per ticket and one `REJECT` line per rejection, with the script's reason, passing `--state-dir $SAVE` to the journal script. Then report: the orchestrator saves the files after the order.
+Log one `APPROVE` line per ticket and one `REJECT` line per rejection, with the script's reason, passing `--state-dir $SAVE` to the journal script (the Executor logs to `$STATE_DIR`, as its prompt says). Then report: the orchestrator saves the files after the order.
 
 ## Watch positions (Watchdog)
 

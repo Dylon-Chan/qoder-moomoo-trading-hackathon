@@ -59,7 +59,7 @@ For each of today's symbols, collect:
    `--legacy` reads the old single-file cache, if one exists, so a day that started on it keeps its data. Its symbols are staged like new ones the first time.
 
 2. For each of today's symbols, fetch only the inputs it lacks, whichever they are, and add them to `static.json` with a script. If a history request returns no usable 09:45 bars, store `"opening_volume_history": []` and `"no_history": true` for that symbol: the script then uses its volume-share fallback, and the symbol is never fetched again that day. When every symbol is complete, make no kline call at all: the only call in the cycle is the batched quote.
-3. If you added anything, stage the symbols that changed. The orchestrator saves them after the order:
+3. Stage the symbols that changed, on every cycle. The orchestrator saves them after the order:
 
    ```bash
    python scripts/static_cache.py stage --static static.json --dir $STATE_DIR/cycles/<date>.static \
@@ -118,7 +118,8 @@ Speed decides whether a breakout is still tradable, so do the steps in this orde
 
 1. Build `market.json` and run the script with Bash. `market.json`, `static.json`, quotes and bar files are scratch in the skill folder.
 2. Log the journal lines with the command below.
-3. If there is a proposal, report now. Otherwise do the open selection if it is due, stage any new static symbols, and report.
+3. Stage any new static symbols with `static_cache.py stage`. It is a local script and takes a second, so do it on every cycle; otherwise the next cycle fetches them again.
+4. If there is a proposal, report now. Otherwise do the open selection if it is due, then report.
 
 The script's output goes straight to the journal with one command. It writes one `PROPOSE` line per proposal and one `SKIP` line per skip, each carrying the numbers the rule compared (price, breakout level, VWAP, relative volume and threshold), so every skip can be checked later:
 

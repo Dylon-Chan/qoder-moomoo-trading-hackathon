@@ -15,7 +15,7 @@
    "message": "Cycle type: entries."},
   {"name": "trader-entries-12", "template": "orchestrator", "cron": "0,15,30,45 12-13 * * 1-5", "timeout_ms": 780000,
    "message": "Cycle type: entries."},
-  {"name": "trader-spy-close", "template": "orchestrator", "cron": "30 15 * * 1-5", "timeout_ms": 540000,
+  {"name": "trader-spy-close", "template": "orchestrator", "cron": "30 15 * * 1-5", "timeout_ms": 900000,
    "message": "Cycle type: spy_close."},
   {"name": "trader-watchdog", "template": "watchdog", "cron": "*/15 9-15 * * 1-5", "timeout_ms": 240000,
    "message": "Run the watchdog check."},
