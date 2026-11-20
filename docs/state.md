@@ -17,7 +17,7 @@ Nothing is stored outside Qoder. Code and limits are not in the store. They trav
 | `cycles/<cycle_id>/verify.json` | Executor | The Executor's own run of the risk gate |
 | `plan/<date>.json` | Executor | Stop price per symbol, written before the order is sent. The stop also rides in the order's `text` as a fallback |
 | `journal/<date>/<agent>.<HHMM>.jsonl` | Each agent, one file per run | One line per decision, including rejections. Files from before 18 Nov 11:30 ET have no `<HHMM>` part |
-| `cycles/<date>.static.json` | Strategist | Daily bars and opening-volume history per symbol, stored by the 09:30 prepare run; the opening bar is added by the first entry cycle |
+| `cycles/<date>.static/<symbol>.json` | Strategist | Daily bars and opening-volume history for one symbol, stored by the 09:30 prepare run; the opening bar is added by the first entry cycle. `"no_history": true` marks a symbol whose history came back empty, so it is not fetched again. One file per symbol, so adding a symbol saves about 2 KB |
 | `equity.csv` | Reporter | `date,equity`, one row per session close |
 | `reports/<date>.md` and `.json` | Reporter | End-of-day report and metrics |
 
@@ -27,7 +27,7 @@ Each file has one writer and stays under the store's 100 KB limit per entry.
 
 Only the Write tool persists a file to the store. A file written by Bash or by a script is session-local: other agents in the same session can read it (children of one coordinator share a filesystem), but it is lost when the session ends. So after a script writes or appends a state file, the agent reads it and writes its full content back to the same `$STATE_DIR` path with the Write tool. The journal, watchlist, equity curve, plan and reports all cross sessions this way.
 
-Within one trading cycle the hand-offs (`signals.json`, `tickets.json`, `verify.json`) stay in the coordinator's shared filesystem and need no persistence. Across sessions — scout to entries, executor to watchdog, journal to reporter, equity to the next day — the Write tool carries the file forward. The Watchdog also recovers stops from entry orders' `text` (see [architecture](architecture.md)), so a stop reaches it even if the plan file did not persist.
+Within one trading cycle the hand-offs (`signals.json`, `tickets.json`, `verify.json`) stay in the coordinator's shared filesystem and need no persistence. Each cycle has a save folder, `/tmp/trader/<cycle_id>/save`, that mirrors `$STATE_DIR`. The Strategist, Risk Manager and Executor write hand-offs, journal lines and new cache files there with Bash and report at once. After the Executor, the Orchestrator copies the folder into the store with the Write tool. Retyping a file through Write takes a minute or more, so no order waits for it. The one exception is the stop plan, which the Executor writes before the order. Across sessions — scout to entries, executor to watchdog, journal to reporter, equity to the next day — the Write tool carries the file forward. The Watchdog also recovers stops from entry orders' `text` (see [architecture](architecture.md)), so a stop reaches it even if the plan file did not persist.
 
 ## Kill switch
 

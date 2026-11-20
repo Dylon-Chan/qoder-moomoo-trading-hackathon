@@ -53,7 +53,7 @@ The worst case is a small, limit-compliant paper trade in an eligible stock the 
 
 ## Timing between sessions
 
-The trading cycle and the Watchdog are separate sessions that share the Memory Store. Only the Write tool persists a file to the store; a Bash or script write is session-local and is lost when the session ends (see [state](state.md)). Each agent therefore re-persists its script outputs with the Write tool, which writes through to the store immediately. The Executor writes a position's stop to the plan file before it sends the order, because the Watchdog closes any position with no stop on file.
+The trading cycle and the Watchdog are separate sessions that share the Memory Store. Only the Write tool persists a file to the store; a Bash or script write is session-local and is lost when the session ends (see [state](state.md)). Inside a cycle the children hand files to each other in a shared save folder, and the Orchestrator copies that folder into the store after the order, so saving never delays an entry. Agents outside a cycle (Analyst, Watchdog, Reporter) re-persist their own outputs with the Write tool. The Executor writes a position's stop to the plan file before it sends the order, because the Watchdog closes any position with no stop on file.
 
 As a fallback that stays inside Qoder and Moomoo, the stop also rides in the entry order's `text` field (`<key> stop=<price> vwap=<0|1>`). The Watchdog runs `stops_from_orders.py` to merge those stops with the plan file, so a stop reaches it even if the plan file did not persist. The Watchdog cancels a symbol's open orders before closing it, so a slow close cannot be sent twice.
 

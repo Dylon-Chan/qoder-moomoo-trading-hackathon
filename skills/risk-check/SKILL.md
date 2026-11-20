@@ -11,7 +11,7 @@ Two scripts hold every limit. Limits live in `config/limits.json`. Nothing here 
 
 1. Call `sim_trade_account_list`. Use the entry whose `account_type` is 2 (competition) and whose `account_id` matches `config/account.json`. If none matches, stop and log a `HALT`.
 2. Call `sim_trade_cash_info` and `sim_trade_position_list` with that `acc_id` and its `market_id`.
-3. Write `account.json`:
+3. Write `account.json` with a script from the saved tool output. In a trading cycle it goes in `$SAVE/cycles/<cycle_id>/` as `account.json` (Risk Manager) or `verify_account.json` (Executor), so the audit keeps both:
 
    - `total_asset`, `long_mv`, `short_mv` from cash info
    - `positions`: `symbol`, `qty` (negative for a short), `cur_price`
@@ -24,12 +24,15 @@ If `$STATE_DIR/day/<date>.json` is missing, do not approve anything.
 ## Gate proposals (Risk Manager)
 
 ```bash
-python scripts/risk_check.py --proposals signals.json --account account.json \
+C=$SAVE/cycles/<cycle_id>
+python scripts/risk_check.py --proposals $C/signals.json --account $C/account.json \
   --limits config/limits.json --kill-switch $STATE_DIR/kill_switch.json \
-  --calendar config/calendar.json --out tickets.json
+  --calendar config/calendar.json --out $C/tickets.json
 ```
 
-Log one `APPROVE` line per ticket and one `REJECT` line per rejection, with the script's reason.
+The Executor's check is the same command with `--account $C/verify_account.json --out $C/verify.json`.
+
+Log one `APPROVE` line per ticket and one `REJECT` line per rejection, with the script's reason, passing `--state-dir $SAVE` to the journal script. Then report: the orchestrator saves the files after the order.
 
 ## Watch positions (Watchdog)
 

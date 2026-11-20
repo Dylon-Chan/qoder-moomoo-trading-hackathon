@@ -21,6 +21,7 @@ import rank_candidates
 import select_open
 import risk_check
 import signal_rules
+import static_cache
 import stop_check
 import stops_from_orders
 
@@ -620,6 +621,47 @@ class MorningSchedule(unittest.TestCase):
     def test_the_prepare_cycle_ends_before_the_first_entry_cycle(self):
         start, timeout = min(self.first["prepare"])
         self.assertLessEqual(start + timeout, min(run for run, _ in self.first["entries"]))
+
+
+class StaticCache(unittest.TestCase):
+    NVDA = {"daily_bars": [{"high": 1, "low": 0.5, "close": 0.8, "volume": 10}], "opening_volume_history": [5, 6]}
+
+    def test_merge_reads_one_file_per_symbol_and_a_missing_folder_is_empty(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = pathlib.Path(tmp) / "2026-11-20.static"
+            self.assertEqual(static_cache.merge(folder), {})
+            folder.mkdir()
+            (folder / "US.NVDA.json").write_text(json.dumps(self.NVDA))
+            self.assertEqual(static_cache.merge(folder), {"US.NVDA": self.NVDA})
+
+    def test_a_per_symbol_file_wins_over_the_old_single_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder, legacy = pathlib.Path(tmp) / "d.static", pathlib.Path(tmp) / "d.static.json"
+            folder.mkdir()
+            legacy.write_text(json.dumps({"US.NVDA": {"stale": True}, "US.AMD": {"x": 1}}))
+            (folder / "US.NVDA.json").write_text(json.dumps(self.NVDA))
+            self.assertEqual(static_cache.merge(folder, legacy), {"US.NVDA": self.NVDA, "US.AMD": {"x": 1}})
+
+    def test_stage_writes_only_new_or_changed_symbols(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            saved, out = pathlib.Path(tmp) / "saved", pathlib.Path(tmp) / "out"
+            saved.mkdir()
+            (saved / "US.NVDA.json").write_text(json.dumps(self.NVDA))
+            new = {"opening_volume_history": [], "no_history": True}
+            changed = static_cache.stage({"US.NVDA": self.NVDA, "US.ANT": new}, saved, out)
+            self.assertEqual(changed, ["US.ANT"])
+            self.assertEqual(sorted(p.name for p in out.iterdir()), ["US.ANT.json"])
+            self.assertEqual(json.loads((out / "US.ANT.json").read_text()), new)
+
+    def test_stage_with_nothing_changed_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp) / "out"
+            self.assertEqual(static_cache.stage({}, pathlib.Path(tmp) / "none", out), [])
+            self.assertFalse(out.exists())
+
+    def test_a_symbol_without_history_uses_the_volume_share_fallback(self):
+        result = signals({"US.ANT": stock(opening_volume_history=[], no_history=True)})
+        self.assertEqual([p["symbol"] for p in result["proposals"]], ["US.ANT"])
 
 
 if __name__ == "__main__":
