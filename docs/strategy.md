@@ -25,7 +25,7 @@ The score for return is risk-adjusted, and the leaderboard ranks on return. Leve
 | 3 | Universe: 14-day ATR | above $0.50 | Paper |
 | 4 | Universe: market cap | at least $500M | Competition rule |
 | 5 | Opening range | first 15 minutes | Paper tests 5, 15, 30, 60. See below |
-| 6 | Relative volume | at least 1.0, keep the top 6 | Paper uses the top 20. Reduced for fees and polling |
+| 6 | Relative volume | at least 1.0, keep the top 20 | Paper. Was 6 until 20 Nov to save fees, but a round trip costs about $2 against $1,000 of risk. The 8-position and 1.4x gross caps still limit what is held |
 | 7 | Direction | long if the opening bar closed up, short if down, none if flat | Paper |
 | 8 | Opening gap | skip if above 15% | Design choice |
 | 9 | Trigger | price beyond the range high or low at a cycle check | Adapted. The paper uses a resting stop order |

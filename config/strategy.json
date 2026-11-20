@@ -1,7 +1,7 @@
 {
   "orb": {
     "opening_range_minutes": 15,
-    "max_candidates": 6,
+    "max_candidates": 20,
     "min_price": 5.0,
     "min_avg_daily_volume": 1000000,
     "min_atr": 0.5,

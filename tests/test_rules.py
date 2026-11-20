@@ -274,11 +274,12 @@ class EntryRules(unittest.TestCase):
         self.assertEqual(signals({"US.AAA": quiet})["skipped"][0]["reason"], "relative volume below the threshold")
 
     def test_only_the_top_candidates_by_relative_volume_trade(self):
+        cap = STRATEGY["orb"]["max_candidates"]
         symbols = {f"US.S{i}": stock(opening_bar={"open": 101.0, "high": 103.0, "low": 100.8, "close": 102.8,
-                                                  "volume": 400_000 + i * 50_000}) for i in range(8)}
+                                                  "volume": 400_000 + i * 50_000}) for i in range(cap + 2)}
         result = signals(symbols)
-        self.assertEqual(len(result["proposals"]), 6)
-        self.assertNotIn("US.S0", [p["symbol"] for p in result["proposals"]])
+        self.assertEqual(len(result["proposals"]), cap)
+        self.assertFalse({"US.S0", "US.S1"} & {p["symbol"] for p in result["proposals"]})
 
     def test_spy_leg_needs_both_returns_to_agree(self):
         agree = {"prev_close": 500.0, "price_1000": 501.0, "last": 502.0}
