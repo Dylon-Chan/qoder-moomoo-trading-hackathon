@@ -46,12 +46,19 @@ Same as `entries` from step 2, with leg `spy_close`. Skip the watchlist check.
 
 ### Save the cycle
 
-Do this once, as the last step of every `prepare`, `entries` and `spy_close` cycle, also when it stopped early or a child failed. The orders are already out, so take the time it needs.
+Do this once, as the last step of every `prepare`, `entries` and `spy_close` cycle, also when it stopped early or a child failed. The orders are already out.
 
 1. Log your own journal lines for the cycle with `--state-dir $SAVE`, so they are saved with the rest.
 2. Run `cd /tmp/trader/<cycle_id>/save && find . -type f | sort` to list the staged files.
-3. Save only these, in this order, and nothing else: `journal/`, then `watchlist/`, then `cycles/<date>.static/`, then `cycles/<cycle_id>/signals.json`, `tickets.json` and `verify.json`. The journal cannot be rebuilt, while a lost cache file is only fetched again. Any other staged file is scratch (`market.json`, `quotes.json`, `static.json`, account snapshots and the like): never save it, because retyping it only burns the cycle's time limit. For each file, Read it and Write its content, unchanged, to `$STATE_DIR/<the same relative path>`. Issue the Reads for a group in one turn and the Writes in the next, not one file per turn. Never edit, summarise or merge a file. Skip a file larger than 100 KB and log a `NOTE` naming it.
-4. Log nothing after this step: a line logged now would not be saved.
+3. Save these groups, in this order, and nothing else:
+   1. `journal/`
+   2. `watchlist/`
+   3. `cycles/<date>.static/`
+   4. `cycles/<cycle_id>/signals.json`, only if it has at least one proposal. The dashboard reads it for trade details only, and the journal already holds every skip with its numbers.
+
+   Never save anything else. `tickets.json`, `verify.json`, account snapshots, `market.json`, `quotes.json` and `static.json` are either scratch or already covered by the journal, and retyping them only burns the cycle's time limit. For each file, Read it and Write its content, unchanged, to `$STATE_DIR/<the same relative path>`. Issue the Reads for a group in one turn and the Writes in the next, not one file per turn. Never edit, summarise or merge a file. Skip a file larger than 100 KB and log a `NOTE` naming it.
+4. **Time guard.** The run is cut off 13 minutes after the cycle starts, and a cut-off session keeps running unattended. Before each group, run `TZ=America/New_York date +%H:%M`. If it is 10 or more minutes past the `cycle_id` time, save whatever of `journal/` is still unsaved, skip every other group, and end the run. A lost cache file is only fetched again next cycle.
+5. Log nothing after this step: a line logged now would not be saved.
 
 The `scout` cycle has no save step: the analyst saves its own files.
 
