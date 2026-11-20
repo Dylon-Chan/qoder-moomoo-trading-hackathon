@@ -14,7 +14,7 @@
     "stop_atr_multiple": 0.5,
     "max_chase_stop_fraction": 1.0,
     "short_block_day_drop_pct": 0.1,
-    "open_select_add": 6
+    "open_select_add": 12
   },
   "spy_close": {
     "symbol": "US.SPY",

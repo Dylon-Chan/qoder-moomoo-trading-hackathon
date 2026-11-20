@@ -56,7 +56,7 @@ def run(universe, snapshots, watchlist, rules, cycle_id):
     method, scored = ("turnover_share", by_turnover) if by_turnover else ("volume_ratio", by_ratio)
     scored.sort(key=lambda item: item[0], reverse=True)
     added = [{"symbol": snap["symbol"], "market_cap": base["market_cap"], "score": round(score, 4)}
-             for score, snap, _ in scored[:rules["open_select_add"]]]
+             for score, snap, base in scored[:rules["open_select_add"]]]
     return {"selected_at": cycle_id, "method": method if added else None, "added": added,
             "considered": len(snapshots or []), "scored": len(scored), "excluded": excluded}
 

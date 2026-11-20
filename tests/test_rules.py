@@ -567,8 +567,15 @@ class OpenSelection(unittest.TestCase):
         self.assertEqual([a["symbol"] for a in result["added"]], ["US.LOUD", "US.MID", "US.BIG"])
         self.assertEqual(result["method"], "turnover_share")
 
+    def test_each_added_name_carries_its_own_market_cap(self):
+        # 20 Nov: every added name carried the market cap of the last stock the filter loop saw.
+        universe = [universe_row("US.LOUD", avg=50e6, cap=7e9), universe_row("US.MID", cap=3e9), universe_row("US.LAST", cap=9e11)]
+        snaps = [open_snap("US.LOUD", 20e6), open_snap("US.MID", 15e6), open_snap("US.LAST", 1e3)]
+        caps = {a["symbol"]: a["market_cap"] for a in self.select(universe, snaps)["added"]}
+        self.assertEqual(caps, {"US.LOUD": 7e9, "US.MID": 3e9, "US.LAST": 9e11})
+
     def test_never_adds_a_name_already_on_the_list_and_adds_at_most_the_configured_number(self):
-        names = [f"US.S{i}" for i in range(10)]
+        names = [f"US.S{i}" for i in range(STRATEGY["orb"]["open_select_add"] + 4)]
         result = self.select([universe_row(n) for n in names], [open_snap(n, 1e6 * (i + 1)) for i, n in enumerate(names)],
                              listed=["US.S9"])
         added = [a["symbol"] for a in result["added"]]
