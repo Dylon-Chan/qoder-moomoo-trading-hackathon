@@ -41,10 +41,11 @@ Add `vwap` to each position (`day_turnover / day_volume` from `quote_stock_quote
 Recover stops that may not have reached the plan file. Call `sim_trade_history_order_list` for today, save the result to `orders.json`, then merge it with the plan file:
 
 ```bash
-python scripts/stops_from_orders.py --orders orders.json --plan $STATE_DIR/plan/<date>.json --out plan.json
+python scripts/stops_from_orders.py --orders orders.json --plan $STATE_DIR/plan/<date>.json \
+  --plan-dir $STATE_DIR/plan --out plan.json
 ```
 
-The plan file wins where present; stops carried in entry orders' `text` fill any symbol missing from it. Then:
+The plan file wins where present. An earlier day's plan entry whose `hold_until` is today or later is carried in next, so a position held over a market holiday keeps its stop. Stops carried in entry orders' `text` fill any symbol still missing. Then:
 
 ```bash
 python scripts/stop_check.py --account account.json --plan plan.json \
@@ -52,6 +53,8 @@ python scripts/stop_check.py --account account.json --plan plan.json \
 ```
 
 The scripts read the time in US Eastern and the session calendar themselves. Never pass them a time.
+
+A position whose plan has a `hold_until` later than today is not closed by the end-of-day flatten. Its stop, the daily loss stop and the kill switch still close it.
 
 Before 09:30 `closes` is always empty and `deferred_closes` lists what the first run from 09:30 will close. Send no order for a deferred close.
 

@@ -522,7 +522,7 @@ def cron_runs_on(cron, date):
 
 
 class WatchdogScheduleCoverage(unittest.TestCase):
-    """The Watchdog schedules must produce a run at or after the flatten time, so positions never hold overnight."""
+    """The Watchdog schedules must produce a run at or after the flatten time, so only a planned hold stays overnight."""
 
     @classmethod
     def setUpClass(cls):
@@ -685,6 +685,146 @@ class StaticCache(unittest.TestCase):
     def test_a_symbol_without_history_uses_the_volume_share_fallback(self):
         result = signals({"US.ANT": stock(opening_volume_history=[], no_history=True)})
         self.assertEqual([p["symbol"] for p in result["proposals"]], ["US.ANT"])
+
+
+class SpyHolidayLeg(unittest.TestCase):
+    """Leg 3: SPY bought before the Thanksgiving close and held to Friday's half-day flatten."""
+    CALENDAR = ROOT / "config" / "calendar.json"
+    WEDNESDAY, FRIDAY = "2026-11-25", "2026-11-27"
+    PLAN = {"US.SPY": {"stop_price": 590.0, "vwap_exit": False, "hold_until": "2026-11-27"}}
+    POSITION = {"symbol": "US.SPY", "qty": 40, "cur_price": 600.0}
+
+    def holiday_signals(self, hold_until, spy=None):
+        market = {"cycle_id": "c1", "symbols": {}, "spy_holiday": {"last": 600.0}, "hold_until": hold_until}
+        if spy:
+            market["spy"] = spy
+        return signal_rules.run(market, STRATEGY)
+
+    def test_the_entry_day_comes_from_the_calendar(self):
+        self.assertEqual(clock.hold_until(self.CALENDAR, self.WEDNESDAY), self.FRIDAY)
+        for day in ("2026-11-24", "2026-11-26", self.FRIDAY, "2026-11-20"):
+            self.assertIsNone(clock.hold_until(self.CALENDAR, day), day)
+
+    def test_both_clock_copies_match(self):
+        copies = [(ROOT / "skills" / skill / "scripts" / "clock.py").read_text() for skill in ("risk-check", "signal-rules")]
+        self.assertEqual(copies[0], copies[1])
+
+    def test_the_entry_day_proposes_one_long_held_to_friday(self):
+        proposal = self.holiday_signals(self.FRIDAY)["proposals"][0]
+        self.assertEqual((proposal["leg"], proposal["side"], proposal["symbol"]), ("spy_holiday", "long", "US.SPY"))
+        self.assertEqual(proposal["stop_price"], 591.0)
+        self.assertEqual(proposal["hold_until"], self.FRIDAY)
+
+    def test_any_other_day_proposes_nothing(self):
+        result = self.holiday_signals(None)
+        self.assertEqual(result["proposals"], [])
+        self.assertEqual(result["skipped"][0]["reason"], "not the session before a market holiday")
+
+    def test_the_last_half_hour_leg_skips_on_the_entry_day(self):
+        spy = {"prev_close": 590.0, "price_1000": 592.0, "last": 595.0}
+        result = signal_rules.run({"cycle_id": "c1", "symbols": {}, "spy": spy, "hold_until": self.FRIDAY}, STRATEGY)
+        self.assertEqual(result["proposals"], [])
+        self.assertEqual(result["skipped"][0]["reason"], "the holiday leg trades SPY today")
+        self.assertEqual(len(signals(spy=spy)["proposals"]), 1)
+
+    def test_signal_script_reads_the_calendar_end_to_end(self):
+        with tempfile.TemporaryDirectory() as folder:
+            market, out = pathlib.Path(folder, "market.json"), pathlib.Path(folder, "signals.json")
+            market.write_text(json.dumps({"cycle_id": "c1", "symbols": {}, "spy_holiday": {"last": 600.0}}))
+            for now, expected in (("2026-11-25T15:36", 1), ("2026-11-24T15:36", 0)):
+                argv = ["signal_rules.py", "--market", str(market), "--strategy", str(ROOT / "config" / "strategy.json"),
+                        "--calendar", str(self.CALENDAR), "--out", str(out), "--now", now]
+                with unittest.mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(io.StringIO()):
+                    signal_rules.main()
+                self.assertEqual(len(json.loads(out.read_text())["proposals"]), expected, now)
+
+    def holiday_ticket(self, now="15:42", **account_overrides):
+        proposal = self.holiday_signals(self.FRIDAY)["proposals"][0]
+        return gate([proposal], now=now, **account_overrides)
+
+    def test_sized_at_a_quarter_of_equity_not_by_the_risk_budget(self):
+        ticket = self.holiday_ticket()["approved"][0]
+        self.assertEqual(ticket["qty"], 41)
+        self.assertLessEqual(ticket["notional_usd"], 25_000)
+        self.assertEqual(ticket["hold_until"], self.FRIDAY)
+
+    def test_capped_by_the_overnight_gross_limit(self):
+        limits = json.loads(json.dumps(LIMITS))
+        limits["design"]["max_overnight_gross_pct"] = 0.1
+        proposal = self.holiday_signals(self.FRIDAY)["proposals"][0]
+        ticket = risk_check.run({"cycle_id": "c1", "proposals": [proposal]}, account(), limits, {"active": False},
+                                "15:42")["approved"][0]
+        self.assertEqual(ticket["qty"], 16)
+
+    def test_only_inside_its_window(self):
+        self.assertEqual(len(self.holiday_ticket(now="15:34")["approved"]), 0)
+        self.assertEqual(len(self.holiday_ticket(now="15:50")["approved"]), 0)
+        self.assertEqual(len(self.holiday_ticket(now="15:49")["approved"]), 1)
+
+    def test_open_breakouts_shrink_it_to_the_intraday_gross_headroom(self):
+        open_positions = [{"symbol": f"US.B{i}", "qty": 100, "cur_price": 325.0} for i in range(4)]
+        ticket = self.holiday_ticket(positions=open_positions)["approved"][0]
+        self.assertEqual(ticket["qty"], 16)
+
+    def test_the_daily_loss_stop_blocks_the_entry(self):
+        self.assertEqual(self.holiday_ticket(total_asset=96_900)["halt"], "daily loss stop reached")
+
+    def watch(self, now, today, half_day=False, plan=None, **account_overrides):
+        return stop_check.run(account(positions=[self.POSITION], long_mv=24_000, **account_overrides),
+                              self.PLAN if plan is None else plan, LIMITS, now, half_day, today)
+
+    def test_the_flatten_skips_the_held_position_on_the_entry_day(self):
+        result = self.watch("15:50", self.WEDNESDAY)
+        self.assertEqual(result["halt"], "end-of-day flatten")
+        self.assertEqual(result["closes"], [])
+
+    def test_the_flatten_still_closes_every_other_position(self):
+        other = {"symbol": "US.AAA", "qty": 100, "cur_price": 100.0}
+        plan = self.PLAN | {"US.AAA": {"stop_price": 98.0}}
+        result = stop_check.run(account(positions=[self.POSITION, other], long_mv=34_000), plan, LIMITS, "15:50",
+                                False, self.WEDNESDAY)
+        self.assertEqual([c["symbol"] for c in result["closes"]], ["US.AAA"])
+
+    def test_the_half_day_flatten_closes_it_on_friday(self):
+        result = self.watch("12:50", self.FRIDAY, half_day=True)
+        self.assertEqual(result["closes"][0]["reason"], "end-of-day flatten")
+
+    def test_the_stop_and_the_account_halts_still_close_it(self):
+        self.assertEqual(self.watch("15:50", self.WEDNESDAY, total_asset=96_900)["closes"][0]["reason"], "daily loss stop")
+        self.assertEqual(self.watch("15:50", self.WEDNESDAY, total_asset=89_000)["closes"][0]["reason"],
+                         "kill switch: drawdown from starting balance")
+        stopped = self.watch("09:45", self.FRIDAY, half_day=True, plan={"US.SPY": self.PLAN["US.SPY"] | {"stop_price": 601.0}})
+        self.assertEqual(stopped["closes"][0]["reason"], "stop hit")
+
+    def test_friday_carries_the_wednesday_plan(self):
+        with tempfile.TemporaryDirectory() as folder:
+            pathlib.Path(folder, "2026-11-25.json").write_text(json.dumps(self.PLAN | {"US.AAA": {"stop_price": 98.0}}))
+            pathlib.Path(folder, "2026-11-24.json").write_text(json.dumps({"US.BBB": {"stop_price": 10.0}}))
+            holds = stops_from_orders.carried_holds(folder, self.FRIDAY)
+            self.assertEqual(holds, self.PLAN)
+            plan = stops_from_orders.run([], {}, holds)
+            self.assertEqual(self.watch("10:05", self.FRIDAY, half_day=True, plan=plan)["closes"], [])
+            self.assertEqual(stops_from_orders.carried_holds(folder, "2026-11-30"), {})
+
+    def test_todays_plan_wins_over_a_carried_hold(self):
+        today = {"US.SPY": {"stop_price": 595.0, "vwap_exit": False}}
+        self.assertEqual(stops_from_orders.run([], today, self.PLAN)["US.SPY"]["stop_price"], 595.0)
+
+    def test_without_the_carry_the_position_is_closed_safely(self):
+        self.assertEqual(self.watch("10:05", self.FRIDAY, half_day=True, plan={})["closes"][0]["reason"],
+                         "no stop on file for this position")
+
+    def test_one_schedule_runs_the_cycle_on_the_entry_day_only(self):
+        schedules = json.loads((ROOT / "schedules" / "schedules.json").read_text())
+        holiday = [s for s in schedules if s["message"] == "Cycle type: spy_holiday."]
+        self.assertEqual(len(holiday), 1)
+        calendar = json.loads(self.CALENDAR.read_text())
+        days = [d for d in calendar["sessions"] if cron_runs_on(holiday[0]["cron"], datetime.date.fromisoformat(d))]
+        self.assertEqual(days, [self.WEDNESDAY])
+        start = cron_runs_on(holiday[0]["cron"], datetime.date.fromisoformat(self.WEDNESDAY))[0]
+        opens, closes = LIMITS["design"]["entry_windows_et"]["spy_holiday"]
+        self.assertEqual(f"{start // 60:02d}:{start % 60:02d}", opens)
+        self.assertLessEqual(closes, LIMITS["design"]["flatten_et"])
 
 
 if __name__ == "__main__":

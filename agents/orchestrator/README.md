@@ -21,6 +21,7 @@ Coordinator. Runs Analyst, Strategist, Risk Manager and Executor in order with f
 - `trader-entries-1130`: cron `30,45 11 * * 1-5` (America/New_York), message "Cycle type: entries."
 - `trader-entries-12`: cron `0,15,30,45 12-13 * * 1-5` (America/New_York), message "Cycle type: entries."
 - `trader-spy-close`: cron `30 15 * * 1-5` (America/New_York), message "Cycle type: spy_close."
+- `trader-spy-holiday`: cron `35 15 25 11 *` (America/New_York), message "Cycle type: spy_holiday."
 
 ## Built-in tools
 

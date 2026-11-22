@@ -8,8 +8,12 @@ The time is taken in US Eastern from the system clock. --now overrides it for te
 
 account.json: {"total_asset", "day_start_equity", "start_equity", "orders_today",
                "positions": [{"symbol", "qty" (negative = short), "cur_price"}]}
-A proposal:   {"id", "leg" ("orb"|"spy_close"), "symbol", "side" ("long"|"short"), "entry_ref_price",
-               "stop_price", "price", "market_cap" (null for an ETF)}
+A proposal:   {"id", "leg" ("orb"|"spy_close"|"spy_holiday"), "symbol", "side" ("long"|"short"), "entry_ref_price",
+               "stop_price", "price", "market_cap" (null for an ETF), "hold_until" (spy_holiday only)}
+
+The spy_holiday leg is held overnight, so it is sized by a fixed share of equity (spy_holiday_notional_pct),
+not by the risk budget: no stop can act while the market is closed. Its notional is also capped by
+max_overnight_gross_pct, the gross exposure allowed after the flatten, so nothing is held on margin overnight.
 """
 import argparse
 import json
@@ -71,13 +75,18 @@ def size_proposal(proposal, account, limits, open_symbols, gross_exposure, order
                        account["start_equity"] * competition["max_single_stock_pct"])
     by_position = position_cap / entry
     by_exposure = (equity * design["max_gross_exposure_pct"] - gross_exposure) / entry
-    qty = math.floor(min(by_risk, by_position, by_exposure))
+    caps = [by_risk, by_position, by_exposure]
+    if proposal["leg"] == "spy_holiday":
+        # Only this position survives the flatten, so its notional is the overnight gross exposure.
+        caps = [equity * design["spy_holiday_notional_pct"] / entry,
+                equity * design["max_overnight_gross_pct"] / entry, by_position, by_exposure]
+    qty = math.floor(min(caps))
     if qty < 1:
         return None, "size rounds to zero after the caps"
 
     slip = design["entry_slippage_pct"]
     limit_price = round(entry * (1 + slip if side == "long" else 1 - slip), 2)
-    return {
+    ticket = {
         "proposal_id": proposal["id"],
         "leg": proposal["leg"],
         "symbol": proposal["symbol"],
@@ -87,7 +96,10 @@ def size_proposal(proposal, account, limits, open_symbols, gross_exposure, order
         "stop_price": stop,
         "risk_usd": round(qty * stop_distance, 2),
         "notional_usd": round(qty * entry, 2),
-    }, None
+    }
+    if proposal.get("hold_until"):
+        ticket["hold_until"] = proposal["hold_until"]
+    return ticket, None
 
 
 def run(signals, account, limits, kill_switch, now_hhmm, half_day=False):

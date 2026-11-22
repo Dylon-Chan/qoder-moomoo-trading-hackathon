@@ -11,6 +11,8 @@ account.json: {"total_asset", "day_start_equity", "start_equity", "long_mv", "sh
 Before the open no order is sent: closes are reported in deferred_closes and sent by the first run from 09:30.
 
 plan:         {"US.AAPL": {"stop_price": 187.2, "vwap_exit": true}, ...} written by the Executor on entry.
+              A position whose plan has "hold_until" later than today is the one exemption from the end-of-day
+              flatten (the SPY holiday leg). Its stop, the daily loss stop and the kill switch still close it.
 """
 import argparse
 import json
@@ -57,13 +59,19 @@ def position_exit_reason(position, plan, now_hhmm):
     return None
 
 
-def run(account, plan, limits, now_hhmm, half_day):
+def held_overnight(position, plan, today):
+    hold_until = (plan.get(position["symbol"]) or {}).get("hold_until")
+    return bool(today and hold_until and str(hold_until) > today)
+
+
+def run(account, plan, limits, now_hhmm, half_day, today=None):
     halt, set_kill_switch = account_halt(account, limits, now_hhmm, half_day)
     closes = []
     for position in account["positions"]:
         if position["qty"] == 0:
             continue
-        reason = halt or position_exit_reason(position, plan, now_hhmm)
+        flatten_only = halt == "end-of-day flatten" and held_overnight(position, plan, today)
+        reason = (None if flatten_only else halt) or position_exit_reason(position, plan, now_hhmm)
         if reason:
             closes.append({
                 "symbol": position["symbol"],
@@ -88,7 +96,7 @@ def main():
     if kind == "closed":
         result = {"halt": "market closed today", "set_kill_switch": False, "cancel_open_orders": False, "closes": []}
     else:
-        result = run(load(args.account), load(args.plan), load(args.limits), now_hhmm, kind == "half")
+        result = run(load(args.account), load(args.plan), load(args.limits), now_hhmm, kind == "half", date)
     pathlib.Path(args.out).write_text(json.dumps(result, indent=2) + "\n")
     print(f"halt={result['halt']}, closes={len(result['closes'])}")
 
