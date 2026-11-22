@@ -38,6 +38,7 @@ Every limit is a number in `config/limits.json`, enforced by a script and covere
 | Closed market | Nothing is approved or traded on a date outside `config/calendar.json` | all three scripts |
 | Second gate | The Executor re-runs `risk_check.py` and places only what its own run approves | Executor |
 | Orphan position | A position with no stop on file is closed | `stop_check.py` |
+| No closes before the open | Before 09:30 ET the Watchdog sends no close; the first run from 09:30 sends them | `stop_check.py` |
 
 These values are design choices. They were raised on 18 Nov. The first three trades each risked about $250 on positions of 3% to 10% of the account, so a working signal moved equity by a third of a percent at most. Risk per trade now matches the 1% used in the source paper. The paper allows 4x leverage and this account stops at 1.4x. A full day of stopped-out trades costs about 3%, where the daily stop ends the session.
 

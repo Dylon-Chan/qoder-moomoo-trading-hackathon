@@ -20,6 +20,7 @@
     "min_price": 5.0,
     "min_stop_distance_pct": 0.0025,
     "entry_slippage_pct": 0.001,
+    "open_et": "09:30",
     "flatten_et": "15:50",
     "flatten_half_day_et": "12:50",
     "entry_window_close_half_day_et": {
