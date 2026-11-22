@@ -51,14 +51,21 @@ def code(symbol):
 
 
 def carried_holds(plan_dir, today):
-    """{symbol: entry} from earlier plan files whose hold_until is today or later. Newer files win."""
+    """{symbol: entry} from earlier plan files whose hold_until is today or later. Newer files win.
+
+    An unreadable folder or file carries nothing rather than failing: the Watchdog must still run its checks.
+    """
     holds = {}
-    for path in sorted(pathlib.Path(plan_dir).glob("*.json"), reverse=True):
+    try:
+        paths = sorted(pathlib.Path(plan_dir).glob("*.json"), reverse=True)
+    except OSError:
+        return holds
+    for path in paths:
         if path.stem >= today:
             continue
         try:
             entries = json.loads(path.read_text())
-        except json.JSONDecodeError:
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
             continue
         for symbol, entry in entries.items() if isinstance(entries, dict) else ():
             if isinstance(entry, dict) and str(entry.get("hold_until", "")) >= today:

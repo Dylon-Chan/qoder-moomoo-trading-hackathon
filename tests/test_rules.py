@@ -806,6 +806,13 @@ class SpyHolidayLeg(unittest.TestCase):
             self.assertEqual(self.watch("10:05", self.FRIDAY, half_day=True, plan=plan)["closes"], [])
             self.assertEqual(stops_from_orders.carried_holds(folder, "2026-11-30"), {})
 
+    def test_an_unreadable_plan_folder_carries_nothing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            pathlib.Path(folder, "2026-11-25.json").mkdir()
+            pathlib.Path(folder, "2026-11-24.json").write_text("{not json")
+            self.assertEqual(stops_from_orders.carried_holds(folder, self.FRIDAY), {})
+        self.assertEqual(stops_from_orders.carried_holds("/no/such/folder", self.FRIDAY), {})
+
     def test_todays_plan_wins_over_a_carried_hold(self):
         today = {"US.SPY": {"stop_price": 595.0, "vwap_exit": False}}
         self.assertEqual(stops_from_orders.run([], today, self.PLAN)["US.SPY"]["stop_price"], 595.0)
