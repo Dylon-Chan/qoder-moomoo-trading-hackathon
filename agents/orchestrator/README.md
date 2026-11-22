@@ -6,7 +6,7 @@ Coordinator. Runs Analyst, Strategist, Risk Manager and Executor in order with f
 |---|---|
 | Qoder template name | `trader-orchestrator` |
 | Model | `qmodel_latest`, effort `low` |
-| Max tool rounds | 40 |
+| Max tool rounds | 100 |
 | MCP server | None |
 | Role in multi-agent | Coordinator of analyst, strategist, risk-manager, executor |
 

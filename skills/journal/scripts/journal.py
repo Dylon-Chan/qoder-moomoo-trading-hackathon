@@ -2,6 +2,8 @@
 
     python journal.py log --state-dir $STATE_DIR --agent executor --action ENTER \
         --symbol US.NVDA --leg orb --reason "ticket approved" --data '{"qty": 100, "fill": 146.3}'
+    python journal.py signals --state-dir $STATE_DIR --agent trader-strategist --signals signals.json --part 1115
+    python journal.py scout --state-dir $STATE_DIR --agent trader-analyst --ranked ranked.json --part 0900
     python journal.py equity --state-dir $STATE_DIR
     python journal.py metrics --state-dir $STATE_DIR --out report.json
     python journal.py show --state-dir $STATE_DIR --date 2026-11-18
@@ -27,23 +29,66 @@ START_EQUITY = 100_000.0
 WATCHDOG = "watchdog"
 
 
-def log(args):
+def append(state_dir, agent, part, entries):
+    """Append (action, symbol, leg, reason, data) entries to this run's journal file. Returns the path."""
     now = datetime.datetime.now(NEW_YORK)
-    line = {
-        "ts_et": now.isoformat(timespec="seconds"),
-        "agent": args.agent,
-        "action": args.action,
-        "symbol": args.symbol,
-        "leg": args.leg,
-        "reason": args.reason,
-        "data": json.loads(args.data),
-    }
-    name = f"{args.agent}.{args.part}.jsonl" if args.part else f"{args.agent}.jsonl"
-    path = pathlib.Path(args.state_dir) / "journal" / str(now.date()) / name
+    name = f"{agent}.{part}.jsonl" if part else f"{agent}.jsonl"
+    path = pathlib.Path(state_dir) / "journal" / str(now.date()) / name
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a") as handle:
-        handle.write(json.dumps(line) + "\n")
+        for action, symbol, leg, reason, data in entries:
+            handle.write(json.dumps({"ts_et": now.isoformat(timespec="seconds"), "agent": agent, "action": action,
+                                     "symbol": symbol, "leg": leg, "reason": reason, "data": data}) + "\n")
+    return path
+
+
+def log(args):
+    path = append(args.state_dir, args.agent, args.part,
+                  [(args.action, args.symbol, args.leg, args.reason, json.loads(args.data))])
     print(f"logged {args.action} to {path}")
+
+
+def signal_entries(signals):
+    """One PROPOSE per proposal and one SKIP per skip, with the script's own numbers as data."""
+    cycle = signals.get("cycle_id")
+    entries = [("PROPOSE", p["symbol"], p["leg"], p["thesis"],
+                {"cycle_id": cycle, "side": p["side"], "entry_ref_price": p["entry_ref_price"],
+                 "stop_price": p["stop_price"], "inputs": p.get("inputs", {})})
+               for p in signals.get("proposals", [])]
+    entries += [("SKIP", s["symbol"], s["leg"], s["reason"], {"cycle_id": cycle} | s.get("evidence", {}))
+                for s in signals.get("skipped", [])]
+    return entries
+
+
+def scout_entries(ranked, list_up_to=5):
+    """One SCOUT per kept symbol, and one NOTE that counts the drops by reason.
+
+    A reason that drops at most `list_up_to` symbols also names them, so a rare drop such as bad data stays
+    visible while the hundreds of routine drops cost one short line instead of one line each.
+    """
+    entries = [("SCOUT", c["symbol"], None, "selected by ranking script",
+                {k: c[k] for k in ("pre_market_change_pct", "pre_market_dollar_volume", "score") if k in c})
+               for c in ranked.get("candidates", [])]
+    by_reason = {}
+    for drop in ranked.get("dropped", []):
+        by_reason.setdefault(drop["reason"], []).append(drop["symbol"])
+    summary = {reason: {"count": len(symbols)} | ({"symbols": symbols} if len(symbols) <= list_up_to else {})
+               for reason, symbols in by_reason.items()}
+    total = sum(len(symbols) for symbols in by_reason.values())
+    entries.append(("NOTE", None, None, f"scout dropped {total} symbols", {"dropped_by_reason": summary}))
+    return entries
+
+
+def log_scout(args):
+    entries = scout_entries(json.loads(pathlib.Path(args.ranked).read_text()))
+    path = append(args.state_dir, args.agent, args.part, entries)
+    print(f"logged {len(entries)} lines to {path}")
+
+
+def log_signals(args):
+    entries = signal_entries(json.loads(pathlib.Path(args.signals).read_text()))
+    path = append(args.state_dir, args.agent, args.part, entries)
+    print(f"logged {len(entries)} lines to {path}")
 
 
 def read_equity(state_dir):
@@ -184,6 +229,18 @@ def main():
     log_parser.add_argument("--data", default="{}")
     log_parser.add_argument("--part", default=None, help="this run's file suffix, e.g. the cycle time 1115")
     log_parser.set_defaults(run=log)
+    signals_parser = commands.add_parser("signals", help="log every proposal and skip in a signals.json")
+    signals_parser.add_argument("--state-dir", required=True)
+    signals_parser.add_argument("--agent", required=True)
+    signals_parser.add_argument("--signals", required=True)
+    signals_parser.add_argument("--part", default=None)
+    signals_parser.set_defaults(run=log_signals)
+    scout_parser = commands.add_parser("scout", help="log a ranked.json: one SCOUT per pick, one NOTE for the drops")
+    scout_parser.add_argument("--state-dir", required=True)
+    scout_parser.add_argument("--agent", required=True)
+    scout_parser.add_argument("--ranked", required=True)
+    scout_parser.add_argument("--part", default=None)
+    scout_parser.set_defaults(run=log_scout)
     equity_parser = commands.add_parser("equity")
     equity_parser.add_argument("--state-dir", required=True)
     equity_parser.set_defaults(run=equity)

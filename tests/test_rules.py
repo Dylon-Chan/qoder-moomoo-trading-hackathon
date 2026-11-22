@@ -7,6 +7,7 @@ import sys
 import tempfile
 import types
 import unittest
+import unittest.mock
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 for skill in ("risk-check", "signal-rules", "journal", "scout"):
@@ -17,8 +18,10 @@ import clock
 import journal
 import opening_history
 import rank_candidates
+import select_open
 import risk_check
 import signal_rules
+import static_cache
 import stop_check
 import stops_from_orders
 
@@ -227,6 +230,36 @@ class EntryRules(unittest.TestCase):
             self.assertEqual(result["proposals"], [], reason)
             self.assertEqual(result["skipped"][0]["reason"], reason)
 
+    def test_a_no_breakout_skip_shows_the_price_against_the_level(self):
+        skipped = signals({"US.AAA": stock(last=102.5, quote_time=1795015858245)})["skipped"][0]
+        self.assertEqual(skipped["reason"], "no breakout yet")
+        self.assertEqual({k: skipped["evidence"][k] for k in ("side", "last", "breakout_level", "beyond", "quote_time")},
+                         {"side": "long", "last": 102.5, "breakout_level": 103.0, "beyond": -0.5, "quote_time": 1795015858245})
+
+    def test_a_short_skip_measures_from_the_range_low(self):
+        bar = {"open": 99.0, "high": 99.2, "low": 97.0, "close": 97.3, "volume": 600_000}
+        evidence = signals({"US.AAA": stock(opening_bar=bar, last=97.4)})["skipped"][0]["evidence"]
+        self.assertEqual((evidence["side"], evidence["breakout_level"], evidence["beyond"]), ("short", 97.0, -0.4))
+
+    def test_a_relative_volume_skip_shows_the_score_and_threshold(self):
+        quiet = stock(opening_volume_history=[900_000] * 14)
+        evidence = signals({"US.AAA": quiet})["skipped"][0]["evidence"]
+        self.assertEqual((evidence["relative_volume"], evidence["threshold"], evidence["method"]), (0.67, 1.0, "exact"))
+
+    def test_a_spy_skip_shows_both_returns(self):
+        evidence = signals(spy={"prev_close": 730.2, "price_1000": 736.25, "last": 716.48})["skipped"][0]["evidence"]
+        self.assertGreater(evidence["first_half_hour_return"], 0)
+        self.assertLess(evidence["rest_of_day_return"], 0)
+
+    def test_every_skip_is_journaled_with_its_evidence(self):
+        result = signals({"US.AAA": stock(), "US.BBB": stock(last=102.5)})
+        with tempfile.TemporaryDirectory() as state:
+            journal.append(state, "trader-strategist", "1115", journal.signal_entries(result))
+            lines = [json.loads(l) for f in pathlib.Path(state).rglob("*.jsonl") for l in f.read_text().splitlines()]
+        self.assertEqual([l["action"] for l in lines], ["PROPOSE", "SKIP"])
+        self.assertEqual(lines[1]["data"]["last"], 102.5)
+        self.assertEqual(lines[1]["data"]["cycle_id"], "c1")
+
     def test_a_symbol_entered_today_is_not_proposed_again(self):
         result = signals({"US.AAA": stock()}, entered={"US.AAA"})
         self.assertEqual(result["proposals"], [])
@@ -243,11 +276,12 @@ class EntryRules(unittest.TestCase):
         self.assertEqual(signals({"US.AAA": quiet})["skipped"][0]["reason"], "relative volume below the threshold")
 
     def test_only_the_top_candidates_by_relative_volume_trade(self):
+        cap = STRATEGY["orb"]["max_candidates"]
         symbols = {f"US.S{i}": stock(opening_bar={"open": 101.0, "high": 103.0, "low": 100.8, "close": 102.8,
-                                                  "volume": 400_000 + i * 50_000}) for i in range(8)}
+                                                  "volume": 400_000 + i * 50_000}) for i in range(cap + 2)}
         result = signals(symbols)
-        self.assertEqual(len(result["proposals"]), 6)
-        self.assertNotIn("US.S0", [p["symbol"] for p in result["proposals"]])
+        self.assertEqual(len(result["proposals"]), cap)
+        self.assertFalse({"US.S0", "US.S1"} & {p["symbol"] for p in result["proposals"]})
 
     def test_spy_leg_needs_both_returns_to_agree(self):
         agree = {"prev_close": 500.0, "price_1000": 501.0, "last": 502.0}
@@ -373,6 +407,39 @@ class Scouting(unittest.TestCase):
         self.assertEqual(result["candidates"], [])
         self.assertEqual(result["dropped"][0]["reason"], "pre-market dollar volume too low")
 
+    def test_a_move_too_large_to_be_real_is_dropped(self):
+        # 20 Nov: SNDK ranked first at -88.6% pre-market, a bad quote that took a watchlist slot.
+        snaps = [{"symbol": "US.BAD", "price": 100, "prev_close": 100, "market_cap": 5e9, "pre_market_price": 11.4, "pre_market_volume": 900_000},
+                 {"symbol": "US.REAL", "price": 50, "prev_close": 50, "market_cap": 5e9, "pre_market_price": 60, "pre_market_volume": 100_000}]
+        result = rank_candidates.run(snaps, STRATEGY["orb"], top=5)
+        self.assertEqual([c["symbol"] for c in result["candidates"]], ["US.REAL"])
+        self.assertEqual(result["dropped"], [{"symbol": "US.BAD", "reason": "pre-market move too large to be a real quote"}])
+
+    def test_the_watchlist_file_holds_the_candidates_without_the_drops(self):
+        snaps = [{"symbol": "US.REAL", "price": 50, "prev_close": 50, "market_cap": 5e9, "pre_market_price": 55, "pre_market_volume": 100_000},
+                 {"symbol": "US.THIN", "price": 20, "prev_close": 20, "market_cap": 1e9, "pre_market_price": 22, "pre_market_volume": 5_000}]
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = pathlib.Path(tmp)
+            (folder / "snaps.json").write_text(json.dumps(snaps))
+            argv = ["rank", "--snapshots", str(folder / "snaps.json"), "--strategy", str(ROOT / "config" / "strategy.json"),
+                    "--out", str(folder / "ranked.json"), "--watchlist-out", str(folder / "watchlist.json")]
+            with unittest.mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(io.StringIO()):
+                rank_candidates.main()
+            watchlist = json.loads((folder / "watchlist.json").read_text())
+            ranked = json.loads((folder / "ranked.json").read_text())
+        self.assertEqual(watchlist, {"candidates": ranked["candidates"]})
+        self.assertEqual(len(ranked["dropped"]), 1)
+
+    def test_the_scout_journal_is_one_line_per_pick_and_one_note_for_the_drops(self):
+        ranked = {"candidates": [{"symbol": "US.A", "pre_market_change_pct": 5.0, "pre_market_dollar_volume": 2e6, "score": 1e-4}],
+                  "dropped": [{"symbol": f"US.Q{i}", "reason": "outside the top by pre-market activity"} for i in range(300)]
+                             + [{"symbol": "US.BAD", "reason": "pre-market move too large to be a real quote"}]}
+        entries = journal.scout_entries(ranked)
+        self.assertEqual([e[0] for e in entries], ["SCOUT", "NOTE"])
+        summary = entries[1][4]["dropped_by_reason"]
+        self.assertEqual(summary["outside the top by pre-market activity"], {"count": 300})
+        self.assertEqual(summary["pre-market move too large to be a real quote"], {"count": 1, "symbols": ["US.BAD"]})
+
 
 def kbar(date_str, hhmm, volume):
     moment = datetime.datetime.fromisoformat(f"{date_str}T{hhmm}:00").replace(tzinfo=opening_history.ET)
@@ -480,6 +547,66 @@ class WatchdogScheduleCoverage(unittest.TestCase):
                         f"no Watchdog run at/after flatten_half_day_et and before 13:00 on {self.half_day}: {runs}")
 
 
+def universe_row(symbol, avg=100e6, cap=5e9):
+    return {"symbol": symbol, "market_cap": cap, "prev_close": 50.0, "avg_daily_turnover": avg}
+
+
+def open_snap(symbol, turnover, **overrides):
+    return {"symbol": symbol, "last": 51.0, "open": 50.5, "prev_close": 50.0, "turnover": turnover} | overrides
+
+
+class OpenSelection(unittest.TestCase):
+    def select(self, universe, snapshots, listed=()):
+        watchlist = {"candidates": [{"symbol": s} for s in listed]}
+        return select_open.run(universe, snapshots, watchlist, STRATEGY["orb"], "2026-11-20T09:47")
+
+    def test_adds_the_busiest_names_by_share_of_normal_turnover(self):
+        universe = [universe_row("US.LOUD", avg=50e6), universe_row("US.BIG", avg=2e9), universe_row("US.MID")]
+        snaps = [open_snap("US.LOUD", 20e6), open_snap("US.BIG", 100e6), open_snap("US.MID", 15e6)]
+        result = self.select(universe, snaps)
+        self.assertEqual([a["symbol"] for a in result["added"]], ["US.LOUD", "US.MID", "US.BIG"])
+        self.assertEqual(result["method"], "turnover_share")
+
+    def test_each_added_name_carries_its_own_market_cap(self):
+        # 20 Nov: every added name carried the market cap of the last stock the filter loop saw.
+        universe = [universe_row("US.LOUD", avg=50e6, cap=7e9), universe_row("US.MID", cap=3e9), universe_row("US.LAST", cap=9e11)]
+        snaps = [open_snap("US.LOUD", 20e6), open_snap("US.MID", 15e6), open_snap("US.LAST", 1e3)]
+        caps = {a["symbol"]: a["market_cap"] for a in self.select(universe, snaps)["added"]}
+        self.assertEqual(caps, {"US.LOUD": 7e9, "US.MID": 3e9, "US.LAST": 9e11})
+
+    def test_never_adds_a_name_already_on_the_list_and_adds_at_most_the_configured_number(self):
+        names = [f"US.S{i}" for i in range(STRATEGY["orb"]["open_select_add"] + 4)]
+        result = self.select([universe_row(n) for n in names], [open_snap(n, 1e6 * (i + 1)) for i, n in enumerate(names)],
+                             listed=["US.S9"])
+        added = [a["symbol"] for a in result["added"]]
+        self.assertEqual(len(added), STRATEGY["orb"]["open_select_add"])
+        self.assertNotIn("US.S9", added)
+
+    def test_filters_small_cheap_and_gapped_names(self):
+        universe = [universe_row("US.TINY", cap=2e8), universe_row("US.CHEAP"), universe_row("US.GAP"), universe_row("US.OK")]
+        snaps = [open_snap("US.TINY", 9e9), open_snap("US.CHEAP", 9e9, last=3.0),
+                 open_snap("US.GAP", 9e9, open=60.0), open_snap("US.OK", 1e6)]
+        self.assertEqual([a["symbol"] for a in self.select(universe, snaps)["added"]], ["US.OK"])
+
+    def test_falls_back_to_volume_ratio_without_a_turnover_baseline(self):
+        universe = [universe_row("US.A", avg=None), universe_row("US.B", avg=None)]
+        snaps = [open_snap("US.A", 1e6, volume_ratio=1.2), open_snap("US.B", 1e6, volume_ratio=4.0)]
+        result = self.select(universe, snaps)
+        self.assertEqual((result["method"], [a["symbol"] for a in result["added"]]), ("volume_ratio", ["US.B", "US.A"]))
+
+    def test_missing_input_adds_nothing(self):
+        self.assertEqual(self.select(None, None)["added"], [])
+        self.assertEqual(self.select([universe_row("US.A", avg=None)], [open_snap("US.A", 1e6)])["added"], [])
+
+    def test_the_scout_writes_the_universe_with_its_turnover_baseline(self):
+        snaps = [{"symbol": "US.A", "price": 10, "prev_close": 10, "market_cap": 1e9, "pre_market_price": 11,
+                  "pre_market_volume": 500_000, "avg_daily_turnover": 4e7},
+                 {"symbol": "US.B", "price": 10, "prev_close": 10, "market_cap": 1e9, "pre_market_price": 10,
+                  "pre_market_volume": 0}]
+        rows = rank_candidates.universe(snaps)
+        self.assertEqual([(r["symbol"], r["avg_daily_turnover"]) for r in rows], [("US.A", 4e7), ("US.B", None)])
+
+
 class MorningSchedule(unittest.TestCase):
     """A failed 09:00 scout gets a second try, and the slow history calls finish before the first entry cycle."""
 
@@ -501,6 +628,47 @@ class MorningSchedule(unittest.TestCase):
     def test_the_prepare_cycle_ends_before_the_first_entry_cycle(self):
         start, timeout = min(self.first["prepare"])
         self.assertLessEqual(start + timeout, min(run for run, _ in self.first["entries"]))
+
+
+class StaticCache(unittest.TestCase):
+    NVDA = {"daily_bars": [{"high": 1, "low": 0.5, "close": 0.8, "volume": 10}], "opening_volume_history": [5, 6]}
+
+    def test_merge_reads_one_file_per_symbol_and_a_missing_folder_is_empty(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = pathlib.Path(tmp) / "2026-11-20.static"
+            self.assertEqual(static_cache.merge(folder), {})
+            folder.mkdir()
+            (folder / "US.NVDA.json").write_text(json.dumps(self.NVDA))
+            self.assertEqual(static_cache.merge(folder), {"US.NVDA": self.NVDA})
+
+    def test_a_per_symbol_file_wins_over_the_old_single_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder, legacy = pathlib.Path(tmp) / "d.static", pathlib.Path(tmp) / "d.static.json"
+            folder.mkdir()
+            legacy.write_text(json.dumps({"US.NVDA": {"stale": True}, "US.AMD": {"x": 1}}))
+            (folder / "US.NVDA.json").write_text(json.dumps(self.NVDA))
+            self.assertEqual(static_cache.merge(folder, legacy), {"US.NVDA": self.NVDA, "US.AMD": {"x": 1}})
+
+    def test_stage_writes_only_new_or_changed_symbols(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            saved, out = pathlib.Path(tmp) / "saved", pathlib.Path(tmp) / "out"
+            saved.mkdir()
+            (saved / "US.NVDA.json").write_text(json.dumps(self.NVDA))
+            new = {"opening_volume_history": [], "no_history": True}
+            changed = static_cache.stage({"US.NVDA": self.NVDA, "US.ANT": new}, saved, out)
+            self.assertEqual(changed, ["US.ANT"])
+            self.assertEqual(sorted(p.name for p in out.iterdir()), ["US.ANT.json"])
+            self.assertEqual(json.loads((out / "US.ANT.json").read_text()), new)
+
+    def test_stage_with_nothing_changed_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp) / "out"
+            self.assertEqual(static_cache.stage({}, pathlib.Path(tmp) / "none", out), [])
+            self.assertFalse(out.exists())
+
+    def test_a_symbol_without_history_uses_the_volume_share_fallback(self):
+        result = signals({"US.ANT": stock(opening_volume_history=[], no_history=True)})
+        self.assertEqual([p["symbol"] for p in result["proposals"]], ["US.ANT"])
 
 
 if __name__ == "__main__":

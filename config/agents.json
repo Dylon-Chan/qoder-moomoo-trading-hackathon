@@ -50,7 +50,7 @@
         "id": "ultimate",
         "effort": "medium"
       },
-      "max_tool_rounds": 60,
+      "max_tool_rounds": 80,
       "builtin_tools": [
         "Bash",
         "Read",
@@ -144,7 +144,7 @@
         "id": "qmodel_latest",
         "effort": "low"
       },
-      "max_tool_rounds": 40,
+      "max_tool_rounds": 100,
       "builtin_tools": [
         "Bash",
         "Read",

@@ -20,6 +20,8 @@ Actions: `SCOUT`, `PROPOSE`, `SKIP`, `APPROVE`, `REJECT`, `ENTER`, `EXIT`, `CANC
 
 `journal.py` appends to `$STATE_DIR/journal/<date>/<agent>.<part>.jsonl` locally, and a local write is session-local. Log every line of the run first, in as few Bash commands as you can. Then persist once, as the last step of the run: read that one file and Write its full content back to the same path with the Write tool. The file holds only this run's lines, so the write is small. Only the Write tool keeps the lines for later sessions and the Reporter.
 
+**Inside a trading cycle** (Strategist, Risk Manager), pass `--state-dir $SAVE` instead and do not persist anything: the lines land in `$SAVE/journal/...`, and the Orchestrator saves the whole save folder after the order. The Orchestrator does the same in `prepare`, `entries` and `spy_close` cycles. The steps above are for the other runs: the Executor (its `ENTER` lines are saved by itself, right after its orders), Analyst, Watchdog, Reporter, and the Orchestrator's `scout` cycle.
+
 Never read, rewrite or repair a journal file from an earlier run, yours or another agent's. Earlier files are already persisted.
 
 ## Read a day

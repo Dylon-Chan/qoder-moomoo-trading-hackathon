@@ -6,7 +6,7 @@ Applies the deterministic entry rules to the watchlist and writes trade proposal
 |---|---|
 | Qoder template name | `trader-strategist` |
 | Model | `ultimate`, effort `medium` |
-| Max tool rounds | 60 |
+| Max tool rounds | 80 |
 | MCP server | `moomoo` at `https://mcp.moomoo.com/mcp` |
 | Role in multi-agent | Child or standalone |
 

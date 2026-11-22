@@ -22,6 +22,8 @@ import urllib.request
 import uuid
 import zipfile
 
+import build_templates
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 API = "https://api.qoder.com/api/v1/forward"
 IDS_FILE = ROOT / ".qoder-ids.json"
@@ -132,6 +134,8 @@ def settings(dry_run=False):
 
 
 def apply(args):
+    # template.json is generated from system-prompt.md; rebuild so an edited prompt is never deployed stale.
+    build_templates.main()
     values = settings(args.dry_run)
     ids = load_ids()
     client = Client(values["QODER_PAT"], args.dry_run)
