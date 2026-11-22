@@ -8,6 +8,8 @@ The time and the half-day flag come from US Eastern time and the calendar. --now
 
 account.json: {"total_asset", "day_start_equity", "start_equity", "long_mv", "short_mv",
                "positions": [{"symbol", "qty" (negative = short), "cur_price", "vwap" (optional)}]}
+Before the open no order is sent: closes are reported in deferred_closes and sent by the first run from 09:30.
+
 plan:         {"US.AAPL": {"stop_price": 187.2, "vwap_exit": true}, ...} written by the Executor on entry.
 """
 import argparse
@@ -69,6 +71,9 @@ def run(account, plan, limits, now_hhmm, half_day):
                 "qty": abs(position["qty"]),
                 "reason": reason,
             })
+    if now_hhmm < limits["design"]["open_et"]:
+        return {"halt": halt, "set_kill_switch": set_kill_switch, "cancel_open_orders": False, "closes": [],
+                "deferred_closes": closes}
     return {"halt": halt, "set_kill_switch": set_kill_switch, "cancel_open_orders": halt is not None, "closes": closes}
 
 

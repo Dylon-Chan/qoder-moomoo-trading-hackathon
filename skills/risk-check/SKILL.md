@@ -53,6 +53,8 @@ python scripts/stop_check.py --account account.json --plan plan.json \
 
 The scripts read the time in US Eastern and the session calendar themselves. Never pass them a time.
 
+Before 09:30 `closes` is always empty and `deferred_closes` lists what the first run from 09:30 will close. Send no order for a deferred close.
+
 ## Rules
 
 - Never change a quantity, price or verdict the script produced.

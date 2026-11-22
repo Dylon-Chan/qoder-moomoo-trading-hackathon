@@ -131,6 +131,22 @@ class Watchdog(unittest.TestCase):
     def test_position_without_a_stop_is_closed(self):
         self.assertEqual(watch([self.LONG], {})["closes"][0]["reason"], "no stop on file for this position")
 
+    def test_no_close_is_sent_before_the_open(self):
+        result = watch([self.LONG], {}, now="09:05")
+        self.assertEqual(result["closes"], [])
+        self.assertFalse(result["cancel_open_orders"])
+        self.assertEqual(result["deferred_closes"][0]["reason"], "no stop on file for this position")
+
+    def test_carried_position_is_closed_at_the_open(self):
+        result = watch([self.LONG], {}, now="09:30")
+        self.assertEqual(result["closes"], [{"symbol": "US.AAA", "order_side": "sell", "qty": 100,
+                                             "reason": "no stop on file for this position"}])
+
+    def test_kill_switch_is_still_set_before_the_open(self):
+        result = watch([self.LONG], {}, now="09:05", total_asset=80000.0)
+        self.assertTrue(result["set_kill_switch"])
+        self.assertEqual(result["closes"], [])
+
     def test_flatten_time_closes_everything(self):
         plan = {"US.AAA": {"stop_price": 90.0}}
         self.assertEqual(watch([self.LONG], plan, now="15:50")["halt"], "end-of-day flatten")
