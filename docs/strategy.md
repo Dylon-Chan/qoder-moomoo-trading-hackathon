@@ -4,9 +4,9 @@ This is a strategy for a simulated competition. It is not investment advice.
 
 ## What is traded
 
-Liquid US stocks and SPY, intraday, flat before the close. No options, no leveraged ETFs, no overnight positions. Margin is used up to 1.4x gross.
+Liquid US stocks and SPY, intraday, flat before the close. No options, no leveraged ETFs. The one overnight position is Leg 3, SPY held over the Thanksgiving holiday at 25% of equity with no margin. Margin is used up to 1.4x gross during the session.
 
-The score for return is risk-adjusted, and the leaderboard ranks on return. Leverage scales return and volatility together, so it does not raise a Sharpe ratio, but it does raise the return a working signal earns. From 18 Nov each trade risks 1% of equity, the figure the source paper uses, with gross exposure capped at 1.4x. With about eight daily observations one bad day dominates the ratio, so the design still holds no overnight positions and ends a session at a 3% loss.
+The score for return is risk-adjusted, and the leaderboard ranks on return. Leverage scales return and volatility together, so it does not raise a Sharpe ratio, but it does raise the return a working signal earns. From 18 Nov each trade risks 1% of equity, the figure the source paper uses, with gross exposure capped at 1.4x. With about eight daily observations one bad day dominates the ratio, so the design holds nothing overnight except the single Leg 3 trade, sized for its gap, and ends a session at a 3% loss.
 
 **Open selection.** From 20 Nov, once a day, the first entry cycle before 10:30 that ends with no proposal adds up to 12 names to the pre-market list (6 until 23 Nov: on 20 Nov it supplied every tradeable name, and the pool was used up by mid-morning); they are tested from the next cycle. It snapshots the scout's 400-stock universe after 09:45 and ranks each name by dollar turnover since the open over its 5-day average daily turnover, falling back to the snapshot's volume ratio when the screener gives no average. The pre-market list is never replaced, and the list is locked after this one step. Why: the paper selects at the open by opening relative volume, while the scout guesses before it, and the guess missed. On 18 Nov 15 of 20 names and on 19 Nov 17 of 20 opened below 1x relative volume and could not trade. This step is a candidate generator only: the exact relative-volume rule still decides, so it can add names but cannot loosen the filter. It runs after the cycle's entry pass, so it never delays a trade on the pre-market list; its cost is up to 36 kline calls in an otherwise idle cycle.
 
@@ -64,6 +64,14 @@ The 6% threshold is a design choice and should be calibrated on day one.
 **Rules.** At 15:30 ET, compare two returns for SPY, both measured from yesterday's close: to 10:00, and to now. If both are positive, go long. If both are negative, go short. Otherwise do nothing. Stop at 0.3% against the position. Flat at 15:50. No trade on a half day.
 
 This leg is small and close to noise over eight sessions. It is included because it is a clean, published, one-trade-a-day rule that is independent of Leg 1.
+
+## Leg 3: SPY over the Thanksgiving holiday
+
+**Thesis.** US stocks have earned more than an average day on the session before a market holiday, and most of the market's long-run return has come overnight. Legs 1 and 2 flatten every day, so they never earn it.
+
+**Rules.** On the session before a date in the calendar's `closed` list (25 Nov), a 15:35 cycle buys SPY, long only, with an entry window of 15:35 to 15:50. Size is 25% of equity in notional, never more than 100% gross after the flatten, so nothing is borrowed overnight. The position is exempt from that day's 15:50 flatten and closes at the next session's flatten (12:50 on Friday 27 Nov), or earlier at a 1.5% stop checked from Friday's open. The daily loss stop and the kill switch close it like any position. Leg 2 skips that day.
+
+**Sizing.** No stop can act while the market is closed, so the size is set by the gap: a 4% SPY gap down costs 1% of equity, the same as one Leg 1 loss. This is one pre-registered trade. It cannot show an edge either way. Full spec: [spy-holiday-leg.md](spy-holiday-leg.md).
 
 ## Evidence and its limits
 

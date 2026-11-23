@@ -19,5 +19,9 @@
   "spy_close": {
     "symbol": "US.SPY",
     "stop_pct": 0.003
+  },
+  "spy_holiday": {
+    "symbol": "US.SPY",
+    "stop_pct": 0.015
   }
 }

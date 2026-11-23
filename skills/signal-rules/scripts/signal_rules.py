@@ -15,11 +15,14 @@ market.json:
          "opening_bar": {"open": 143.0, "high": 145.5, "low": 142.6, "close": 145.1, "volume": 5.2e6},
          "daily_bars": [{"high", "low", "close", "volume"}, ... 15 most recent completed sessions, oldest first],
          "opening_volume_history": [optional: same-window volume for each of the last 14 sessions]}},
-     "spy": {"prev_close": 590.0, "price_1000": 591.2, "last": 592.0}}
+     "spy": {"prev_close": 590.0, "price_1000": 591.2, "last": 592.0},
+     "spy_holiday": {"last": 592.0}}
 
 `quote_time` per symbol is optional: the quote's update time in epoch milliseconds, echoed into the evidence.
 
 Leg "orb": opening-range breakout on stocks in play. Leg "spy_close": SPY last half hour.
+Leg "spy_holiday": SPY bought near the close of the session before a market holiday and held to the next
+session's flatten. The calendar decides the day; on that day the spy_close leg is skipped.
 
 Every skip carries `evidence`: the numbers the rule compared, so a skip can be checked after the fact.
 """
@@ -152,6 +155,27 @@ def spy_close_proposal(spy, rules, half_day):
     }, None, evidence
 
 
+def spy_holiday_proposal(spy, rules, hold_until):
+    """A long held through the market holiday, or a skip. `hold_until` is None unless tomorrow is a holiday."""
+    if hold_until is None:
+        return None, "not the session before a market holiday", {}
+    last = spy["last"]
+    return {
+        "id": "spy-holiday",
+        "leg": "spy_holiday",
+        "symbol": rules["symbol"],
+        "side": "long",
+        "entry_ref_price": last,
+        "stop_price": round(last * (1 - rules["stop_pct"]), 2),
+        "price": last,
+        "market_cap": None,
+        "hold_until": hold_until,
+        "thesis": "The session before a market holiday and the overnight gap have both earned more than an average day.",
+        "invalidation": f"SPY falls {rules['stop_pct'] * 100:g}% from entry once the market trades, or the {hold_until} flatten.",
+        "inputs": {"last": last, "hold_until": hold_until},
+    }, None, {"last": last, "hold_until": hold_until}
+
+
 def skip(symbol, leg, reason, evidence=None):
     return {"symbol": symbol, "leg": leg, "reason": reason, "evidence": evidence or {}}
 
@@ -180,10 +204,22 @@ def run(market, strategy, entered=()):
             skipped.append(skip(candidate["symbol"], "orb", reason, evidence))
         else:
             proposals.append(proposal)
+    hold_until = market.get("hold_until")
     if "spy" in market:
-        proposal, reason, evidence = spy_close_proposal(market["spy"], strategy["spy_close"], market.get("half_day", False))
+        if hold_until:
+            skipped.append(skip(strategy["spy_close"]["symbol"], "spy_close",
+                                "the holiday leg trades SPY today", {"hold_until": hold_until}))
+        else:
+            proposal, reason, evidence = spy_close_proposal(market["spy"], strategy["spy_close"],
+                                                            market.get("half_day", False))
+            if reason:
+                skipped.append(skip(strategy["spy_close"]["symbol"], "spy_close", reason, evidence))
+            else:
+                proposals.append(proposal)
+    if "spy_holiday" in market:
+        proposal, reason, evidence = spy_holiday_proposal(market["spy_holiday"], strategy["spy_holiday"], hold_until)
         if reason:
-            skipped.append(skip(strategy["spy_close"]["symbol"], "spy_close", reason, evidence))
+            skipped.append(skip(strategy["spy_holiday"]["symbol"], "spy_holiday", reason, evidence))
         else:
             proposals.append(proposal)
     return {"cycle_id": market["cycle_id"], "proposals": proposals, "skipped": skipped}
@@ -204,7 +240,8 @@ def main():
     if kind == "closed":
         result = {"cycle_id": market["cycle_id"], "proposals": [], "skipped": [skip(None, None, "market closed today")]}
     else:
-        result = run(market | {"half_day": kind == "half"}, load(args.strategy), entered)
+        result = run(market | {"half_day": kind == "half", "hold_until": clock.hold_until(args.calendar, date)},
+                     load(args.strategy), entered)
     pathlib.Path(args.out).write_text(json.dumps(result, indent=2) + "\n")
     print(f"{len(result['proposals'])} proposals, {len(result['skipped'])} skipped")
 

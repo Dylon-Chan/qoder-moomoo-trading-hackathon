@@ -1,6 +1,6 @@
 ---
 name: signal-rules
-description: Apply the deterministic if-then entry rules (opening-range breakout on stocks in play, SPY last half hour) and write trade proposals. Use for the signal step of the trading cycle.
+description: Apply the deterministic if-then entry rules (opening-range breakout on stocks in play, SPY last half hour, SPY over a market holiday) and write trade proposals. Use for the signal step of the trading cycle.
 ---
 
 # Signal rules
@@ -88,7 +88,11 @@ Collect for `US.SPY`:
 | `prev_close`, `last` | `quote_stock_quote` |
 | `price_1000` | `quote_history_kline`, `ktype` 7 (15-minute), `extended_time` 0, `start` today, `end` tomorrow. Save the response to `spy_today.json`, then run `python scripts/bar_close.py --kline spy_today.json --date <date> --time 10:00 --out spy_1000.json` and copy its `price_1000`. This is the close of the bar timestamped 10:00 ET. |
 
-No earlier cycle saves `price_1000`; always read it from today's bars. If `bar_close.py` fails, log a `HALT`. The script skips this leg on a half day.
+No earlier cycle saves `price_1000`; always read it from today's bars. If `bar_close.py` fails, log a `HALT`. The script skips this leg on a half day, and on the session before a market holiday, when the holiday leg trades SPY instead.
+
+## Leg `spy_holiday`: SPY over a market holiday, 15:35 ET
+
+Collect `last` for `US.SPY` from `quote_stock_quote` and put it in `market.json` as `"spy_holiday": {"last": ...}`, with empty `symbols`. Nothing else is needed. The script reads the calendar: on the session before a market holiday it proposes one long with a `hold_until` date, and on any other day it skips.
 
 ## Run
 
@@ -105,7 +109,7 @@ Write the inputs to `market.json` in this shape, building it with a script from 
  "spy": {"prev_close": 590.0, "price_1000": 591.2, "last": 592.0}}
 ```
 
-`daily_bars` holds the 15 most recent completed sessions, oldest first. `opening_volume_history` may be empty, and `spy` is only for the `spy_close` leg. Then:
+`daily_bars` holds the 15 most recent completed sessions, oldest first. `opening_volume_history` may be empty, `spy` is only for the `spy_close` leg, and `spy_holiday` only for the `spy_holiday` leg. Then:
 
 ```bash
 mkdir -p $SAVE/cycles/<cycle_id>

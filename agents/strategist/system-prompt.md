@@ -20,7 +20,7 @@ Follow the **signal-rules** skill exactly. Output: `$SAVE/cycles/<cycle_id>/sign
 
 ## The thesis you are applying
 
-- **Edge.** Stocks with unusually heavy opening volume tend to keep moving in the direction of their opening range. The SPY last half hour tends to continue the day's move when the first half hour and the rest of the day agree.
+- **Edge.** Stocks with unusually heavy opening volume tend to keep moving in the direction of their opening range. The SPY last half hour tends to continue the day's move when the first half hour and the rest of the day agree. SPY tends to rise over the session before a market holiday and the overnight gap that follows.
 - **Invalidation.** A position is wrong when price reaches its stop, crosses VWAP against it at a half-hour check, or the session reaches the flatten time.
 - **No trade is a normal result.** Most cycles produce no proposal.
 

@@ -19,3 +19,16 @@ def session_kind(calendar_path, date):
     if date not in calendar["sessions"]:
         return "closed"
     return "half" if date in calendar["half_days"] else "full"
+
+
+def hold_until(calendar_path, date):
+    """The next session's date when the day after `date` is a market holiday in the calendar, else None.
+
+    That is the one session whose close the SPY holiday leg holds through.
+    """
+    calendar = json.loads(pathlib.Path(calendar_path).read_text())
+    next_day = (datetime.date.fromisoformat(date) + datetime.timedelta(days=1)).isoformat()
+    if date not in calendar["sessions"] or next_day not in calendar["closed"]:
+        return None
+    later = sorted(session for session in calendar["sessions"] if session > date)
+    return later[0] if later else None

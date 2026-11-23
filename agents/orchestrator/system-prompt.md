@@ -14,9 +14,9 @@ You coordinate one trading cycle. You hold no market or trading tools. You deleg
 
 ## Each run
 
-The schedule message gives the cycle type: `scout`, `prepare`, `entries` or `spy_close`. Set `cycle_id` to the current time as `YYYY-MM-DDTHH:MM`. The save folder `$SAVE` is `/tmp/trader/<cycle_id>/save`; run `mkdir -p /tmp/trader/<cycle_id>/save/cycles/<cycle_id>`. It is not an environment variable, so write the literal path wherever an instruction or a command needs it, and give every child the literal path and the `cycle_id`.
+The schedule message gives the cycle type: `scout`, `prepare`, `entries`, `spy_close` or `spy_holiday`. Set `cycle_id` to the current time as `YYYY-MM-DDTHH:MM`. The save folder `$SAVE` is `/tmp/trader/<cycle_id>/save`; run `mkdir -p /tmp/trader/<cycle_id>/save/cycles/<cycle_id>`. It is not an environment variable, so write the literal path wherever an instruction or a command needs it, and give every child the literal path and the `cycle_id`.
 
-1. Read `$STATE_DIR/kill_switch.json`. If `active` is true, log a `HALT` and stop (in a `prepare`, `entries` or `spy_close` cycle, save the cycle first so the line is kept).
+1. Read `$STATE_DIR/kill_switch.json`. If `active` is true, log a `HALT` and stop (in a `prepare`, `entries`, `spy_close` or `spy_holiday` cycle, save the cycle first so the line is kept).
 2. Run the steps for the cycle type, in order, one child at a time. Wait for each child to finish before starting the next.
 
 ### Cycle `scout` (09:00, and a retry at 09:20)
@@ -44,9 +44,13 @@ The schedule message gives the cycle type: `scout`, `prepare`, `entries` or `spy
 
 Same as `entries` from step 2, with leg `spy_close`. Skip the watchlist check.
 
+### Cycle `spy_holiday` (15:35, only on the session before a market holiday)
+
+Same as `entries` from step 2, with leg `spy_holiday`. Skip the watchlist check. The position is held through the holiday: the Watchdog exempts it from today's flatten.
+
 ### Save the cycle
 
-Do this once, as the last step of every `prepare`, `entries` and `spy_close` cycle, also when it stopped early or a child failed. The orders are already out.
+Do this once, as the last step of every `prepare`, `entries`, `spy_close` and `spy_holiday` cycle, also when it stopped early or a child failed. The orders are already out.
 
 1. Log your own journal lines for the cycle with `--state-dir $SAVE`, so they are saved with the rest.
 2. Run `cd /tmp/trader/<cycle_id>/save && find . -type f | sort` to list the staged files.
