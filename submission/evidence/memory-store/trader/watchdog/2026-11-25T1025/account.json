@@ -1,0 +1,22 @@
+{
+ "total_asset": 93349.063,
+ "long_mv": 59855.78,
+ "short_mv": 0.0,
+ "day_start_equity": 93617.033,
+ "start_equity": 100000,
+ "orders_today": 2,
+ "positions": [
+  {
+   "symbol": "US.DE",
+   "qty": 56.0,
+   "cur_price": 622.53,
+   "vwap": 608.3198087924571
+  },
+  {
+   "symbol": "US.DELL",
+   "qty": 92.0,
+   "cur_price": 271.675,
+   "vwap": 275.40931187799583
+  }
+ ]
+}

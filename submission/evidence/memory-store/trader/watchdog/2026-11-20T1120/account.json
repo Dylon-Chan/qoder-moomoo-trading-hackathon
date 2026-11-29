@@ -1,0 +1,22 @@
+{
+ "total_asset": 99214.186,
+ "long_mv": 0.0,
+ "short_mv": -42643.86,
+ "positions": [
+  {
+   "symbol": "US.NBIS",
+   "qty": -113,
+   "cur_price": 87.5,
+   "vwap": 89.72274779199205
+  },
+  {
+   "symbol": "US.ADI",
+   "qty": -91,
+   "cur_price": 359.96,
+   "vwap": 370.95739464883076
+  }
+ ],
+ "day_start_equity": 100251.442,
+ "start_equity": 100000,
+ "orders_today": 4
+}

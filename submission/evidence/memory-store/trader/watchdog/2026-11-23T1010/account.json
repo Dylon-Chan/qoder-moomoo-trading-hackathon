@@ -1,0 +1,12 @@
+{
+ "total_asset": 95877.045,
+ "long_mv": 0.0,
+ "short_mv": -70525.79,
+ "positions": [
+  {"symbol": "US.CLS", "qty": -157, "cur_price": 221.69, "vwap": 226.5886},
+  {"symbol": "US.CRWD", "qty": -174, "cur_price": 205.24, "vwap": 214.5475}
+ ],
+ "day_start_equity": 94842.653,
+ "start_equity": 100000,
+ "orders_today": 6
+}

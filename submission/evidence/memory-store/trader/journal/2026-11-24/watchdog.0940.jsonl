@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-24T09:40:43-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "ALL", "leg": "watchdog", "reason": "Watchdog run: no positions, no open orders, no stops triggered; halt none.", "data": {"total_asset": 96520.731, "positions": 0, "halt": null, "closes": 0}}

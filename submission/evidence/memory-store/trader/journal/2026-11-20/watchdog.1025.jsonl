@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-20T10:26:09-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.INTU", "leg": "watchdog", "reason": "Watchdog check passed: no halt, no closes; INTU stop 291.25 above vwap 294.54, price 296.93", "data": {"total_asset": 100079.655, "positions": 1, "halt": null}}

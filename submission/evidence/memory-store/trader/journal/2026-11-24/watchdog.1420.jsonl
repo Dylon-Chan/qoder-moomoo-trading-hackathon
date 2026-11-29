@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-24T14:21:00-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "ACCOUNT", "leg": "watchdog", "reason": "Watchdog 14:20 ET run: no halt, no closes; INSM short and DLTR long both inside stops; equity 94301.982, 2 positions, 10 orders today", "data": {"total_asset": 94301.982, "positions": 2, "halt": null, "closes": 0, "orders_today": 10}}

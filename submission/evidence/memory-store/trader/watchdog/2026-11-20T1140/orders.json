@@ -1,0 +1,60 @@
+{
+  "orders": [
+    {
+      "order_id": "3305271",
+      "symbol": "NBIS",
+      "side": 2,
+      "order_type": 1,
+      "price": "87.23",
+      "qty": "113",
+      "cum_qty": "113",
+      "avg_fill_price": "87.24",
+      "status": 4,
+      "create_time": "1795190670000000",
+      "text": "2026-11-20T11:00-US.NBIS-orb stop=96.05 vwap=1"
+    },
+    {
+      "order_id": "3305022",
+      "symbol": "INTU",
+      "side": 2,
+      "order_type": 1,
+      "price": "289.67",
+      "qty": "127",
+      "cum_qty": "127",
+      "avg_fill_price": "290.139",
+      "status": 4,
+      "create_time": "1795189006000000",
+      "text": "wd-2026-11-20-US.INTU"
+    },
+    {
+      "order_id": "3305000",
+      "symbol": "ADI",
+      "side": 2,
+      "order_type": 1,
+      "price": "360",
+      "qty": "91",
+      "cum_qty": "91",
+      "avg_fill_price": "360.283",
+      "status": 4,
+      "create_time": "1795188927000000",
+      "text": "2026-11-20T10:30-US.ADI-orb stop=371.22 vwap=1"
+    },
+    {
+      "order_id": "3304626",
+      "symbol": "INTU",
+      "side": 1,
+      "order_type": 1,
+      "price": "298.45",
+      "qty": "127",
+      "cum_qty": "127",
+      "avg_fill_price": "298.267",
+      "status": 4,
+      "create_time": "1795187284000000",
+      "text": "2026-11-20T10:00-US.INTU-orb stop=291.25 vwap=1"
+    }
+  ],
+  "pagination": {
+    "has_more": false,
+    "next_key": "0"
+  }
+}

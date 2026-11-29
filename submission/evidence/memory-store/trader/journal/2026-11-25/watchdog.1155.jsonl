@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-25T11:55:52-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "NONE", "leg": null, "reason": "Watchdog 1155: no stops breached, no halt; 2 open longs (INSM, DE), DELL flat", "data": {"total_asset": 93620.992, "positions": 2, "halt": null, "closes": 0, "cancel_open_orders": false}}

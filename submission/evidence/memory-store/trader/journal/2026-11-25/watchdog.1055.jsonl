@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-25T10:56:16-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.DE", "leg": "orb", "reason": "Watchdog 10:55: no halt, no closes; DE 56 @635.865 above stop 615.67 and vwap 612.80; DELL already closed earlier today", "data": {"total_asset": 94175.318, "positions": 1, "halt": null, "day_start_equity": 93617.033}}

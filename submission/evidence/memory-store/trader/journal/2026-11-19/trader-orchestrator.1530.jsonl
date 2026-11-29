@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-19T15:35:28-05:00", "agent": "trader-orchestrator", "action": "SKIP", "symbol": "US.SPY", "leg": "spy_close", "reason": "spy_close cycle 2026-11-19T15:30 produced no proposals: first half hour and rest of day disagree", "data": {"cycle_id": "2026-11-19T15:30", "proposals": 0}}

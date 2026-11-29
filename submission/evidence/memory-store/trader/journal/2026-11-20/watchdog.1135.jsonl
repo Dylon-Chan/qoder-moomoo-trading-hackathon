@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-20T11:36:33-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "NONE", "leg": "watchdog", "reason": "Routine check: no stops or VWAP exits hit; 2 shorts (NBIS, ADI) held; no open orders; no halt.", "data": {"total_asset": 99647.306, "positions": 2, "halt": null, "closes": 0, "day_start_equity": 100251.442}}

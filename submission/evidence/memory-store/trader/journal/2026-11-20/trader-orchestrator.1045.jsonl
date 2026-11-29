@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-20T10:52:56-05:00", "agent": "trader-orchestrator", "action": "NOTE", "symbol": "US.ANT", "leg": "orb", "reason": "Cycle 2026-11-20T10:45 orb ended with 0 proposals (25 skips in signals.json plus strategist SKIP for US.ANT missing data); no risk or execution step run.", "data": {"cycle_id": "2026-11-20T10:45", "proposals": 0, "skipped": 25}}

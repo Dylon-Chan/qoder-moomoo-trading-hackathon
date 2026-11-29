@@ -1,0 +1,144 @@
+{
+  "candidates": [
+    {
+      "symbol": "US.CRWV",
+      "pre_market_change_pct": 12.09,
+      "pre_market_dollar_volume": 150914638,
+      "market_cap": 21972527355.24,
+      "score": 0.0008304397482221316
+    },
+    {
+      "symbol": "US.ZS",
+      "pre_market_change_pct": 14.19,
+      "pre_market_dollar_volume": 158731615,
+      "market_cap": 31766316264.36,
+      "score": 0.0007088044961635108
+    },
+    {
+      "symbol": "US.NBIS",
+      "pre_market_change_pct": 5.76,
+      "pre_market_dollar_volume": 228073468,
+      "market_cap": 23815894550.55,
+      "score": 0.0005513516265506593
+    },
+    {
+      "symbol": "US.SNDK",
+      "pre_market_change_pct": -5.37,
+      "pre_market_dollar_volume": 430676282,
+      "market_cap": 90200074260.8,
+      "score": 0.0002562984466193567
+    },
+    {
+      "symbol": "US.AXTI",
+      "pre_market_change_pct": 2.53,
+      "pre_market_dollar_volume": 16026171,
+      "market_cap": 2009132270.07,
+      "score": 0.00020147713510623548
+    },
+    {
+      "symbol": "US.AAOI",
+      "pre_market_change_pct": -3.55,
+      "pre_market_dollar_volume": 15918861,
+      "market_cap": 2989080204.76,
+      "score": 0.000188949343962433
+    },
+    {
+      "symbol": "US.IREN",
+      "pre_market_change_pct": 0.9,
+      "pre_market_dollar_volume": 66975079,
+      "market_cap": 5015904243.42,
+      "score": 0.000120460140734996
+    },
+    {
+      "symbol": "US.SMCI",
+      "pre_market_change_pct": 4.07,
+      "pre_market_dollar_volume": 38473065,
+      "market_cap": 14272272495.55,
+      "score": 0.00010968043037549878
+    },
+    {
+      "symbol": "US.CRWD",
+      "pre_market_change_pct": -12.39,
+      "pre_market_dollar_volume": 199073795,
+      "market_cap": 234931610148.48,
+      "score": 0.00010500750331583891
+    },
+    {
+      "symbol": "US.NVDA",
+      "pre_market_change_pct": 9.6,
+      "pre_market_dollar_volume": 3265064241,
+      "market_cap": 3025273000000,
+      "score": 0.00010357905277250389
+    },
+    {
+      "symbol": "US.MSTR",
+      "pre_market_change_pct": 2.6,
+      "pre_market_dollar_volume": 86897211,
+      "market_cap": 32859188424.6,
+      "score": 6.888129001091557e-05
+    },
+    {
+      "symbol": "US.ASTS",
+      "pre_market_change_pct": 2.35,
+      "pre_market_dollar_volume": 17887777,
+      "market_cap": 6998021074.2,
+      "score": 6.0026285000066276e-05
+    },
+    {
+      "symbol": "US.APLD",
+      "pre_market_change_pct": -0.86,
+      "pre_market_dollar_volume": 24142207,
+      "market_cap": 3474428238.6,
+      "score": 5.964412937924933e-05
+    },
+    {
+      "symbol": "US.CBRS",
+      "pre_market_change_pct": 6.18,
+      "pre_market_dollar_volume": 18263797,
+      "market_cap": 20089088101.88,
+      "score": 5.614170653810826e-05
+    },
+    {
+      "symbol": "US.IONQ",
+      "pre_market_change_pct": 2.91,
+      "pre_market_dollar_volume": 16757856,
+      "market_cap": 8960626128.72,
+      "score": 5.435091912414671e-05
+    },
+    {
+      "symbol": "US.BE",
+      "pre_market_change_pct": -2.99,
+      "pre_market_dollar_volume": 71207214,
+      "market_cap": 42098555946.71,
+      "score": 5.05087900732773e-05
+    },
+    {
+      "symbol": "US.AMD",
+      "pre_market_change_pct": -8.27,
+      "pre_market_dollar_volume": 413036899,
+      "market_cap": 696036628451.89,
+      "score": 4.9067927228742256e-05
+    },
+    {
+      "symbol": "US.WULF",
+      "pre_market_change_pct": -1.81,
+      "pre_market_dollar_volume": 12985563,
+      "market_cap": 4939987809.25,
+      "score": 4.7670054864391746e-05
+    },
+    {
+      "symbol": "US.RIOT",
+      "pre_market_change_pct": 2.76,
+      "pre_market_dollar_volume": 9409027,
+      "market_cap": 6089235751.95,
+      "score": 4.270406858918557e-05
+    },
+    {
+      "symbol": "US.LITE",
+      "pre_market_change_pct": -2.88,
+      "pre_market_dollar_volume": 57186074,
+      "market_cap": 41770978000,
+      "score": 3.937120709014584e-05
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+{"ts_et": "2026-11-23T10:47:05-05:00", "agent": "risk-manager", "action": "APPROVE", "symbol": "US.ASTS", "leg": "orb", "reason": "Approved short 986 @26.16 stop 28.13, risk 1912.84 USD; passes all limits.", "data": {"qty": 986, "limit_price": 26.16, "stop_price": 28.13, "risk_usd": 1912.84, "notional_usd": 25823.34, "key": "2026-11-23T10:45-US.ASTS-orb"}}
+{"ts_et": "2026-11-23T10:47:06-05:00", "agent": "risk-manager", "action": "REJECT", "symbol": "US.ZS", "leg": "orb", "reason": "already holding this symbol", "data": {"proposal_id": "orb-US.ZS"}}

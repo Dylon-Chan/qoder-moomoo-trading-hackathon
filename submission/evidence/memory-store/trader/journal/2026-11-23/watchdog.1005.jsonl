@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-23T10:06:20-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "ALL", "leg": null, "reason": "Watchdog 1005: no halt, no closes; 2 shorts (US.CRWD, US.CLS) below stops and VWAP; equity 95481.74", "data": {"total_asset": 95481.74, "positions": 2, "halt": null, "closes": 0, "orders_today": 6}}

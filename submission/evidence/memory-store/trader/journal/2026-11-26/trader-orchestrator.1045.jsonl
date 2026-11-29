@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-26T10:45:27-05:00", "agent": "trader-orchestrator", "action": "NOTE", "symbol": null, "leg": "orb", "reason": "Watchlist 2026-11-26 has no candidates and no open/universe files exist; entries cycle stopped without signals.", "data": {"watchlist_candidates": 0, "open_file": false, "universe_file": false}}

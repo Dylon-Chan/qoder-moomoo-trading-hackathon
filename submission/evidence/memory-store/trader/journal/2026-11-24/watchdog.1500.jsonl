@@ -1,0 +1,2 @@
+{"ts_et": "2026-11-24T15:01:40-05:00", "agent": "watchdog", "action": "EXIT", "symbol": "US.DLTR", "leg": "orb", "reason": "price crossed VWAP against the position", "data": {"qty": 230, "avg_fill_price": 153.62, "order_id": "3311350", "pnl": -593.4, "risk_usd": 708.4, "key": "wd-2026-11-24-US.DLTR"}}
+{"ts_et": "2026-11-24T15:01:40-05:00", "agent": "watchdog", "action": "NOTE", "symbol": null, "leg": null, "reason": "watchdog run: closed DLTR on VWAP cross; INSM short healthy; no halt", "data": {"total_asset": 93766.377, "positions": 1, "halt": null}}

@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-26T09:01:17-05:00", "agent": "trader-orchestrator", "action": "NOTE", "symbol": null, "leg": "scout", "reason": "Scout cycle complete: market closed for Thanksgiving, watchlist has 0 candidates; no trading today", "data": {"candidates": 0, "watchlist": "watchlist/2026-11-26.json"}}

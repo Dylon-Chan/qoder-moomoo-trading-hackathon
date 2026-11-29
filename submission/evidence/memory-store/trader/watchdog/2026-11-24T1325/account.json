@@ -1,0 +1,43 @@
+{
+  "total_asset": 94430.472,
+  "long_mv": 35822.5,
+  "short_mv": -72257.6,
+  "positions": [
+    {
+      "symbol": "US.A",
+      "qty": -198,
+      "cur_price": 183.52,
+      "vwap": 183.7657863292674
+    },
+    {
+      "symbol": "US.BBY",
+      "qty": 0,
+      "cur_price": 101.33
+    },
+    {
+      "symbol": "US.BURL",
+      "qty": 0,
+      "cur_price": 257.94
+    },
+    {
+      "symbol": "US.BILL",
+      "qty": 0,
+      "cur_price": 61.53
+    },
+    {
+      "symbol": "US.INSM",
+      "qty": -211,
+      "cur_price": 170.24,
+      "vwap": 170.47171184399397
+    },
+    {
+      "symbol": "US.DLTR",
+      "qty": 230,
+      "cur_price": 155.75,
+      "vwap": 153.68698468490342
+    }
+  ],
+  "day_start_equity": 96520.731,
+  "start_equity": 100000,
+  "orders_today": 9
+}

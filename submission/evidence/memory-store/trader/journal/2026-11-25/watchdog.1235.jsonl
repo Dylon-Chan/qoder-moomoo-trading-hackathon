@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-25T12:36:29-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "ACCOUNT", "leg": null, "reason": "Watchdog 12:35 ET: no halt, 2 positions (US.INSM 208, US.DE 56), stops intact, no closes; DELL already closed earlier today", "data": {"total_asset": 94172.752, "positions": 2, "halt": null, "closes": 0, "orders_today": 4}}

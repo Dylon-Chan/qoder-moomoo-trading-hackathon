@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-25T11:11:00-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.DE", "leg": "orb", "reason": "Watchdog 11:10 ET: no halt, no closes; DE 56 shares last 633.2 above stop 615.67 and vwap 613.79; DELL already flat.", "data": {"total_asset": 94090.478, "positions": 1, "halt": null, "day_start_equity": 93617.033}}

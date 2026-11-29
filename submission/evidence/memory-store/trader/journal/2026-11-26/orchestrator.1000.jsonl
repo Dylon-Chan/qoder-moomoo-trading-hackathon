@@ -1,0 +1,2 @@
+{"ts_et": "2026-11-26T10:00:42-05:00", "agent": "orchestrator", "action": "NOTE", "symbol": null, "leg": "orb", "reason": "Watchlist has no candidates and no open/universe file for today; no entries this cycle", "data": {"candidates": 0, "open_file": false, "universe_file": false}}
+{"ts_et": "2026-11-26T10:00:42-05:00", "agent": "orchestrator", "action": "NOTE", "symbol": null, "leg": "orb", "reason": "2026-11-26 is Thanksgiving, US market holiday; scheduled entries cycle ran anyway and stopped on empty watchlist", "data": {"holiday": "Thanksgiving"}}

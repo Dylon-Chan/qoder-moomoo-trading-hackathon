@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-25T11:48:40-05:00", "agent": "trader-orchestrator", "action": "NOTE", "symbol": "US.INSM", "leg": "orb", "reason": "Entries cycle: 1 proposal, risk approved 1 ticket, executor filled 208 @ 170.352 (order 3312846); cycle saved.", "data": {"cycle_id": "2026-11-25T11:45", "proposals": 1, "approved": 1, "filled": 1, "order_id": 3312846}}

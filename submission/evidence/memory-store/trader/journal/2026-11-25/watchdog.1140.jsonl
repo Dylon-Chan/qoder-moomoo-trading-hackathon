@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-25T11:41:10-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.DE", "leg": null, "reason": "Watchdog check: no halt, no closes; DE 56 shares above stop 615.67 and vwap 615.16", "data": {"total_asset": 93672.158, "positions": 1, "halt": null, "closes": 0}}

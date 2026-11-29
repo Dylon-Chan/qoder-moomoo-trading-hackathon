@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-24T15:46:13-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "ALL", "leg": null, "reason": "Watchdog 15:45 ET: no halt, no closes; SPY and INSM shorts below stops, day P&L -2.90% under 3% loss stop", "data": {"total_asset": 93718.558, "positions": 2, "halt": null, "day_start_equity": 96520.731}}

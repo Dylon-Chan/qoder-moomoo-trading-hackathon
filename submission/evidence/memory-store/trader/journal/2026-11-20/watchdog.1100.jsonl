@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-20T11:01:59-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.ADI", "leg": "orb", "reason": "Watchdog check passed: no halt, no closes; ADI short 91 below stop 371.22 and below VWAP 371.56", "data": {"total_asset": 99179.055, "positions": 1, "halt": null, "day_start_equity": 100251.442}}

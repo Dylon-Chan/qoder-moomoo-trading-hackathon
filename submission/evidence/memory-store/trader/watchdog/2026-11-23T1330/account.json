@@ -1,0 +1,40 @@
+{
+ "total_asset": 96290.002,
+ "long_mv": 9689.75,
+ "short_mv": -108814.415,
+ "positions": [
+  {
+   "symbol": "US.ASTS",
+   "qty": -986,
+   "cur_price": 25.67,
+   "vwap": 26.303349246981234
+  },
+  {
+   "symbol": "US.CLS",
+   "qty": -157,
+   "cur_price": 217.405,
+   "vwap": 222.5216859860627
+  },
+  {
+   "symbol": "US.CRWD",
+   "qty": -174,
+   "cur_price": 205.915,
+   "vwap": 209.13664692998796
+  },
+  {
+   "symbol": "US.ZS",
+   "qty": -60,
+   "cur_price": 225.7,
+   "vwap": 228.12293892598834
+  },
+  {
+   "symbol": "US.TSLA",
+   "qty": 25,
+   "cur_price": 387.59,
+   "vwap": 386.186804975011
+  }
+ ],
+ "day_start_equity": 94842.653,
+ "start_equity": 100000,
+ "orders_today": 12
+}

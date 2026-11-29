@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-20T10:46:02-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.ADI", "leg": "watchdog", "reason": "Watchdog check passed: no halt, no closes; 1 position (ADI short 91), stop 371.22 intact", "data": {"total_asset": 99326.475, "positions": 1, "halt": null}}

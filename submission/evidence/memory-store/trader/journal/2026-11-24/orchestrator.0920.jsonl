@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-24T09:20:19-05:00", "agent": "orchestrator", "action": "NOTE", "symbol": "-", "leg": "scout", "reason": "09:20 scout retry skipped: watchlist for 2026-11-24 already exists with 20 candidates", "data": {"candidates": 20}}

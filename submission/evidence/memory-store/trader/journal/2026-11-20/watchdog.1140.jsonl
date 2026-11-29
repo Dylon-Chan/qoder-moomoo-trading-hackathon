@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-20T11:41:42-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "ACCOUNT", "leg": null, "reason": "watchdog check: no halt, no stops hit, 2 open shorts (NBIS, ADI) within stops and VWAP; no open orders", "data": {"total_asset": 99712.046, "positions_open": 2, "halt": null, "closes": 0, "orders_today": 4}}

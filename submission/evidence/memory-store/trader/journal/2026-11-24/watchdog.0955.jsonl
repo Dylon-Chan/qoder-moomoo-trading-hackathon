@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-24T09:55:43-05:00", "agent": "watchdog", "action": "NOTE", "symbol": null, "leg": null, "reason": "Watchdog 0955: flat account, no open orders, no stops on file, halt=None; equity 96520.731", "data": {"total_asset": 96520.731, "positions": 0, "halt": null}}

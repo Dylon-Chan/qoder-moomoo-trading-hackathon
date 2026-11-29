@@ -1,0 +1,28 @@
+{
+ "total_asset": 95063.023,
+ "long_mv": 35923.7,
+ "short_mv": -72261.77,
+ "positions": [
+  {
+   "symbol": "US.DLTR",
+   "qty": 230,
+   "cur_price": 156.19,
+   "vwap": 152.91113111814374
+  },
+  {
+   "symbol": "US.A",
+   "qty": -198,
+   "cur_price": 180.975,
+   "vwap": 184.81389341493735
+  },
+  {
+   "symbol": "US.BILL",
+   "qty": -592,
+   "cur_price": 61.535,
+   "vwap": 61.56027170894085
+  }
+ ],
+ "day_start_equity": 96520.731,
+ "start_equity": 100000,
+ "orders_today": 7
+}

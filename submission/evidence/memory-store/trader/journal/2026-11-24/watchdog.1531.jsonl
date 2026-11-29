@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-24T15:31:08-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.INSM", "leg": "stop_check", "reason": "Watchdog 1531: no halt, no closes; INSM short -211 healthy below stop 173.78 and vwap 170.45", "data": {"total_asset": 93734.289, "positions": 1, "halt": null, "closes": 0, "cancel_open_orders": false, "kill_switch": false}}

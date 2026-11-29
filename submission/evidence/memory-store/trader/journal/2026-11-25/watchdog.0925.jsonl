@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-25T09:25:50-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "-", "leg": "-", "reason": "09:25 ET pre-open check: flat account, no open orders, no stops on file, no halt; total_asset 93617.033", "data": {"total_asset": 93617.033, "positions": 0, "halt": null}}

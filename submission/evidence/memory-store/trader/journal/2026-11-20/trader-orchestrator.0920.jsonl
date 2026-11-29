@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-20T09:20:24-05:00", "agent": "trader-orchestrator", "action": "NOTE", "symbol": null, "leg": "scout", "reason": "Watchlist for 2026-11-20 already exists with candidates; skipping scout retry", "data": {"watchlist": "watchlist/2026-11-20.json", "cycle_id": "2026-11-20T09:20"}}

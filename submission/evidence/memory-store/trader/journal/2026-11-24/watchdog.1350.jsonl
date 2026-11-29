@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-24T13:51:16-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "NONE", "leg": null, "reason": "Watchdog 13:50 ET: no halt, no closes; 2 positions (US.DLTR long 230, US.INSM short 211) within stops; kill switch inactive", "data": {"total_asset": 94225.892, "positions": 2, "halt": null, "orders_today": 10}}

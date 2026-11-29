@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-23T09:34:19-05:00", "agent": "trader-strategist", "action": "NOTE", "symbol": null, "leg": null, "reason": "Prepare static cache: stored 20 symbols; missing 0; excluded current-session daily bars", "data": {"date": "2026-11-23", "stored": 20, "missing": 0, "daily_sessions": 15, "opening_history_sessions": 14, "opening_bar_fetched": false}}

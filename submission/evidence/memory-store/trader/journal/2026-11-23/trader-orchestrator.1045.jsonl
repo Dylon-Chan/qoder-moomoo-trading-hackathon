@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-23T10:49:00-05:00", "agent": "trader-orchestrator", "action": "NOTE", "symbol": "US.ASTS", "leg": "orb", "reason": "Entries cycle complete: ASTS short 986 filled at 26.16 (order 3308950); ZS rejected, already holding; 30 strategist skips.", "data": {"cycle_id": "2026-11-23T10:45", "proposals": 2, "approved": 1, "rejected": 1, "filled": 1}}

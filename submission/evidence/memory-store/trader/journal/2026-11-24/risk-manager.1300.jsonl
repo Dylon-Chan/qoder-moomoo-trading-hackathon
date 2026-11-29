@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-24T13:01:48-05:00", "agent": "risk-manager", "action": "APPROVE", "symbol": "US.INSM", "leg": "orb", "reason": "Risk gate approved short 211 @169.96 stop 173.78, risk USD 769.10; all limits passed", "data": {"qty": 211, "limit_price": 169.96, "stop_price": 173.78, "risk_usd": 769.1, "notional_usd": 35898.49, "proposal_id": "orb-US.INSM"}}

@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-25T11:16:15-05:00", "agent": "trader-orchestrator", "action": "NOTE", "symbol": null, "leg": "orb", "reason": "entries cycle 2026-11-25T11:15: strategist produced 0 proposals (32 skips), no risk gate or execution needed", "data": {"proposals": 0, "skipped": 32}}

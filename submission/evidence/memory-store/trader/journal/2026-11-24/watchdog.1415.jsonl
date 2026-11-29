@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-24T14:16:25-05:00", "agent": "watchdog", "action": "NOTE", "symbol": null, "leg": null, "reason": "Watchdog 14:15 ET: no halt, no closes; 2 open positions (US.INSM short 211, US.DLTR long 230) both on side of stops and VWAP", "data": {"total_asset": 94332.262, "positions": 2, "halt": null, "day_start_equity": 96520.731, "orders_today": 10}}

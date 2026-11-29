@@ -1,0 +1,22 @@
+{
+  "cycle_id": "2026-11-23T15:30",
+  "proposals": [
+    {
+      "id": "spy-close",
+      "leg": "spy_close",
+      "symbol": "US.SPY",
+      "side": "long",
+      "entry_ref_price": 724.48,
+      "stop_price": 722.31,
+      "price": 724.48,
+      "market_cap": null,
+      "thesis": "First half hour and rest-of-day returns agree, so the last half hour tends to continue the move.",
+      "invalidation": "SPY moves 0.3% against the position, or the session reaches the flatten time.",
+      "inputs": {
+        "first_half_hour_return": 0.0452,
+        "rest_of_day_return": 0.05026
+      }
+    }
+  ],
+  "skipped": []
+}

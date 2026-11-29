@@ -1,0 +1,22 @@
+{
+ "total_asset": 94454.272,
+ "long_mv": 71321.6,
+ "short_mv": 0,
+ "positions": [
+  {
+   "symbol": "US.INSM",
+   "qty": 208,
+   "cur_price": 170.31,
+   "vwap": 170.2987845127094
+  },
+  {
+   "symbol": "US.DE",
+   "qty": 56,
+   "cur_price": 641.02,
+   "vwap": 627.3678950836274
+  }
+ ],
+ "day_start_equity": 94454.272,
+ "start_equity": 100000,
+ "orders_today": 0
+}

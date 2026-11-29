@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-24T10:25:56-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.BURL", "leg": null, "reason": "Watchdog 1025: no halt, no closes; BURL and BILL within stops; equity 95779.784, 2 positions", "data": {"total_asset": 95779.784, "positions": 2, "halt": null, "closes": 0, "day_start_equity": 96520.731}}

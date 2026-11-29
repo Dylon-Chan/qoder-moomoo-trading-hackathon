@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-20T14:31:38-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "ALL", "leg": null, "reason": "checks passed: no halt, no closes; 4 open positions all inside stops and onside of VWAP", "data": {"total_asset": 100516.376, "positions": 4, "halt": null, "day_start_equity": 100251.442}}

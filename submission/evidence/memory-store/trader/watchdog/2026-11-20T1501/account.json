@@ -1,0 +1,39 @@
+{
+ "total_asset": 100556.881,
+ "long_mv": 37712.5,
+ "short_mv": -79308.605,
+ "positions": [
+  {
+   "symbol": "US.PDD",
+   "qty": -449,
+   "cur_price": 84.19,
+   "vwap": 85.8583
+  },
+  {
+   "symbol": "US.ROST",
+   "qty": 175,
+   "cur_price": 215.5,
+   "vwap": 213.9809
+  },
+  {
+   "symbol": "US.NBIS",
+   "qty": -113,
+   "cur_price": 83.24,
+   "vwap": 87.392
+  },
+  {
+   "symbol": "US.ADI",
+   "qty": -91,
+   "cur_price": 352.785,
+   "vwap": 365.6157
+  },
+  {
+   "symbol": "US.INTU",
+   "qty": 0,
+   "cur_price": 275.95
+  }
+ ],
+ "day_start_equity": 100251.442,
+ "start_equity": 100000,
+ "orders_today": 6
+}

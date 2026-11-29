@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-23T13:55:59-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "ALL", "leg": null, "reason": "Watchdog 1355: equity 97321.522, 5 positions, no halt, no closes, no kill switch", "data": {"total_asset": 97321.522, "positions": 5, "halt": null, "closes": 0, "cancel_open_orders": false}}

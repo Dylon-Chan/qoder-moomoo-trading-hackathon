@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-24T15:35:54-05:00", "agent": "watchdog", "action": "NOTE", "symbol": null, "leg": null, "reason": "Watchdog run: no stops breached, no halt; 2 short positions (SPY -49, INSM -211) held", "data": {"total_asset": 93750.638, "positions": 2, "halt": null, "closes": 0, "kill_switch": false}}

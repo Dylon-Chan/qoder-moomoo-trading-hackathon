@@ -1,0 +1,43 @@
+{
+  "source": "/Users/cdg0001108/Desktop/trading_hackathon_dashboard.mov",
+  "voice_id": "hpp4J3VqNfWAUOO0d1Us",
+  "voice_note": "Bella, an ElevenLabs premade voice. The library voice in .env (Jenny) needs a paid plan for API use. Set ELEVENLABS_VOICE_OVERRIDE to use another voice.",
+  "model_id": "eleven_multilingual_v2",
+  "segments": [
+    {
+      "id": "intro",
+      "card": ["Trading evidence dashboard", "Moomoo x Qoder AI Trading Agent Challenge", "Recorded live, 20 Nov 2026, 11:57 ET"],
+      "text": "Hi! This is a quick tour of our trading evidence dashboard, built with Qoder for the Moomoo and Qoder AI Trading Agent Challenge. We recorded it live at midday on the twentieth of November, so every number on screen is from that moment."
+    },
+    {
+      "id": "overview",
+      "clips": [[0, 14.5]],
+      "text": "The overview page leads with what is happening right now. Equity, today's profit and loss, the market session, and when the next agent run is due. Below it, the intraday equity curve sits against the daily loss stop and the kill switch line, with the risk state, open positions and the decision funnel alongside."
+    },
+    {
+      "id": "decisions",
+      "clips": [[15, 22.5], [87.5, 104]],
+      "text": "The decisions page shows every choice the agents made. The funnel shows how twenty scouted stocks narrowed to three trades, and the skip reasons show why the rest were dropped. Most opened without unusual volume. In the decision log we can filter by action. Here are the strategist's three proposals, the risk manager's approvals, and the watchdog's exit when Intuit crossed V-WAP against the position."
+    },
+    {
+      "id": "trades",
+      "clips": [[23, 34]],
+      "text": "The trades page rebuilds every trade from the actual fills. Entry, exit, size, stop, profit and loss, the result in R, and the exit reason. The reconciliation card checks the reporter agent's own numbers against those fills, and flags any gap."
+    },
+    {
+      "id": "risk",
+      "clips": [[34, 43]],
+      "text": "The risk page draws each limit as a gauge. Position size, gross exposure, open positions, orders today and risk per trade. It also lists every halt and stop, and the drawdown ladder, from a single stop up to the ten percent kill switch."
+    },
+    {
+      "id": "agents",
+      "clips": [[43, 66]],
+      "text": "And the agents page shows the Qoder Cloud Agents at work. Every scheduled run, the orchestrator and its four child agents on one timeline, the time from session start to the order, and the credits each agent spent. The whole dashboard is read only. It sends only GET requests to the Qoder API, and the token never reaches the browser."
+    },
+    {
+      "id": "outro",
+      "card": ["What happened next", "Two shorts on screen, ADI and NBIS, were carried over the weekend", "when the 15:20 to 16:20 ET runs failed to start. Loss on Monday's open: $3,722."],
+      "text": "One honest note. Two of the short positions on screen, ADI and NBIS, were carried over the weekend after that afternoon's scheduled runs failed to start. Both gapped up, and closing them on Monday's open cost about thirty seven hundred dollars. The full story, what worked, what failed and why, is in the deck. Thanks for watching!"
+    }
+  ]
+}

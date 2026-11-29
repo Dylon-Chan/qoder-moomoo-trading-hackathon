@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-24T10:05:49-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.BBY", "leg": null, "reason": "Watchdog run: 1 position, total_asset 96129.558, no halt, no closes; BBY short stop 98.87 intact", "data": {"total_asset": 96129.558, "positions": 1, "halt": null, "closes": 0}}

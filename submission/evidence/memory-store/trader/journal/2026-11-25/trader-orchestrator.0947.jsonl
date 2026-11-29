@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-25T09:51:41-05:00", "agent": "trader-orchestrator", "action": "NOTE", "symbol": null, "leg": "orb", "reason": "Entries cycle ran full pipeline: strategist 1 proposal/19 skips, risk gate approved 1, executor filled US.DELL 92 @272.34 (order 3312355).", "data": {"cycle_id": "2026-11-25T09:47", "proposals": 1, "approved": 1, "fills": 1}}

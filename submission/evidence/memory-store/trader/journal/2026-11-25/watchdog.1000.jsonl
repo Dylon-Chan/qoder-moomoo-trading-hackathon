@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-25T10:00:55-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.DELL", "leg": "orb", "reason": "Watchdog 10:00 ET: no halt, no closes; DELL 92 @279.64 above stop 258.72 and vwap 275.18; kill switch inactive", "data": {"total_asset": 94278.443, "positions": 1, "halt": null, "closes": 0}}

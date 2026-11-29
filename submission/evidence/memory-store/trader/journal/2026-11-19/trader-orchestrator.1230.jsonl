@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-19T12:32:13-05:00", "agent": "trader-orchestrator", "action": "NOTE", "symbol": "", "leg": "orb", "reason": "entries cycle 2026-11-19T12:30: signals.json valid with 0 proposals (17 low relative volume, 3 no breakout); cycle stops before risk gate", "data": {"cycle_id": "2026-11-19T12:30", "proposals": 0, "skipped": 20}}

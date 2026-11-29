@@ -1,0 +1,2 @@
+{"ts_et": "2026-11-23T10:21:38-05:00", "agent": "orchestrator", "action": "NOTE", "symbol": null, "leg": "orb", "reason": "Strategist first attempt failed with a server error; retried once and signals.json written with 3 proposals", "data": {"retry": 1}}
+{"ts_et": "2026-11-23T10:21:38-05:00", "agent": "orchestrator", "action": "NOTE", "symbol": null, "leg": "orb", "reason": "Entries cycle complete: MSTR and TSLA filled, ZS limit unfilled and cancelled; risk gate approved all 3 tickets", "data": {"filled": ["US.MSTR", "US.TSLA"], "cancelled": ["US.ZS"], "equity": 95733.55}}

@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-24T15:06:04-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.INSM", "leg": "orb", "reason": "Watchdog 15:05 ET: no halt, no closes; INSM short 211 @170.245 below stop 173.78; equity 93738.509, 1 open position, kill switch inactive", "data": {"total_asset": 93738.509, "positions": 1, "halt": null, "closes": 0, "cancel_open_orders": false}}
