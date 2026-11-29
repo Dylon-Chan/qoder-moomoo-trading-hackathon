@@ -82,7 +82,7 @@ This leg is small and close to noise over eight sessions. It is included because
 What does not carry over:
 
 - The papers assume a commission of $0.0035 a share. Here each order costs $0.99, about $2 a round trip.
-- The papers use resting stop orders and up to 4x leverage. This design has no resting stops and caps gross exposure at 1.4x.
+- The papers use resting stop orders and up to 4x leverage. This design has no resting stops and caps gross exposure at 1.6x, 1.4x until 23 Nov.
 - These are backtests. A later study reports the SPY effect weakening after 2013.
 - Eight sessions cannot confirm any edge. With a true annual Sharpe of 2, the standard error of an eight-day estimate is several times that. The result will be mostly variance.
 

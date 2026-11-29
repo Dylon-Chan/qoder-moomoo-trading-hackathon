@@ -47,5 +47,4 @@ Worth doing before you submit:
 
 - [ ] Pause the 15 schedules in the Qoder console. They are still active and will fire on 30 Nov if sessions start working again. DE and INSM may also still be open in the account.
 - [ ] Update `docs/open-questions.md`. It still says nothing has run and no dashboard exists.
-- [ ] Update `docs/risk-controls.md`. Its gross exposure row still says 140%.
 - [ ] Decide whether `config/account.json` should stay in a public repo. It holds the paper account id.

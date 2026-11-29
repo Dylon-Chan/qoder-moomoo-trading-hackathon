@@ -23,7 +23,7 @@ Every limit is a number in `config/limits.json`, enforced by a script and covere
 | Risk per trade | 2% of equity to the stop | `risk_check.py` |
 | Position size | 38% of equity, and never above 40% of the starting balance | `risk_check.py` |
 | Open positions | 8 | `risk_check.py` |
-| Gross exposure | 140% of equity. Margin is used. An all-short book at this size carries 70% maintenance margin, which leaves the 20% liquidity buffer intact after a 3% losing day | `risk_check.py` |
+| Gross exposure | 160% of equity, 140% until 23 Nov. Margin is used. An all-short book at this size carries 80% maintenance margin, so a 3% losing day leaves about 17% liquidity and trips the 20% buffer. At 140% it left about 27% | `risk_check.py` |
 | Minimum stop distance | 0.25% of price | `risk_check.py` |
 | Entry windows | Leg 1 09:45 to 14:00 (11:30 on a half day), Leg 2 15:30 to 15:40 ET | `risk_check.py` |
 | One position per symbol | No adding, no averaging down | `risk_check.py` |
