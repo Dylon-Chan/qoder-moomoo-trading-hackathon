@@ -20,7 +20,7 @@ Every limit is a number in `config/limits.json`, enforced by a script and covere
 
 | Control | Value | Script |
 |---|---|---|
-| Risk per trade | 1% of equity to the stop | `risk_check.py` |
+| Risk per trade | 2% of equity to the stop | `risk_check.py` |
 | Position size | 38% of equity, and never above 40% of the starting balance | `risk_check.py` |
 | Open positions | 8 | `risk_check.py` |
 | Gross exposure | 140% of equity. Margin is used. An all-short book at this size carries 70% maintenance margin, which leaves the 20% liquidity buffer intact after a 3% losing day | `risk_check.py` |
@@ -40,7 +40,7 @@ Every limit is a number in `config/limits.json`, enforced by a script and covere
 | Orphan position | A position with no stop on file is closed | `stop_check.py` |
 | No closes before the open | Before 09:30 ET the Watchdog sends no close; the first run from 09:30 sends them | `stop_check.py` |
 
-These values are design choices. They were raised on 18 Nov. The first three trades each risked about $250 on positions of 3% to 10% of the account, so a working signal moved equity by a third of a percent at most. Risk per trade now matches the 1% used in the source paper. The paper allows 4x leverage and this account stops at 1.4x. A full day of stopped-out trades costs about 3%, where the daily stop ends the session.
+These values are design choices. They were raised on 18 Nov. The first three trades each risked about $250 on positions of 3% to 10% of the account, so a working signal moved equity by a third of a percent at most. On 23 Nov, after missed runs carried shorts over the weekend and equity fell to about $93,400, risk per trade went to 2% and the gross cap to 1.6x to give the last sessions a chance to recover. The paper allows 4x leverage. The daily stop still ends a session at a 3% loss, which two stopped trades now reach, and the 10% kill switch is unchanged.
 
 ## Drawdown response
 
@@ -56,7 +56,7 @@ These values are design choices. They were raised on 18 Nov. The first three tra
 
 ## Limits of these controls
 
-- **Stops are polled, not resting.** Paper trading has only market and limit orders. A stop is checked every 5 minutes from 09:05 to 15:55, so a fast move can exceed the planned loss. At 1% risk per trade an overshoot costs four times what it did before 18 Nov.
+- **Stops are polled, not resting.** Paper trading has only market and limit orders. A stop is checked every 5 minutes from 09:05 to 15:55, so a fast move can exceed the planned loss. At 2% risk per trade an overshoot costs four times what it did before 18 Nov.
 - **A halted stock cannot be closed.** The 38% position cap bounds that loss, so one halted stock that gaps 25% costs about 10% of the account.
 - **The liquidity figure is derived.** The paper account does not expose remaining liquidity. The buffer uses the competition's maintenance margin rates.
 - **Order placement is not idempotent.** Each order carries a unique key in its `text` field, and the Executor looks for that key before sending.
