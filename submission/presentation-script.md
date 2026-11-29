@@ -23,7 +23,7 @@ On screen:
 - 22 closed trades, 5 winners, profit factor 0.31
 - 4,706 logged decisions, 900 scheduled agent runs
 
-Say: "We lost money. The signal lost money too: five winners in 22 trades. The drawdown stayed inside the limits we set and the kill switch was never needed. The single largest loss was operational, two shorts carried over a weekend when the scheduled runs failed to start, and I'll show exactly how."
+Say: "We lost money. The signal lost money too: five winners in 22 trades. The drawdown stayed inside the limits we set and the kill switch was never needed. The single largest loss was operational. On 20 Nov the Qoder account ran out of credits at 15:20, so the 15:50 flatten never ran. Two shorts that were winning at Friday's close were still open on Monday, when NVIDIA reinstated Jensen Huang before the open and AI stocks gapped up."
 
 ## 3. Thesis and edge (strategy and risk design)
 
@@ -103,7 +103,7 @@ Say: "Local Qoder is where the system was designed and tested. Cloud Agents is w
 
 ## 9. The dashboard (Qoder usage, documentation)
 
-On screen: embed `submission/demo/dashboard-demo.mp4`, 2 minutes 27 seconds.
+On screen: embed `submission/demo/dashboard-demo.mp4`, 2 minutes 32 seconds.
 
 Say: "This is the trading evidence dashboard, recorded live on 20 Nov. It recomputes every figure from the agents' own records and the paper account's fills, rather than trusting the agents' summaries."
 
@@ -115,7 +115,7 @@ On screen: a line chart of the session closes from the facts sheet, and the metr
 - Leg 2 SPY close: 2 trades, both losers, −2.44R, net −$235.
 - Net P&L from fills through 24 Nov is −$6,215. Equity fell $6,383. The fills explain all but $168.
 
-Say: "The 23 Nov gap is the weekend carry I'll come back to. Every number here is recomputed from fill prices and the competition's fee schedule."
+Say: "The 23 Nov gap is the weekend carry through the Huang news, which I'll come back to. Every number here is recomputed from fill prices and the competition's fee schedule."
 
 ## 11. The decision log (documentation)
 
@@ -140,24 +140,24 @@ On screen:
 ## 13. What failed and why
 
 On screen:
-1. **Missed flatten on 20 Nov.** Every scheduled run from 15:20 to 16:20 ET failed to start. Four positions sat over the weekend, and the ADI and NBIS shorts gapped up. Loss on the Monday open: $3,722 on ADI and NBIS, −2.17R and −1.57R. Equity opened 23 Nov 5.96% below the 20 Nov close.
-2. **I doubled risk after the loss.** On 23 Nov risk per trade went from 1% to 2% and gross from 1.4x to 1.6x to try to recover. On 24 Nov all seven trades lost and the day lost 3.01%. Raising risk after a drawdown is the mistake the risk design exists to prevent.
-3. **Leg 1 was invalidated.** 20 trades, 5 winners, −7.87R. Stops are polled every 5 minutes, so six losses ran past 1R.
-4. **Scheduled sessions stopped starting.** From 13:20 ET on 25 Nov, 214 runs failed with HTTP 409, "rejected a request containing credentials". A manual session on 28 Nov got the same refusal typed as a billing error, so the account most likely ran out of Qoder credits. No flatten, no Thanksgiving SPY leg, and DE and INSM were held unmanaged until the 27 Nov close.
+1. **Credits ran out, three times.** Every agent run is a Qoder session, and a session needs credits. On 20 Nov at 15:20 ET, 24 Nov at 10:30 ET and 25 Nov at 13:20 ET a run failed with a billing error, and every run after it was refused with HTTP 409. The 1,500 credits I topped up on Monday 23 Nov lasted about one trading day. The third time no run started again: no flatten, no Thanksgiving SPY leg, and DE and INSM were held unmanaged to the 27 Nov close.
+2. **The missed 20 Nov flatten met the Huang news.** At Friday's close the ADI and NBIS shorts were up about $1,977. Before Monday's open NVIDIA reinstated Jensen Huang as CEO. NVDA opened 33% above Friday's close, NBIS 35% and ADI 12%. Closing them at 09:33 lost $3,722, −2.17R and −1.57R. Equity opened 23 Nov 5.96% below the 20 Nov close.
+3. **I doubled risk after the loss.** On 23 Nov risk per trade went from 1% to 2% and gross from 1.4x to 1.6x to try to recover. On 24 Nov all seven trades lost and the day lost 3.01%. Raising risk after a drawdown is the mistake the risk design exists to prevent.
+4. **Leg 1 was invalidated.** 20 trades, 5 winners, −7.87R. Stops are polled every 5 minutes, so six losses ran past 1R.
 5. **The daily loss stop fired too late to matter.** On 24 Nov it fired at 15:56, after the 15:50 flatten had already closed everything.
 6. **The dashboard misstated per-trade P&L.** It spread the weekend loss over 23 Nov's fills and showed a 45% hit rate. The Reporter's 18% was closer to the true 22.7%.
 
-Say: "The common root is that every safety net was a scheduled session. When sessions didn't start, no net existed. A resting stop at the broker would have survived all of it, and the paper account does not offer one."
+Say: "The common root is that every safety net was a scheduled session, and every session needed credits. When the credits ran out, no net existed, and the one weekend it happened was the weekend NVIDIA brought Huang back. A resting stop at the broker would have survived all of it, and the paper account does not offer one."
 
 ## 14. What I'd change
 
 On screen:
+- Budget credits like risk. The Watchdog used half of all credits. Alert at 80% of the balance, slow the Watchdog to 15 minutes, and flatten early when the balance cannot cover the close.
 - Close before the close. Flatten at 15:30 with retries, not once at 15:50.
 - A heartbeat check outside Qoder, alerting when no Watchdog run lands for 10 minutes.
 - Never raise risk inside a drawdown. Make it a test that fails.
 - Size for polled stops. Cap risk at half the planned figure until fills show the real slippage.
 - Notifications. Post every halt to a channel, which this build never got to.
-- Budget credits like risk. The Watchdog used half of all credits. Alert at 80% of the credit balance and slow the Watchdog to 15 minutes before it runs out.
 
 ## 15. Reuse it (reusability and documentation)
 

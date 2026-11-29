@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Seven agents, one paper account, eight sessions — Moomoo x Qoder 2026</title>
+<style>
+  :root{
+    --bg:#141414;
+    --ink:#f2f2f2;
+    --muted:#8a8a8a;
+    --accent:#4f8cff;
+    --loss:#d4736f;
+    --gain:#6fae8a;
+    --surface:#191919;
+    --surface-2:#1e1e1e;
+    --line:rgba(242,242,242,.09);
+    --line-strong:rgba(242,242,242,.16);
+    --font-text:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;
+    --font-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:#0d0d0d;
+    color:var(--ink);
+    font-family:var(--font-text);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow:hidden;
+  }
+  ::selection{background:rgba(79,140,255,.35)}
+  .viewport{position:fixed;inset:0;display:grid;place-items:center}
+  .stage{width:1280px;height:720px;position:relative;transform-origin:center center;flex:0 0 auto}
+
+  .slide{
+    position:absolute;inset:0;
+    background:var(--bg);
+    display:none;
+    flex-direction:column;
+    padding:58px 80px 76px;
+    overflow:hidden;
+  }
+  .slide.is-active{display:flex;animation:enter .24s ease both}
+  @keyframes enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .slide-head{margin:0 0 30px}
+  .eyebrow{
+    display:flex;align-items:center;gap:10px;
+    margin:0;font-size:11.5px;font-weight:500;color:var(--muted);
+    letter-spacing:.09em;
+  }
+  .eyebrow::before{content:"";width:18px;height:1px;background:var(--accent)}
+  h1,h2,h3,p{margin:0}
+  h2{margin-top:11px;font-size:37px;line-height:1.12;font-weight:600;letter-spacing:-.02em}
+  .num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:-.005em}
+  .loss{color:var(--loss)}
+  .gain{color:var(--gain)}
+
+  .foot{
+    position:absolute;left:80px;right:80px;bottom:23px;
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-size:9.5px;color:var(--muted);letter-spacing:.01em;
+  }
+  .foot .pg{font-family:var(--font-mono);font-size:10px;color:#6b6b6b;letter-spacing:.04em}
+
+  /* ---- slide 1 ---- */
+  .slide-title{justify-content:center;padding-bottom:100px}
+  .title-block{max-width:980px}
+  .title-block h1{
+    margin-top:22px;font-size:66px;line-height:1.06;font-weight:600;letter-spacing:-.028em;
+  }
+  .title-sub{margin-top:26px;font-size:20px;color:#c9c9c9;line-height:1.5}
+  .title-meta{margin-top:44px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+  .title-meta .num{color:var(--ink)}
+
+  /* ---- slide 2 ---- */
+  .result{flex:1;display:grid;grid-template-columns:1fr 470px;gap:64px;align-items:center}
+  .hero-num{font-size:150px;line-height:.92;font-weight:500;letter-spacing:-.045em;color:var(--loss)}
+  .hero-cap{margin-top:26px;font-size:16px;color:#c3c3c3}
+  .hero-cap .num{color:var(--ink)}
+  .result-metrics{display:flex;flex-direction:column}
+  .metric{padding:20px 0;border-top:1px solid var(--line)}
+  .metric:last-child{border-bottom:1px solid var(--line)}
+  .metric-lead{font-size:30px;line-height:1;color:var(--ink)}
+  .metric-text{margin-top:9px;font-size:13.5px;color:var(--muted);line-height:1.45}
+  .metric-text .num{color:#cfcfcf}
+  .killnote{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--muted);margin-bottom:6px}
+  .killnote .dot{width:5px;height:5px;border-radius:50%;background:var(--gain)}
+  .killnote .num{color:#cfcfcf}
+
+  /* ---- slide 3 ---- */
+  .legs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;align-items:stretch}
+  .leg{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:26px 26px 24px;display:flex;flex-direction:column}
+  .leg-tag{font-size:11px;letter-spacing:.12em;color:var(--accent)}
+  .leg h3{margin-top:10px;font-size:19px;font-weight:600;letter-spacing:-.01em}
+  .leg-body{margin-top:14px;font-size:14.5px;line-height:1.6;color:#c9c9c9}
+  .leg-edge{margin-top:16px;font-size:14.5px;line-height:1.6;color:#dcdcdc}
+  .leg-edge b{font-weight:500;color:var(--ink)}
+  .cite{margin-top:auto;padding-top:22px;font-size:11.5px;color:var(--muted);line-height:1.5}
+
+  /* ---- slide 4 ---- */
+  .rules{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:20px}
+  .rule{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:30px 32px;min-height:176px}
+  .rule-tag{font-size:11px;letter-spacing:.1em;color:var(--muted);text-transform:none}
+  .rule-body{margin-top:14px;font-size:20px;line-height:1.45;color:#e4e4e4;letter-spacing:-.005em;max-width:460px}
+  .rule-body .num{color:var(--ink)}
+
+  /* ---- slide 5 ---- */
+  .split-5{display:grid;grid-template-columns:600px 1fr;gap:32px;align-items:start}
+  .diagram{margin:0}
+  .diagram .paper{background:#fff;border-radius:10px;padding:10px;box-shadow:0 14px 34px -18px rgba(0,0,0,.75)}
+  .diagram a{display:block;cursor:zoom-in}
+  .diagram img{display:block;width:100%;height:auto;border-radius:4px}
+  .diagram figcaption{margin-top:12px;font-size:11.5px;color:var(--muted);line-height:1.5;display:flex;justify-content:space-between;gap:12px}
+  .diagram figcaption a{color:var(--accent);text-decoration:none;white-space:nowrap}
+  .diagram figcaption a:hover{text-decoration:underline}
+  .tbl{width:100%;border-collapse:collapse}
+  .tbl th{
+    font-size:10.5px;font-weight:500;color:var(--muted);text-align:left;
+    padding:0 9px 9px;border-bottom:1px solid var(--line-strong);letter-spacing:.04em;white-space:nowrap;
+  }
+  .tbl td{font-size:11.5px;line-height:1.4;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top;color:#d2d2d2}
+  .tbl tr:last-child td{border-bottom:none}
+  .tbl td:first-child{color:var(--ink)}
+  .tbl .num{font-size:11px}
+  .tbl th:nth-child(1){width:20%}
+  .tbl th:nth-child(2){width:22%}
+  .tbl th:nth-child(3){width:30%}
+  .tbl th:nth-child(4){width:28%}
+
+  /* ---- slide 6 ---- */
+  .day{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column;justify-content:center}
+  .day li{display:grid;grid-template-columns:160px 1fr;align-items:start}
+  .day .t{font-size:14px;color:#cfcfcf;text-align:right;padding:2px 26px 0 0;white-space:nowrap}
+  .day .ev{position:relative;border-left:1px solid var(--line-strong);padding:0 0 27px 32px}
+  .day li:last-child .ev{padding-bottom:0}
+  .day .ev::before{content:"";position:absolute;left:-4px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--bg)}
+  .day h3{font-size:19px;font-weight:600;letter-spacing:-.005em}
+  .day .d{margin-top:4px;font-size:14px;color:var(--muted);line-height:1.5}
+  .day .d .num{color:#cfcfcf}
+
+  /* ---- slide 7 ---- */
+  .risk-tbl{width:100%;border-collapse:collapse}
+  .risk-tbl th{font-size:11px;font-weight:500;color:var(--muted);text-align:left;padding:0 16px 11px;border-bottom:1px solid var(--line-strong);letter-spacing:.04em}
+  .risk-tbl td{font-size:15.5px;line-height:1.35;padding:11px 16px;border-bottom:1px solid var(--line);color:#cfcfcf}
+  .risk-tbl td:first-child{color:var(--ink);width:31%}
+  .risk-tbl tr:last-child td{border-bottom:none}
+  .risk-tbl .num{font-size:14.5px;color:var(--ink)}
+
+  /* ---- slide 8 ---- */
+  .split-2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:30px 32px;min-height:240px}
+  .panel-tag{font-size:11px;letter-spacing:.1em;color:var(--muted)}
+  .panel p.body{margin-top:16px;font-size:16.5px;line-height:1.62;color:#d6d6d6}
+  .credit{display:flex;align-items:flex-end;gap:26px;margin-top:58px;padding-top:28px;border-top:1px solid var(--line)}
+  .credit-num{font-size:76px;line-height:.9;letter-spacing:-.04em;color:var(--ink)}
+  .credit-cap{font-size:15px;color:#cfcfcf;line-height:1.4;padding-bottom:6px}
+  .credit-note{font-size:13px;color:var(--muted);margin-left:auto;padding-bottom:8px;text-align:right}
+
+  /* ---- slide 9 ---- */
+  .head-row{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;margin-bottom:22px}
+  .head-row .meta{margin:0 0 4px;font-size:12px;color:var(--muted);font-family:var(--font-mono)}
+  .video-wrap{flex:1;display:flex;align-items:flex-start;justify-content:center;padding-top:2px}
+  .video-wrap video{
+    width:862px;height:485px;display:block;background:#000;border-radius:8px;
+    border:1px solid var(--line-strong);outline:none;
+  }
+
+  /* ---- slide 10 ---- */
+  .equity{flex:1;display:grid;grid-template-columns:700px 1fr;gap:42px;align-items:center}
+  .chart{width:700px;height:372px;display:block;overflow:visible}
+  .chart text{font-family:var(--font-mono);font-size:9.5px;fill:var(--muted);letter-spacing:.01em}
+  .chart .lbl{font-family:var(--font-text);font-size:10px}
+  .rail{display:flex;flex-direction:column;gap:0}
+  .eq-label{font-size:10.5px;letter-spacing:.1em;color:var(--muted)}
+  .eq-num{margin-top:8px;font-size:52px;line-height:1;letter-spacing:-.035em}
+  .eq-return{margin-top:10px;font-size:14px;color:var(--loss)}
+  .eq-return .num{color:var(--loss)}
+  .eq-from{color:var(--muted);font-family:var(--font-text)}
+  .eq-legs{margin-top:24px;border-top:1px solid var(--line)}
+  .eq-leg{padding:14px 0;border-bottom:1px solid var(--line)}
+  .eq-leg-name{display:flex;align-items:center;gap:9px;font-size:12px;color:#d4d4d4}
+  .badge{font-size:9.5px;letter-spacing:.05em;color:var(--loss);border:1px solid rgba(212,115,111,.4);border-radius:999px;padding:2px 7px}
+  .eq-leg-stat{margin-top:6px;font-size:11.5px;color:var(--muted);line-height:1.5}
+  .eq-leg-stat .num{color:#d0d0d0}
+  .eq-leg-stat .num.loss{color:var(--loss)}
+  .eq-recon{margin-top:16px;font-size:12px;line-height:1.6;color:var(--muted)}
+  .eq-recon .num{color:#d0d0d0}
+
+  /* ---- slide 11 ---- */
+  .slide-log .log-top{margin-top:auto}
+  .slide-log .skips{margin-bottom:auto}
+  .log-top{display:grid;grid-template-columns:340px 1fr;gap:50px;align-items:start}
+  .log-num{font-size:106px;line-height:.9;letter-spacing:-.05em;color:var(--ink)}
+  .log-cap{margin-top:18px;font-size:13.5px;color:var(--muted);line-height:1.55;max-width:280px}
+  .funnel{padding-top:6px}
+  .funnel-steps{display:grid;grid-template-columns:repeat(5,1fr);margin-top:26px;position:relative}
+  .fstep{position:relative;padding-right:12px}
+  .fstep + .fstep{padding-left:20px}
+  .fstep + .fstep::before{content:"›";position:absolute;left:2px;top:6px;color:#5a5a5a;font-size:16px}
+  .fnum{font-size:34px;line-height:1;letter-spacing:-.03em;color:var(--ink)}
+  .flabel{margin-top:8px;font-size:11.5px;color:var(--muted)}
+  .funnel-steps::after{content:"";position:absolute;left:0;right:0;bottom:-18px;height:1px;background:var(--line)}
+  .skips{margin-top:58px;padding-top:0}
+  .skip-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:20px}
+  .skip{border-top:1px solid var(--line-strong);padding-top:16px}
+  .skip-num{font-size:32px;line-height:1;letter-spacing:-.02em;color:#dedede}
+  .skip-label{margin-top:9px;font-size:12px;color:var(--muted);line-height:1.5}
+
+  /* ---- slide 12 ---- */
+  .worked{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:18px 22px;flex:1;align-content:start}
+  .worked li{
+    background:var(--surface);border:1px solid var(--line);border-left:2px solid rgba(79,140,255,.55);
+    border-radius:8px;padding:20px 22px;font-size:15px;line-height:1.6;color:#b9b9b9;
+  }
+  .worked b{font-weight:600;color:var(--ink)}
+  .footnote{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--muted)}
+  .footnote .num{color:#cfcfcf}
+
+  /* ---- slide 13 ---- */
+  .failed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;flex:1}
+  .failed li{display:grid;grid-template-columns:42px 1fr;gap:16px;padding:11px 0;border-top:1px solid var(--line)}
+  .failed li:last-child{border-bottom:1px solid var(--line)}
+  .f-n{font-size:11px;color:#6f6f6f;padding-top:4px}
+  .f-lead{font-size:14.5px;font-weight:600;color:var(--ink);letter-spacing:-.005em}
+  .f-body{margin-top:5px;font-size:13px;line-height:1.55;color:#b4b4b4}
+  .f-body .num{color:#d6d6d6}
+
+  /* ---- slide 14 ---- */
+  .changes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr;gap:18px 22px;flex:1}
+  .changes li{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px 26px;display:flex;flex-direction:column;justify-content:center}
+  .c-lead{font-size:16px;font-weight:600;color:var(--ink)}
+  .c-body{margin-top:9px;font-size:13.5px;line-height:1.58;color:#b4b4b4}
+  .c-body .num{color:#d6d6d6}
+
+  /* ---- slide 15 ---- */
+  .repo{display:flex;align-items:center;gap:14px;margin-bottom:34px}
+  .repo-tag{font-size:11px;letter-spacing:.1em;color:var(--muted)}
+  .repo a{
+    font-family:var(--font-mono);font-size:15px;color:var(--accent);text-decoration:none;
+    border-bottom:1px solid rgba(79,140,255,.35);padding-bottom:2px;word-break:break-all;
+  }
+  .repo a:hover{border-bottom-color:var(--accent)}
+  .reuse{display:grid;grid-template-columns:1fr 430px;gap:46px}
+  .files{list-style:none;margin:0;padding:0}
+  .files li{padding:16px 0;font-size:14px;line-height:1.6;color:#b4b4b4;border-bottom:1px solid var(--line)}
+  .files li:first-child{padding-top:0}
+  .files li:last-child{border-bottom:none}
+  .files code{font-family:var(--font-mono);font-size:13px;color:var(--ink)}
+  .cmds .panel-tag{margin-bottom:16px}
+  .cmds pre{
+    margin:0 0 12px;background:var(--surface);border:1px solid var(--line);border-radius:8px;
+    padding:15px 17px;overflow-x:auto;
+  }
+  .cmds code{font-family:var(--font-mono);font-size:12px;color:#d8d8d8;white-space:pre}
+
+  /* ---- slide 16 ---- */
+  .slide-close{justify-content:center;padding-bottom:96px}
+  .disclaimer{max-width:860px;display:flex;flex-direction:column;gap:26px;margin-top:6px}
+  .disclaimer p{font-size:30px;line-height:1.4;letter-spacing:-.015em;color:#e2e2e2}
+  .disclaimer p + p{color:#cfcfcf}
+
+  /* ---- hud ---- */
+  .hud{
+    position:fixed;left:50%;bottom:16px;transform:translateX(-50%);
+    display:flex;align-items:center;gap:4px;
+    background:rgba(20,20,20,.86);border:1px solid rgba(242,242,242,.14);
+    border-radius:999px;padding:5px 7px;z-index:30;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  }
+  .hud-btn{
+    appearance:none;border:0;background:transparent;color:#c7c7c7;cursor:pointer;
+    font-family:var(--font-text);font-size:13px;line-height:1;
+    padding:8px 11px;border-radius:999px;
+  }
+  .hud-btn:hover{background:rgba(242,242,242,.08);color:var(--ink)}
+  .hud-btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .hud-count{font-size:11.5px;color:#a9a9a9;min-width:52px;text-align:center;padding:0 2px;user-select:none}
+  .hud-sep{width:1px;height:16px;background:rgba(242,242,242,.14);margin:0 4px}
+  .hud kbd{
+    font-family:var(--font-mono);font-size:9.5px;color:#8a8a8a;
+    border:1px solid rgba(242,242,242,.2);border-radius:4px;padding:1px 4px;margin-left:6px;
+  }
+
+  /* ---- notes ---- */
+  .notes-panel{
+    position:fixed;top:0;right:0;bottom:0;width:min(430px,100%);
+    background:#191919;border-left:1px solid rgba(242,242,242,.13);
+    padding:42px 36px;overflow-y:auto;z-index:40;
+    transform:translateX(101%);transition:transform .2s ease;
+  }
+  .notes-panel.is-open{transform:none}
+  .notes-head{margin:0 0 20px;font-size:10.5px;letter-spacing:.12em;color:var(--accent);font-family:var(--font-mono)}
+  .notes-body{margin:0;font-size:14.5px;line-height:1.75;color:#d2d2d2}
+  .notes-hint{margin-top:26px;font-size:11px;color:#6f6f6f}
+
+  @media (prefers-reduced-motion: reduce){
+    .slide.is-active{animation:none}
+    .notes-panel{transition:none}
+  }
+
+  /* ---- print: one slide per page ---- */
+  @page{size:13.333in 7.5in;margin:0}
+  @media print{
+    html,body{background:var(--bg);overflow:visible;height:auto}
+    body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .viewport{position:static;display:block}
+    .stage{width:1280px;height:auto;transform:none!important}
+    .slide{
+      position:relative;inset:auto;display:flex!important;
+      width:1280px;height:720px;
+      page-break-after:always;break-after:page;
+      break-inside:avoid;animation:none!important;
+    }
+    .slide:last-of-type{page-break-after:auto;break-after:auto}
+    .hud,.notes-panel,.note{display:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="viewport">
+<div class="stage" id="stage">
+
+  <!-- 1 -->
+  <section class="slide slide-title is-active" aria-label="Slide 1">
+    <div class="title-block">
+      <p class="eyebrow">Moomoo x Qoder AI Trading Agent Challenge 2026</p>
+      <h1>Seven agents, one paper account, eight sessions</h1>
+      <p class="title-sub">A multi-agent day-trading system on Qoder Cloud Agents</p>
+      <p class="title-meta"><span>Weng Siong</span><span style="color:#5a5a5a">·</span><span class="num">30 Nov 2026</span></p>
+    </div>
+    <footer class="foot"><span>Moomoo x Qoder AI Trading Agent Challenge 2026 · Weng Siong · Paper trading only</span><span class="pg">01</span></footer>
+    <div class="note" hidden>I built seven Qoder Cloud Agents that traded a simulated US account for eight sessions. Every trading decision comes from a tested script, not from the model. This talk covers what they traded, how they were kept safe, what the results were, and what broke.</div>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide" aria-label="Slide 2">
+    <header class="slide-head">
+      <p class="eyebrow">Risk-adjusted return</p>
+      <h2>Result in one slide</h2>
+    </header>
+    <div class="result">
+      <div>
+        <p class="hero-num num">−4.78%</p>
+        <p class="hero-cap">Final equity <span class="num">$95,221.63</span>, from <span class="num">$100,000</span></p>
+      </div>
+      <div class="result-metrics">
+        <div class="metric">
+          <p class="metric-lead num">7.2%</p>
+          <p class="metric-text">max drawdown on closes, <span class="num">7.5%</span> intraday</p>
+        </div>
+        <div class="metric">
+          <p class="metric-lead num">22</p>
+          <p class="metric-text">closed trades, <span class="num">5</span> winners, profit factor <span class="num">0.31</span></p>
+        </div>
+        <div class="metric">
+          <p class="metric-lead num">4,706</p>
+          <p class="metric-text">logged decisions, <span class="num">900</span> scheduled agent runs</p>
+        </div>
+      </div>
+    </div>
+    <p class="killnote"><span class="dot"></span>The <span class="num">10%</span> kill switch never fired.</p>
+    <footer class="foot"><span>Moomoo x Qoder AI Trading Agent Challenge 2026 · Weng Siong · Paper trading only</span><span class="pg">02</span></footer>
+    <div class="note" hidden>We lost money. The signal lost money too: five winners in 22 trades. The drawdown stayed inside the limits we set and the kill switch was never needed. The single largest loss was operational. On 20 Nov the Qoder account ran out of credits at 15:20, so the 15:50 flatten never ran. Two shorts that were winning at Friday's close were still open on Monday, when NVIDIA reinstated Jensen Huang before the open and AI stocks gapped up.</div>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide" aria-label="Slide 3">
+    <header class="slide-head">
+      <p class="eyebrow">Strategy and risk design</p>
+      <h2>Thesis and edge</h2>
+    </header>
+    <div class="legs">
+      <article class="leg">
+        <p class="leg-tag num">Leg 1</p>
+        <h3>Opening-range breakout</h3>
+        <p class="leg-body">Stocks in play. A stock trading heavy volume at the open is being repriced on news and tends to keep moving in the direction of its first 15 minutes.</p>
+        <p class="leg-edge">The edge is the relative-volume filter. Without it the same breakout has a Sharpe of <b class="num">0.48</b>. With it, <b class="num">1.43</b> for a 15-minute range.</p>
+        <p class="cite">Zarattini, Barbon and Aziz, 2024 · 2016 to 2023 backtest</p>
+      </article>
+      <article class="leg">
+        <p class="leg-tag num">Leg 2</p>
+        <h3>SPY last half hour</h3>
+        <p class="leg-body">If SPY is up from yesterday's close both at <span class="num">10:00</span> and at <span class="num">15:30</span>, go long. Short if both are down.</p>
+        <p class="cite">Gao, Han, Li and Zhou, JFE 2018</p>
+      </article>
+      <article class="leg">
+        <p class="leg-tag num">Leg 3</p>
+        <h3>SPY over Thanksgiving</h3>
+        <p class="leg-body">One pre-registered trade at <span class="num">25%</span> of equity with no margin.</p>
+      </article>
+    </div>
+    <footer class="foot"><span>Moomoo x Qoder AI Trading Agent Challenge 2026 · Weng Siong · Paper trading only</span><span class="pg">03</span></footer>
+    <div class="note" hidden>Why 15 minutes when the paper's best is 5? The 5-minute version needs a resting stop 10% of ATR away. Paper trading has no resting stops, and a multi-agent cycle takes minutes. Fifteen is the shortest range the agents can act on reliably.</div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide" aria-label="Slide 4">
+    <header class="slide-head">
+      <p class="eyebrow">Strategy and risk design</p>
+      <h2>When the strategy is wrong</h2>
+    </header>
+    <div class="rules">
+      <article class="rule">
+        <p class="rule-tag">Position</p>
+        <p class="rule-body">A position is wrong when it hits its stop at <span class="num">0.5</span> ATR or crosses VWAP against it.</p>
+      </article>
+      <article class="rule">
+        <p class="rule-tag">Invalidation, Leg 1</p>
+        <p class="rule-body">Leg 1 is wrong after <span class="num">20</span> closed trades with negative expectancy after fees. Stop trading it and say so.</p>
+      </article>
+      <article class="rule">
+        <p class="rule-tag">Invalidation, Leg 2</p>
+        <p class="rule-body">Leg 2 has the same test, <span class="num">20</span> trades.</p>
+      </article>
+      <article class="rule">
+        <p class="rule-tag">Sample</p>
+        <p class="rule-body">Eight sessions cannot confirm an edge. With a true Sharpe of <span class="num">2</span>, an eight-day estimate has a standard error several times larger.</p>
+      </article>
+    </div>
+    <footer class="foot"><span>Moomoo x Qoder AI Trading Agent Challenge 2026 · Weng Siong · Paper trading only</span><span class="pg">04</span></footer>
+    <div class="note" hidden>I wrote the invalidation rule before the first trade. On 25 Nov Leg 1 reached 20 trades at minus 7.9 R. By its own rule it is invalidated, and the dashboard marks it that way.</div>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide" aria-label="Slide 5">
+    <header class="slide-head">
+      <p class="eyebrow">Qoder Cloud Agent usage</p>
+      <h2>Seven agents, split by permission</h2>
+    </header>
+    <div class="split-5">
+      <figure class="diagram">
+        <div class="paper"><a href="assets/architecture.png" target="_blank" rel="noopener" aria-label="Open the architecture diagram full size"><img src="assets/architecture.png" alt="Architecture diagram: cron schedules feed an Orchestrator that runs Analyst, Strategist, Risk Manager and Executor; a Watchdog and Reporter run on their own schedules; all reach the Moomoo MCP and one Memory Store."></a></div>
+        <figcaption><span>One Forward Template per box, one shared environment.</span><a href="assets/architecture.png" target="_blank" rel="noopener">Full size</a></figcaption>
+      </figure>
+      <table class="tbl">
+        <thead>
+          <tr><th>Agent</th><th>Triggered by</th><th>Does</th><th>Moomoo access</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Orchestrator</td><td><span class="num">10</span> cron schedules</td><td>Runs four steps, passes file paths</td><td>None</td></tr>
+          <tr><td>Analyst</td><td>Orchestrator</td><td>Scouts stocks in play</td><td>Quotes and news</td></tr>
+          <tr><td>Strategist</td><td>Orchestrator</td><td>Runs entry rules</td><td>Price bars</td></tr>
+          <tr><td>Risk Manager</td><td>Orchestrator</td><td>Runs the risk gate</td><td>Account, read-only</td></tr>
+          <tr><td>Executor</td><td>Orchestrator</td><td>Re-runs the gate, places approved tickets</td><td>Paper orders</td></tr>
+          <tr><td>Watchdog</td><td>Cron, every <span class="num">5</span> minutes</td><td>Stops, loss caps, kill switch, flatten</td><td>Cancel and close</td></tr>
+          <tr><td>Reporter</td><td>Cron, <span class="num">16:20</span> ET</td><td>Daily report and metrics</td><td>None</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <footer class="foot"><span>Moomoo x Qoder AI Trading Agent Challenge 2026 · Weng Siong · Paper trading only</span><span class="pg">05</span></footer>
+    <div class="note" hidden>Qoder fixes tool permissions per template, so I split the roles by what each agent may touch. The agent that reads untrusted news cannot trade. The agent that places orders acts only on tickets the risk gate approved, and it runs the gate again itself. The Watchdog runs on its own schedule, so a stuck cycle cannot block a stop.</div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide" aria-label="Slide 6">
+    <header class="slide-head">
+      <p class="eyebrow">Qoder Cloud Agent usage</p>
+      <h2>One trading day</h2>
+    </header>
+    <ol class="day">
+      <li><p class="t num">09:00</p><div class="ev"><h3>Scout</h3><p class="d">Retry at <span class="num">09:20</span>.</p></div></li>
+      <li><p class="t num">09:30</p><div class="ev"><h3>Prepare</h3><p class="d">Caching daily bars.</p></div></li>
+      <li><p class="t num">09:47 – 13:45</p><div class="ev"><h3>Entry cycles, every <span class="num">15</span> minutes</h3><p class="d">Strategist, then Risk Manager, then Executor.</p></div></li>
+      <li><p class="t num">15:30</p><div class="ev"><h3>SPY leg</h3></div></li>
+      <li><p class="t num">09:00 – 15:55</p><div class="ev"><h3>Watchdog, every <span class="num">5</span> minutes</h3><p class="d">Flatten at <span class="num">15:50</span>.</p></div></li>
+      <li><p class="t num">16:20</p><div class="ev"><h3>Reporter</h3></div></li>
+    </ol>
+    <footer class="foot"><span>Moomoo x Qoder AI Trading Agent Challenge 2026 · Weng Siong · Paper trading only</span><span class="pg">06</span></footer>
+    <div class="note" hidden>Each run is a fresh session. State lives in one Qoder Memory Store mounted on all seven templates. Rules travel inside five versioned skill zips, pinned per template, so a later upload cannot change a live agent.</div>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide" aria-label="Slide 7">
+    <header class="slide-head">
+      <p class="eyebrow">Strategy and risk design</p>
+      <h2>Risk controls</h2>
+    </header>
+    <table class="risk-tbl">
+      <thead><tr><th>Control</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Risk per trade</td><td><span class="num">1%</span> of equity to the stop, <span class="num">2%</span> from <span class="num">23</span> Nov</td></tr>
+        <tr><td>Position size</td><td><span class="num">38%</span> of equity, under the competition's <span class="num">40%</span></td></tr>
+        <tr><td>Gross exposure</td><td><span class="num">1.4x</span>, <span class="num">1.6x</span> from <span class="num">23</span> Nov</td></tr>
+        <tr><td>Open positions</td><td><span class="num">8</span></td></tr>
+        <tr><td>Orders per day</td><td><span class="num">60</span>, under the competition's <span class="num">200</span></td></tr>
+        <tr><td>Daily loss stop</td><td><span class="num loss">−3%</span> on the day: close all, no new entries</td></tr>
+        <tr><td>Kill switch</td><td><span class="num loss">−10%</span> from <span class="num">$100,000</span>: close all, halt until a human resets</td></tr>
+        <tr><td>Liquidity buffer</td><td>Below <span class="num">20%</span> of equity: kill switch</td></tr>
+        <tr><td>End-of-day flatten</td><td><span class="num">15:50</span> ET, <span class="num">12:50</span> on the half day</td></tr>
+        <tr><td>Live-account tools</td><td>Denied on every template, enforced at build time</td></tr>
+      </tbody>
+    </table>
+    <footer class="foot"><span>Moomoo x Qoder AI Trading Agent Challenge 2026 · Weng Siong · Paper trading only</span><span class="pg">07</span></footer>
+    <div class="note" hidden>Every limit is a number in config/limits.json, enforced by a script and covered by a test. Three agents check the kill switch independently.</div>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide" aria-label="Slide 8">
+    <header class="slide-head">
+      <p class="eyebrow">Qoder Cloud Agent usage</p>
+      <h2>Built with Qoder, local and cloud</h2>
+    </header>
+    <div class="split-2">
+      <article class="panel">
+        <p class="panel-tag">Qoder Desktop</p>
+        <p class="body">Designed the agents, wrote the <span class="num">5</span> skills and their rule scripts, the tests, the deploy script that builds and uploads templates and skills, and the dashboard.</p>
+      </article>
+      <article class="panel">
+        <p class="panel-tag">Qoder Cloud Agents</p>
+        <p class="body"><span class="num">7</span> Forward templates, a multi-agent roster, a Memory Store, a Moomoo OAuth vault, <span class="num">15</span> cron schedules, versioned skill bindings, and a dashboard on Qoder Sites.</p>
+      </article>
+    </div>
+    <div class="credit">
+      <p class="credit-num num">6,523</p>
+      <p class="credit-cap">credits used<br>through <span class="num">26</span> Nov</p>
+      <p class="credit-note">The Watchdog alone used half.</p>
+    </div>
+    <footer class="foot"><span>Moomoo x Qoder AI Trading Agent Challenge 2026 · Weng Siong · Paper trading only</span><span class="pg">08</span></footer>
+    <div class="note" hidden>Local Qoder is where the system was designed and tested. Cloud Agents is where it ran unattended for two weeks. The credit split taught me something: the five-minute Watchdog cost more than all the trading cycles together.</div>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide" aria-label="Slide 9">
+    <div class="head-row">
+      <div>
+        <p class="eyebrow">Qoder usage, documentation</p>
+        <h2 style="margin-top:11px">The dashboard</h2>
+      </div>
+      <p class="meta">2 minutes 32 seconds</p>
+    </div>
+    <div class="video-wrap">
+      <video id="demo" controls preload="metadata" playsinline poster="assets/dashboard-poster.jpg" aria-label="Narrated demo of the trading evidence dashboard">
+        <source src="assets/dashboard-demo.mp4" type="video/mp4">
+        Your browser does not support the video element.
+      </video>
+    </div>
+    <footer class="foot"><span>Moomoo x Qoder AI Trading Agent Challenge 2026 · Weng Siong · Paper trading only</span><span class="pg">09</span></footer>
+    <div class="note" hidden>This is the trading evidence dashboard, recorded live on 20 Nov. It recomputes every figure from the agents' own records and the paper account's fills, rather than trusting the agents' summaries.</div>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide" aria-label="Slide 10">
+    <header class="slide-head">
+      <p class="eyebrow">Risk-adjusted return</p>
+      <h2>Equity and results</h2>
+    </header>
+    <div class="equity">
+      <svg class="chart" viewBox="0 0 700 372" role="img" aria-label="Equity by session from 17 to 27 November. Closes: 100,345; 100,251; 100,251; 100,849; opens 23 November at 94,843; 96,521; 93,617; 94,454; final 95,221.63. The kill switch line sits at 90,000.">
+        <defs>
+          <linearGradient id="eqfill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#4f8cff" stop-opacity=".22"/>
+            <stop offset="1" stop-color="#4f8cff" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <rect x="290.5" y="18" width="79.5" height="312" fill="#d4736f" opacity=".07"/>
+        <line x1="52" y1="62.57" x2="688" y2="62.57" stroke="#f2f2f2" stroke-opacity=".22" stroke-dasharray="4 5"/>
+        <line x1="52" y1="285.43" x2="688" y2="285.43" stroke="#d4736f" stroke-width="1.2" stroke-dasharray="4 5"/>
+        <path d="M52,54.88 L131.5,56.97 L211,56.97 L290.5,43.65 L370,177.51 L449.5,140.11 L529,204.82 L608.5,186.17 L688,169.06 L688,330 L52,330 Z" fill="url(#eqfill)"/>
+        <path d="M52,54.88 L131.5,56.97 L211,56.97 L290.5,43.65" fill="none" stroke="#4f8cff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M290.5,43.65 L370,177.51" fill="none" stroke="#d4736f" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M370,177.51 L449.5,140.11 L529,204.82 L608.5,186.17 L688,169.06" fill="none" stroke="#4f8cff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="52" cy="54.88" r="2.6" fill="#141414" stroke="#4f8cff" stroke-width="1.6"/>
+        <circle cx="131.5" cy="56.97" r="2.6" fill="#141414" stroke="#4f8cff" stroke-width="1.6"/>
+        <circle cx="211" cy="56.97" r="2.6" fill="#141414" stroke="#4f8cff" stroke-width="1.6"/>
+        <circle cx="290.5" cy="43.65" r="2.6" fill="#141414" stroke="#4f8cff" stroke-width="1.6"/>
+        <circle cx="370" cy="177.51" r="3.2" fill="#d4736f"/>
+        <circle cx="449.5" cy="140.11" r="2.6" fill="#141414" stroke="#4f8cff" stroke-width="1.6"/>
+        <circle cx="529" cy="204.82" r="2.6" fill="#141414" stroke="#4f8cff" stroke-width="1.6"/>
+        <circle cx="608.5" cy="186.17" r="2.6" fill="#141414" stroke="#4f8cff" stroke-width="1.6"/>
+        <circle cx="688" cy="169.06" r="4" fill="#4f8cff"/>
+        <text x="684" y="56.5" text-anchor="end" class="lbl">$100,000 start</text>
+        <text x="58" y="279.5" class="lbl" style="fill:#d4736f">$90,000 kill switch</text>
+        <text x="382" y="112" class="lbl" style="fill:#d4736f">23 Nov opened 5.96%</text>
+        <text x="382" y="125" class="lbl" style="fill:#d4736f">below the 20 Nov close</text>
+        <text x="377" y="196">$94,843</text>
+        <text x="684" y="158" text-anchor="end" style="fill:#f2f2f2;font-size:12.5px">$95,221.63</text>
+        <text x="52" y="352" text-anchor="start" class="lbl">17 Nov</text>
+        <text x="131.5" y="352" text-anchor="middle" class="lbl">18 Nov</text>
+        <text x="211" y="352" text-anchor="middle" class="lbl">19 Nov</text>
+        <text x="290.5" y="352" text-anchor="middle" class="lbl">20 Nov</text>
+        <text x="370" y="352" text-anchor="middle" class="lbl">23 Nov open</text>
+        <text x="449.5" y="352" text-anchor="middle" class="lbl">23 Nov</text>
+        <text x="529" y="352" text-anchor="middle" class="lbl">24 Nov</text>
+        <text x="608.5" y="352" text-anchor="middle" class="lbl">26 Nov</text>
+        <text x="688" y="352" text-anchor="end" class="lbl">27 Nov</text>
+      </svg>
+      <div class="rail">
+        <p class="eq-label">Final equity · 27 Nov close</p>
+        <p class="eq-num num">$95,221.63</p>
+        <p class="eq-return"><span class="num">−4.78%</span> <span class="eq-from">from $100,000</span></p>
+        <div class="eq-legs">
+          <div class="eq-leg">
+            <p class="eq-leg-name">Leg 1 · ORB <span class="badge">invalidated</span></p>
+            <p class="eq-leg-stat"><span class="num">20</span> trades · <span class="num">5</span> winners · <span class="num loss">−7.87R</span> · net <span class="num loss">−$5,979</span></p>
+          </div>
+          <div class="eq-leg">
+            <p class="eq-leg-name">Leg 2 · SPY close</p>
+            <p class="eq-leg-stat"><span class="num">2</span> trades, both losers · <span class="num loss">−2.44R</span> · net <span class="num loss">−$235</span></p>
+          </div>
+        </div>
+        <p class="eq-recon">Net P&amp;L from fills through <span class="num">24</span> Nov is <span class="num">−$6,215</span>. Equity fell <span class="num">$6,383</span>. The fills explain all but <span class="num">$168</span>.</p>
+      </div>
+    </div>
+    <footer class="foot"><span>Moomoo x Qoder AI Trading Agent Challenge 2026 · Weng Siong · Paper trading only</span><span class="pg">10</span></footer>
+    <div class="note" hidden>The 23 Nov gap is the weekend carry through the Huang news, which I'll come back to. Every number here is recomputed from fill prices and the competition's fee schedule.</div>
+  </section>
+
+  <!-- 11 -->
+  <section class="slide slide-log" aria-label="Slide 11">
+    <header class="slide-head">
+      <p class="eyebrow">Documentation</p>
+      <h2>The decision log</h2>
+    </header>
+    <div class="log-top">
+      <div>
+        <p class="log-num num">4,706</p>
+        <p class="log-cap">journal lines, one per decision, rejections included</p>
+      </div>
+      <div class="funnel">
+        <p class="panel-tag">Funnel</p>
+        <div class="funnel-steps">
+          <div class="fstep"><p class="fnum num">130</p><p class="flabel">scouted</p></div>
+          <div class="fstep"><p class="fnum num">32</p><p class="flabel">proposed</p></div>
+          <div class="fstep"><p class="fnum num">39</p><p class="flabel">approved</p></div>
+          <div class="fstep"><p class="fnum num">24</p><p class="flabel">filled</p></div>
+          <div class="fstep"><p class="fnum num">22</p><p class="flabel">exited</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="skips">
+      <p class="panel-tag">Top skip reasons</p>
+      <div class="skip-grid">
+        <div class="skip">
+          <p class="skip-num num">1,757</p>
+          <p class="skip-label">relative volume below threshold</p>
+        </div>
+        <div class="skip">
+          <p class="skip-num num">896</p>
+          <p class="skip-label">outside the top by pre-market activity</p>
+        </div>
+        <div class="skip">
+          <p class="skip-num num">387</p>
+          <p class="skip-label">no breakout yet</p>
+        </div>
+      </div>
+    </div>
+    <footer class="foot"><span>Moomoo x Qoder AI Trading Agent Challenge 2026 · Weng Siong · Paper trading only</span><span class="pg">11</span></footer>
+    <div class="note" hidden>Most of the log is the system saying no, and that is the point. Judges asked for what failed and why. Every skip carries the numbers behind it.</div>
+  </section>
+
+  <!-- 12 -->
+  <section class="slide" aria-label="Slide 12">
+    <header class="slide-head">
+      <p class="eyebrow">Review</p>
+      <h2>What worked</h2>
+    </header>
+    <ul class="worked">
+      <li><b>Splitting agents by permission.</b> No agent with order tools ever read news text.</li>
+      <li><b>Rules in scripts with tests.</b> The model never decided a trade.</li>
+      <li><b>The Watchdog's orphan rule.</b> On 23 Nov it closed four positions that had no stop on file at <span class="num">09:33</span>.</li>
+      <li>Drawdown stayed at <span class="num">7.2%</span> on closes, inside the <span class="num">10%</span> kill switch.</li>
+      <li><b>Fixing from the log.</b> The scout re-ranking and open selection came straight from skip reasons.</li>
+      <li><b>The Leg 1 invalidation rule worked as written.</b> It fired at <span class="num">20</span> trades.</li>
+    </ul>
+    <p class="footnote">The funnel shows <span class="num">39</span> approvals against <span class="num">32</span> proposals because the Executor's second gate logs its own approval.</p>
+    <footer class="foot"><span>Moomoo x Qoder AI Trading Agent Challenge 2026 · Weng Siong · Paper trading only</span><span class="pg">12</span></footer>
+    <div class="note" hidden>No speaker note for this slide.</div>
+  </section>
+
+  <!-- 13 -->
+  <section class="slide" aria-label="Slide 13">
+    <header class="slide-head" style="margin-bottom:20px">
+      <p class="eyebrow">Review</p>
+      <h2>What failed and why</h2>
+    </header>
+    <ol class="failed">
+      <li>
+        <span class="f-n num">01</span>
+        <div>
+          <p class="f-lead">Credits ran out, three times.</p>
+          <p class="f-body">Every agent run is a Qoder session, and a session needs credits. On 20 Nov at <span class="num">15:20</span> ET, 24 Nov at <span class="num">10:30</span> ET and 25 Nov at <span class="num">13:20</span> ET a run failed with a billing error, and every run after it was refused with HTTP <span class="num">409</span>. The <span class="num">1,500</span> credits I topped up on Monday 23 Nov lasted about one trading day. The third time no run started again: no flatten, no Thanksgiving SPY leg, and DE and INSM were held unmanaged to the 27 Nov close.</p>
+        </div>
+      </li>
+      <li>
+        <span class="f-n num">02</span>
+        <div>
+          <p class="f-lead">The missed 20 Nov flatten met the Huang news.</p>
+          <p class="f-body">At Friday's close the ADI and NBIS shorts were up about <span class="num">$1,977</span>. Before Monday's open NVIDIA reinstated Jensen Huang as CEO. NVDA opened <span class="num">33%</span> above Friday's close, NBIS <span class="num">35%</span> and ADI <span class="num">12%</span>. Closing them at <span class="num">09:33</span> lost <span class="num">$3,722</span>, <span class="num">−2.17R</span> and <span class="num">−1.57R</span>. Equity opened 23 Nov <span class="num">5.96%</span> below the 20 Nov close.</p>
+        </div>
+      </li>
+      <li>
+        <span class="f-n num">03</span>
+        <div>
+          <p class="f-lead">I doubled risk after the loss.</p>
+          <p class="f-body">On 23 Nov risk per trade went from <span class="num">1%</span> to <span class="num">2%</span> and gross from <span class="num">1.4x</span> to <span class="num">1.6x</span> to try to recover. On 24 Nov all seven trades lost and the day lost <span class="num">3.01%</span>. Raising risk after a drawdown is the mistake the risk design exists to prevent.</p>
+        </div>
+      </li>
+      <li>
+        <span class="f-n num">04</span>
+        <div>
+          <p class="f-lead">Leg 1 was invalidated.</p>
+          <p class="f-body"><span class="num">20</span> trades, <span class="num">5</span> winners, <span class="num">−7.87R</span>. Stops are polled every <span class="num">5</span> minutes, so six losses ran past <span class="num">1R</span>.</p>
+        </div>
+      </li>
+      <li>
+        <span class="f-n num">05</span>
+        <div>
+          <p class="f-lead">The daily loss stop fired too late to matter.</p>
+          <p class="f-body">On 24 Nov it fired at <span class="num">15:56</span>, after the <span class="num">15:50</span> flatten had already closed everything.</p>
+        </div>
+      </li>
+      <li>
+        <span class="f-n num">06</span>
+        <div>
+          <p class="f-lead">The dashboard misstated per-trade P&amp;L.</p>
+          <p class="f-body">It spread the weekend loss over 23 Nov's fills and showed a <span class="num">45%</span> hit rate. The Reporter's <span class="num">18%</span> was closer to the true <span class="num">22.7%</span>.</p>
+        </div>
+      </li>
+    </ol>
+    <footer class="foot"><span>Moomoo x Qoder AI Trading Agent Challenge 2026 · Weng Siong · Paper trading only</span><span class="pg">13</span></footer>
+    <div class="note" hidden>The common root is that every safety net was a scheduled session, and every session needed credits. When the credits ran out, no net existed, and the one weekend it happened was the weekend NVIDIA brought Huang back. A resting stop at the broker would have survived all of it, and the paper account does not offer one.</div>
+  </section>
+
+  <!-- 14 -->
+  <section class="slide" aria-label="Slide 14">
+    <header class="slide-head">
+      <p class="eyebrow">Review</p>
+      <h2>What I'd change</h2>
+    </header>
+    <ul class="changes">
+      <li>
+        <p class="c-lead">Budget credits like risk.</p>
+        <p class="c-body">The Watchdog used half of all credits. Alert at <span class="num">80%</span> of the balance, slow the Watchdog to <span class="num">15</span> minutes, and flatten early when the balance cannot cover the close.</p>
+      </li>
+      <li>
+        <p class="c-lead">Close before the close.</p>
+        <p class="c-body">Flatten at <span class="num">15:30</span> with retries, not once at <span class="num">15:50</span>.</p>
+      </li>
+      <li>
+        <p class="c-lead">A heartbeat check outside Qoder.</p>
+        <p class="c-body">Alerting when no Watchdog run lands for <span class="num">10</span> minutes.</p>
+      </li>
+      <li>
+        <p class="c-lead">Never raise risk inside a drawdown.</p>
+        <p class="c-body">Make it a test that fails.</p>
+      </li>
+      <li>
+        <p class="c-lead">Size for polled stops.</p>
+        <p class="c-body">Cap risk at half the planned figure until fills show the real slippage.</p>
+      </li>
+      <li>
+        <p class="c-lead">Notifications.</p>
+        <p class="c-body">Post every halt to a channel, which this build never got to.</p>
+      </li>
+    </ul>
+    <footer class="foot"><span>Moomoo x Qoder AI Trading Agent Challenge 2026 · Weng Siong · Paper trading only</span><span class="pg">14</span></footer>
+    <div class="note" hidden>No speaker note for this slide.</div>
+  </section>
+
+  <!-- 15 -->
+  <section class="slide" aria-label="Slide 15">
+    <header class="slide-head">
+      <p class="eyebrow">Reusability and documentation</p>
+      <h2>Reuse it</h2>
+    </header>
+    <div class="repo">
+      <span class="repo-tag">Repo</span>
+      <a href="https://github.com/Dylon-Chan/qoder-moomoo-trading-hackathon">https://github.com/Dylon-Chan/qoder-moomoo-trading-hackathon</a>
+    </div>
+    <div class="reuse">
+      <ul class="files">
+        <li><code>agents/&lt;name&gt;/</code> — system prompt and generated template for each agent</li>
+        <li><code>skills/&lt;name&gt;/</code> — SKILL.md and the scripts that hold every rule</li>
+        <li><code>config/</code> — limits, strategy, calendar, account pin</li>
+        <li><code>scripts/deploy.py apply</code> — builds templates and skill zips and deploys them. <code>kill-switch on|off</code> and <code>export</code> too.</li>
+        <li><code>tests/test_rules.py</code> — behaviour tests for every limit</li>
+        <li>Python <span class="num">3.12</span>, standard library only</li>
+      </ul>
+      <div class="cmds">
+        <p class="panel-tag">Commands</p>
+        <pre><code>uv run --no-project --python 3.12 \
+  python -m unittest discover -s tests</code></pre>
+        <pre><code>uv run --no-project --python 3.12 \
+  python scripts/deploy.py apply --dry-run</code></pre>
+      </div>
+    </div>
+    <footer class="foot"><span>Moomoo x Qoder AI Trading Agent Challenge 2026 · Weng Siong · Paper trading only</span><span class="pg">15</span></footer>
+    <div class="note" hidden>No speaker note for this slide.</div>
+  </section>
+
+  <!-- 16 -->
+  <section class="slide slide-close" aria-label="Slide 16">
+    <header class="slide-head" style="position:absolute;top:58px;left:80px;right:80px;margin:0">
+      <p class="eyebrow">Submission</p>
+      <h2>Disclaimer</h2>
+    </header>
+    <div class="disclaimer">
+      <p>Simulated paper trading in the competition account only.</p>
+      <p>Not investment advice.</p>
+      <p>Simulated results do not predict live returns.</p>
+    </div>
+    <footer class="foot"><span>Moomoo x Qoder AI Trading Agent Challenge 2026 · Weng Siong · Paper trading only</span><span class="pg">16</span></footer>
+    <div class="note" hidden>Thank you. Happy to take questions.</div>
+  </section>
+
+</div>
+</div>
+
+<div class="hud" role="group" aria-label="Deck navigation">
+  <button class="hud-btn" id="prev" aria-label="Previous slide">‹</button>
+  <span class="hud-count num" id="count">1 / 16</span>
+  <button class="hud-btn" id="next" aria-label="Next slide">›</button>
+  <span class="hud-sep"></span>
+  <button class="hud-btn" id="notes-toggle" aria-pressed="false" aria-controls="notes-panel">Notes<kbd>N</kbd></button>
+</div>
+
+<aside class="notes-panel" id="notes-panel" aria-live="polite" aria-label="Speaker notes">
+  <p class="notes-head">Speaker notes · <span id="notes-idx">1</span> / 16</p>
+  <p class="notes-body" id="notes-body"></p>
+  <p class="notes-hint">Press N to close. Arrow keys move between slides.</p>
+</aside>
+
+<script>
+(function () {
+  var stage = document.getElementById('stage');
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var count = document.getElementById('count');
+  var panel = document.getElementById('notes-panel');
+  var notesBody = document.getElementById('notes-body');
+  var notesIdx = document.getElementById('notes-idx');
+  var notesBtn = document.getElementById('notes-toggle');
+  var cur = 0;
+  var notesOpen = false;
+
+  function fit() {
+    var margin = 40;
+    var s = Math.min((window.innerWidth - margin) / 1280, (window.innerHeight - margin) / 720);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+
+  function renderNotes() {
+    var n = slides[cur].querySelector('.note');
+    notesBody.textContent = n ? n.textContent.trim() : 'No speaker note.';
+    notesIdx.textContent = String(cur + 1);
+  }
+
+  function pauseVideos() {
+    Array.prototype.forEach.call(document.querySelectorAll('video'), function (v) {
+      if (!v.paused) v.pause();
+    });
+  }
+
+  function go(n) {
+    var next = Math.max(0, Math.min(slides.length - 1, n));
+    if (next === cur) return;
+    slides[cur].classList.remove('is-active');
+    slides[cur].setAttribute('aria-hidden', 'true');
+    cur = next;
+    slides[cur].classList.add('is-active');
+    slides[cur].removeAttribute('aria-hidden');
+    count.textContent = (cur + 1) + ' / ' + slides.length;
+    pauseVideos();
+    if (notesOpen) renderNotes();
+  }
+
+  function toggleNotes(force) {
+    notesOpen = typeof force === 'boolean' ? force : !notesOpen;
+    panel.classList.toggle('is-open', notesOpen);
+    notesBtn.setAttribute('aria-pressed', String(notesOpen));
+    if (notesOpen) renderNotes();
+  }
+
+  document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+  document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+  notesBtn.addEventListener('click', function () { toggleNotes(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    if (k === 'n' || k === 'N') { e.preventDefault(); toggleNotes(); return; }
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown') { e.preventDefault(); go(cur + 1); return; }
+    if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') { e.preventDefault(); go(cur - 1); return; }
+    if (k === 'Home') { e.preventDefault(); go(0); return; }
+    if (k === 'End') { e.preventDefault(); go(slides.length - 1); return; }
+    if (k === ' ') {
+      var t = e.target;
+      if (t && t.closest && t.closest('video, button, a, input, textarea')) return;
+      e.preventDefault();
+      go(cur + 1);
+    }
+    if (k === 'Escape') toggleNotes(false);
+  });
+
+  slides.forEach(function (s, i) {
+    if (i !== 0) s.setAttribute('aria-hidden', 'true');
+  });
+
+  var start = parseInt((location.hash || '').replace('#', ''), 10);
+  if (start >= 1 && start <= slides.length) {
+    slides[0].classList.remove('is-active');
+    slides[0].setAttribute('aria-hidden', 'true');
+    cur = start - 1;
+    slides[cur].classList.add('is-active');
+    slides[cur].removeAttribute('aria-hidden');
+  }
+  count.textContent = (cur + 1) + ' / ' + slides.length;
+
+  window.addEventListener('hashchange', function () {
+    var n = parseInt((location.hash || '').replace('#', ''), 10);
+    if (n >= 1 && n <= slides.length) go(n - 1);
+  });
+  window.addEventListener('resize', fit);
+  window.addEventListener('beforeprint', pauseVideos);
+  fit();
+})();
+</script>
+</body>
+</html>

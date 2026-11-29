@@ -9,7 +9,8 @@ Deadline: 30 Nov 2026, 11:59 PM SGT, through the submission link on the Luma eve
 | `facts.md` | Every number, with its source and as-of time |
 | `presentation-script.md` | 16 slides with speaker notes, ordered by the judging rubric |
 | `qoder-deck-prompt.md` | One prompt for Qoder Desktop that builds the deck in `deck/` |
-| `demo/dashboard-demo.mp4` | Narrated dashboard demo, 2:27, 1080p, SDR |
+| `qoder-deck-update-prompt.md` | Follow-up prompt that moves the generated deck to the credits and Huang story |
+| `demo/dashboard-demo.mp4` | Narrated dashboard demo, 2:32, 1080p, SDR |
 | `demo/narration.json`, `demo/build_demo.py` | Narration text and the script that rebuilds the video |
 | `evidence/decisions.csv` | The decision log: 4,706 lines, every agent decision including rejections |
 | `evidence/trades.csv` | 24 trades with entry and exit fills, order ids, stops, P&L and exit reasons |
