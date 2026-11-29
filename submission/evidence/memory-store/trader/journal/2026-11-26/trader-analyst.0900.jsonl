@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-26T09:00:48-05:00", "agent": "trader-analyst", "action": "SKIP", "symbol": null, "leg": null, "reason": "Scout skipped: 2026-11-26 is closed and absent from calendar sessions; persisted empty watchlist and notes.", "data": {"cycle_id": "2026-11-26T09:00", "date": "2026-11-26", "candidates": 0, "calendar_closed": true, "market_state": "AFTER_HOURS_END"}}

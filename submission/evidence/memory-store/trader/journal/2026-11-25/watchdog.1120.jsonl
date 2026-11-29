@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-25T11:20:57-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.DE", "leg": "orb", "reason": "Watchdog 1120: no halt, no closes; DE 56 held above stop 615.67 and vwap 614.20; DELL flat.", "data": {"total_asset": 93839.038, "positions": 1, "halt": null}}

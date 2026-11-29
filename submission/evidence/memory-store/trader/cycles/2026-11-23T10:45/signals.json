@@ -1,0 +1,357 @@
+{
+  "cycle_id": "2026-11-23T10:45",
+  "proposals": [
+    {
+      "id": "orb-US.ZS",
+      "leg": "orb",
+      "symbol": "US.ZS",
+      "side": "short",
+      "entry_ref_price": 227.15,
+      "stop_price": 233.36,
+      "price": 227.15,
+      "market_cap": 31766316264.36,
+      "thesis": "Stock in play (relative volume 11.61x) broke below its opening range with VWAP confirming.",
+      "invalidation": "Price reaches the stop, crosses VWAP at a half-hour check, or the session reaches the flatten time.",
+      "inputs": {
+        "range_high": 247.9,
+        "range_low": 228.28,
+        "vwap": 230.5368,
+        "atr14": 12.4158,
+        "relative_volume": 11.61
+      }
+    },
+    {
+      "id": "orb-US.ASTS",
+      "leg": "orb",
+      "symbol": "US.ASTS",
+      "side": "short",
+      "entry_ref_price": 26.19,
+      "stop_price": 28.13,
+      "price": 26.19,
+      "market_cap": 6998021074.2,
+      "thesis": "Stock in play (relative volume 1.02x) broke below its opening range with VWAP confirming.",
+      "invalidation": "Price reaches the stop, crosses VWAP at a half-hour check, or the session reaches the flatten time.",
+      "inputs": {
+        "range_high": 27.4,
+        "range_low": 26.2,
+        "vwap": 26.4643,
+        "atr14": 3.8752,
+        "relative_volume": 1.02
+      }
+    }
+  ],
+  "skipped": [
+    {
+      "symbol": "US.CRWV",
+      "leg": "orb",
+      "reason": "opening gap too large",
+      "evidence": {
+        "gap_pct": 29.08,
+        "max_gap_pct": 25.0
+      }
+    },
+    {
+      "symbol": "US.NBIS",
+      "leg": "orb",
+      "reason": "opening gap too large",
+      "evidence": {
+        "gap_pct": 35.11,
+        "max_gap_pct": 25.0
+      }
+    },
+    {
+      "symbol": "US.SNDK",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.78,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 9443327
+      }
+    },
+    {
+      "symbol": "US.AXTI",
+      "leg": "orb",
+      "reason": "opening gap too large",
+      "evidence": {
+        "gap_pct": 25.02,
+        "max_gap_pct": 25.0
+      }
+    },
+    {
+      "symbol": "US.AAOI",
+      "leg": "orb",
+      "reason": "opening gap too large",
+      "evidence": {
+        "gap_pct": 26.54,
+        "max_gap_pct": 25.0
+      }
+    },
+    {
+      "symbol": "US.SMCI",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.99,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 4990321
+      }
+    },
+    {
+      "symbol": "US.CRWD",
+      "leg": "orb",
+      "reason": "already entered today",
+      "evidence": {}
+    },
+    {
+      "symbol": "US.NVDA",
+      "leg": "orb",
+      "reason": "opening gap too large",
+      "evidence": {
+        "gap_pct": 33.1,
+        "max_gap_pct": 25.0
+      }
+    },
+    {
+      "symbol": "US.MSTR",
+      "leg": "orb",
+      "reason": "already entered today",
+      "evidence": {}
+    },
+    {
+      "symbol": "US.CBRS",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.79,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 1125437
+      }
+    },
+    {
+      "symbol": "US.IONQ",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.73,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 1762328
+      }
+    },
+    {
+      "symbol": "US.BE",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.68,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 1489167
+      }
+    },
+    {
+      "symbol": "US.AMD",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.65,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 3217113
+      }
+    },
+    {
+      "symbol": "US.WULF",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.88,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 4296691
+      }
+    },
+    {
+      "symbol": "US.RIOT",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.69,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 1957353
+      }
+    },
+    {
+      "symbol": "US.LITE",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.75,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 481802
+      }
+    },
+    {
+      "symbol": "US.TSLA",
+      "leg": "orb",
+      "reason": "already entered today",
+      "evidence": {}
+    },
+    {
+      "symbol": "US.CLS",
+      "leg": "orb",
+      "reason": "already entered today",
+      "evidence": {}
+    },
+    {
+      "symbol": "US.CRCL",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.79,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 631745
+      }
+    },
+    {
+      "symbol": "US.ANET",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.52,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 495724
+      }
+    },
+    {
+      "symbol": "US.RKLB",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.8,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 1436066
+      }
+    },
+    {
+      "symbol": "US.PLTR",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.55,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 1435056
+      }
+    },
+    {
+      "symbol": "US.ASML",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.98,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 172945
+      }
+    },
+    {
+      "symbol": "US.ANT",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.45,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 21139423
+      }
+    },
+    {
+      "symbol": "US.SPCX",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.73,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 8777745
+      }
+    },
+    {
+      "symbol": "US.GOOG",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.89,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 1986743
+      }
+    },
+    {
+      "symbol": "US.COIN",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.8,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 604593
+      }
+    },
+    {
+      "symbol": "US.SHEL",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.77,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 355471
+      }
+    },
+    {
+      "symbol": "US.APLD",
+      "leg": "orb",
+      "reason": "no breakout yet",
+      "evidence": {
+        "side": "long",
+        "last": 14.435,
+        "breakout_level": 15.49,
+        "range_high": 15.49,
+        "range_low": 14.01,
+        "vwap": 14.3571,
+        "beyond": -1.055,
+        "max_beyond": 0.9236,
+        "relative_volume": 1.89,
+        "quote_time": 1795448739399
+      }
+    },
+    {
+      "symbol": "US.IREN",
+      "leg": "orb",
+      "reason": "no breakout yet",
+      "evidence": {
+        "side": "long",
+        "last": 15.4795,
+        "breakout_level": 15.995,
+        "range_high": 15.995,
+        "range_low": 14.54,
+        "vwap": 15.0179,
+        "beyond": -0.5155,
+        "max_beyond": 1.3037,
+        "relative_volume": 1.47,
+        "quote_time": 1795448739485
+      }
+    }
+  ]
+}

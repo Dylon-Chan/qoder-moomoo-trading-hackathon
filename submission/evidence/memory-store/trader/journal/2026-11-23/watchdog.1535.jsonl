@@ -1,0 +1,2 @@
+{"ts_et": "2026-11-23T15:36:13-05:00", "agent": "watchdog", "action": "EXIT", "symbol": "US.ZS", "leg": "orb", "reason": "price crossed VWAP against the position", "data": {"qty": 60, "avg_fill_price": 229.01, "order_id": "3309575", "pnl": -102.24, "risk_usd": 335.04}}
+{"ts_et": "2026-11-23T15:36:13-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.ZS", "leg": "watchdog", "reason": "watchdog run: no halt; 6 positions checked, 1 close (ZS VWAP), equity 96283.017", "data": {"total_asset": 96283.017, "positions": 6, "halt": null}}

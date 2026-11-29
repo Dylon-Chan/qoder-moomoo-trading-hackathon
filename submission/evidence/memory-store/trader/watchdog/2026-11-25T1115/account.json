@@ -1,0 +1,16 @@
+{
+ "total_asset": 93960.838,
+ "long_mv": 35393.96,
+ "short_mv": 0.0,
+ "positions": [
+  {
+   "symbol": "US.DE",
+   "qty": 56.0,
+   "cur_price": 632.035,
+   "vwap": 613.9590574113029
+  }
+ ],
+ "day_start_equity": 93617.033,
+ "start_equity": 100000,
+ "orders_today": 3
+}

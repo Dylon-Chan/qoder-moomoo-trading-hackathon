@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-20T11:16:28-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "ALL", "leg": "watchdog", "reason": "Checks passed: 2 shorts (NBIS, ADI) below stops and VWAP; no closes, no halt", "data": {"total_asset": 98941.851, "positions": 2, "halt": null, "orders_today": 4}}

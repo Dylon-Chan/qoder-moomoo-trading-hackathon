@@ -56,8 +56,8 @@ class RiskGate(unittest.TestCase):
 
     def test_wide_stop_is_sized_by_risk(self):
         ticket = gate([proposal(stop_price=90.0)])["approved"][0]
-        self.assertEqual(ticket["qty"], 100)
-        self.assertEqual(ticket["risk_usd"], 1000)
+        self.assertEqual(ticket["qty"], 200)
+        self.assertEqual(ticket["risk_usd"], 2000)
 
     def test_competition_cap_is_a_share_of_the_starting_balance(self):
         ticket = gate([proposal()], total_asset=110_000, day_start_equity=110_000)["approved"][0]
@@ -93,8 +93,8 @@ class RiskGate(unittest.TestCase):
     def test_gross_exposure_cap_limits_later_tickets(self):
         many = [proposal(id=f"p{i}", symbol=f"US.S{i}") for i in range(8)]
         result = gate(many)
-        self.assertEqual(len(result["approved"]), 4)
-        self.assertEqual(sum(t["notional_usd"] for t in result["approved"]), 140_000)
+        self.assertEqual(len(result["approved"]), 5)
+        self.assertEqual(sum(t["notional_usd"] for t in result["approved"]), 160_000)
         self.assertEqual(result["rejected"][0]["reason"], "size rounds to zero after the caps")
 
     def test_half_day_keeps_the_morning_cutoff_for_breakout_entries(self):
@@ -601,7 +601,7 @@ class OpenSelection(unittest.TestCase):
     def test_filters_small_cheap_and_gapped_names(self):
         universe = [universe_row("US.TINY", cap=2e8), universe_row("US.CHEAP"), universe_row("US.GAP"), universe_row("US.OK")]
         snaps = [open_snap("US.TINY", 9e9), open_snap("US.CHEAP", 9e9, last=3.0),
-                 open_snap("US.GAP", 9e9, open=60.0), open_snap("US.OK", 1e6)]
+                 open_snap("US.GAP", 9e9, open=70.0), open_snap("US.OK", 1e6)]
         self.assertEqual([a["symbol"] for a in self.select(universe, snaps)["added"]], ["US.OK"])
 
     def test_falls_back_to_volume_ratio_without_a_turnover_baseline(self):
@@ -764,7 +764,7 @@ class SpyHolidayLeg(unittest.TestCase):
     def test_open_breakouts_shrink_it_to_the_intraday_gross_headroom(self):
         open_positions = [{"symbol": f"US.B{i}", "qty": 100, "cur_price": 325.0} for i in range(4)]
         ticket = self.holiday_ticket(positions=open_positions)["approved"][0]
-        self.assertEqual(ticket["qty"], 16)
+        self.assertEqual(ticket["qty"], 41)
 
     def test_the_daily_loss_stop_blocks_the_entry(self):
         self.assertEqual(self.holiday_ticket(total_asset=96_900)["halt"], "daily loss stop reached")

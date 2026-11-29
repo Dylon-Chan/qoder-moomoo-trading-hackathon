@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-25T11:51:15-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "NONE", "leg": null, "reason": "Watchdog 11:50 ET: no halt, no closes; 2 positions (US.INSM, US.DE) above stops and VWAP; kill switch inactive.", "data": {"total_asset": 93624.272, "positions": 2, "halt": null, "orders_today": 4}}

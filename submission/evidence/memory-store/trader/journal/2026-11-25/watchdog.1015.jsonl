@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-25T10:15:59-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.DELL", "leg": "orb", "reason": "Watchdog 10:15 ET: no halt, no closes; DELL 92 @273.121 above stop 258.72, price below VWAP 275.564 but outside VWAP check window; total_asset 93689.551, 1 position", "data": {"total_asset": 93689.551, "positions": 1, "halt": null}}

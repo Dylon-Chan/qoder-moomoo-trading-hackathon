@@ -1,0 +1,144 @@
+{
+  "candidates": [
+    {
+      "symbol": "US.AXTI",
+      "pre_market_change_pct": -23.72,
+      "pre_market_dollar_volume": 8896156,
+      "market_cap": 2075511844.58,
+      "score": 0.0010168844325741419
+    },
+    {
+      "symbol": "US.NBIS",
+      "pre_market_change_pct": -18.83,
+      "pre_market_dollar_volume": 130689327,
+      "market_cap": 25573308980.55,
+      "score": 0.0009625071543462231
+    },
+    {
+      "symbol": "US.IREN",
+      "pre_market_change_pct": -18.31,
+      "pre_market_dollar_volume": 27392502,
+      "market_cap": 5495428083.95,
+      "score": 0.0009124811360443817
+    },
+    {
+      "symbol": "US.SNDK",
+      "pre_market_change_pct": -19.15,
+      "pre_market_dollar_volume": 324252854,
+      "market_cap": 88731648014,
+      "score": 0.0006997891201038731
+    },
+    {
+      "symbol": "US.CRWV",
+      "pre_market_change_pct": -19.99,
+      "pre_market_dollar_volume": 82437634,
+      "market_cap": 23693736471.02,
+      "score": 0.0006954281986297375
+    },
+    {
+      "symbol": "US.DELL",
+      "pre_market_change_pct": -18.78,
+      "pre_market_dollar_volume": 338692707,
+      "market_cap": 187742788820,
+      "score": 0.0003388169363865404
+    },
+    {
+      "symbol": "US.AAOI",
+      "pre_market_change_pct": -9.38,
+      "pre_market_dollar_volume": 11381146,
+      "market_cap": 3485596108.8,
+      "score": 0.00030621947625155695
+    },
+    {
+      "symbol": "US.CRDO",
+      "pre_market_change_pct": -19.16,
+      "pre_market_dollar_volume": 28300140,
+      "market_cap": 20009361190.28,
+      "score": 0.0002709499735056029
+    },
+    {
+      "symbol": "US.MU",
+      "pre_market_change_pct": -19.13,
+      "pre_market_dollar_volume": 874820377,
+      "market_cap": 713393966258.82,
+      "score": 0.00023453006449751355
+    },
+    {
+      "symbol": "US.MSTR",
+      "pre_market_change_pct": -12.18,
+      "pre_market_dollar_volume": 55408702,
+      "market_cap": 32753599772.85,
+      "score": 0.0002060485726443832
+    },
+    {
+      "symbol": "US.APLD",
+      "pre_market_change_pct": -17.22,
+      "pre_market_dollar_volume": 3803754,
+      "market_cap": 3695170850.8,
+      "score": 0.00017727473308546286
+    },
+    {
+      "symbol": "US.ALAB",
+      "pre_market_change_pct": -19.64,
+      "pre_market_dollar_volume": 27494421,
+      "market_cap": 33435810947.5,
+      "score": 0.00016152147330227948
+    },
+    {
+      "symbol": "US.LITE",
+      "pre_market_change_pct": -17.25,
+      "pre_market_dollar_volume": 38428551,
+      "market_cap": 44181784000,
+      "score": 0.0001499966917816382
+    },
+    {
+      "symbol": "US.BMNR",
+      "pre_market_change_pct": -12.41,
+      "pre_market_dollar_volume": 9433524,
+      "market_cap": 8256624456.78,
+      "score": 0.0001418270890797884
+    },
+    {
+      "symbol": "US.RIOT",
+      "pre_market_change_pct": -9.96,
+      "pre_market_dollar_volume": 8542482,
+      "market_cap": 6130505988.1,
+      "score": 0.00013873445964901582
+    },
+    {
+      "symbol": "US.BE",
+      "pre_market_change_pct": -14.09,
+      "pre_market_dollar_volume": 45367123,
+      "market_cap": 46243662726.49,
+      "score": 0.000138273986657889
+    },
+    {
+      "symbol": "US.COHR",
+      "pre_market_change_pct": -15.02,
+      "pre_market_dollar_volume": 33248403,
+      "market_cap": 38651169204.56,
+      "score": 0.00012918604870527033
+    },
+    {
+      "symbol": "US.ASTS",
+      "pre_market_change_pct": -11.88,
+      "pre_market_dollar_volume": 7150838,
+      "market_cap": 7097262456,
+      "score": 0.00011971264959169147
+    },
+    {
+      "symbol": "US.CRCL",
+      "pre_market_change_pct": -10.99,
+      "pre_market_dollar_volume": 13131027,
+      "market_cap": 12242714122.88,
+      "score": 0.00011782683595189457
+    },
+    {
+      "symbol": "US.AMAT",
+      "pre_market_change_pct": -12.99,
+      "pre_market_dollar_volume": 231581529,
+      "market_cap": 256935108145.68,
+      "score": 0.00011708598487746469
+    }
+  ]
+}

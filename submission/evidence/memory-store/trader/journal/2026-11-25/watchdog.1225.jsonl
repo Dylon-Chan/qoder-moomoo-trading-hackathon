@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-25T12:26:04-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.INSM", "leg": "watchdog", "reason": "Watchdog 12:25 ET: 2 positions (US.INSM 208, US.DE 56), stops on file, no halt, no closes; DELL closed earlier today", "data": {"total_asset": 94040.672, "positions": 2, "halt": null, "day_start_equity": 93617.033}}

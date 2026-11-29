@@ -1,0 +1,2 @@
+{"ts_et": "2026-11-24T11:02:42-05:00", "agent": "watchdog", "action": "EXIT", "symbol": "US.BURL", "leg": "orb", "reason": "stop hit: last 252.735 below stop 254.32", "data": {"qty": 140, "avg_fill_price": 252.131, "order_id": "3310894", "pnl": -1015.84, "risk_usd": 709.38, "key": "wd-2026-11-24-US.BURL"}}
+{"ts_et": "2026-11-24T11:02:42-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.BURL", "leg": "orb", "reason": "watchdog run: closed BURL on stop; BILL short held; no halt", "data": {"total_asset": 94886.374, "positions": 1, "halt": null, "orders_today": 5}}

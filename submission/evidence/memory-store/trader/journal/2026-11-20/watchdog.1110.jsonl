@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-20T11:12:02-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "ALL", "leg": null, "reason": "watchdog check: no halt, no closes; 2 open shorts (NBIS, ADI) above water vs stops", "data": {"total_asset": 99152.756, "positions": 2, "halt": null, "orders_today": 4}}

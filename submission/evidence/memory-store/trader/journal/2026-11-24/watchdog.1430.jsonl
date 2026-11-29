@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-24T14:31:12-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "ACCOUNT", "leg": "watchdog", "reason": "Routine check 14:30 ET: no halt, no closes; DLTR long and INSM short both above/below stops and on-side of VWAP; no open orders.", "data": {"total_asset": 94004.322, "positions": 2, "orders_today": 10, "halt": null, "closes": 0, "kill_switch": false}}

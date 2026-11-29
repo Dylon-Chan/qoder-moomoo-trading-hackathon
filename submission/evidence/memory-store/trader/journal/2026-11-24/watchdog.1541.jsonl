@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-24T15:41:09-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "NONE", "leg": null, "reason": "Watchdog check: no halt, no closes; shorts SPY -49 and INSM -211 within stops", "data": {"total_asset": 93741.703, "positions": 2, "halt": null, "day_start_equity": 96520.731, "orders_today": 12}}

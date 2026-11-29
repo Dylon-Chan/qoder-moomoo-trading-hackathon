@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-24T12:40:51-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.DLTR", "leg": "watchdog", "reason": "Watchdog 1240: no halt, no closes; 2 open positions (DLTR long, A short) within stops", "data": {"total_asset": 94855.747, "positions": 2, "halt": null, "closes": 0, "day_start_equity": 96520.731}}

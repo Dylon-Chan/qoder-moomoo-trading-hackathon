@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-26T09:30:21-05:00", "agent": "trader-orchestrator", "action": "NOTE", "symbol": null, "leg": "none", "reason": "Prepare cycle: watchlist for 2026-11-26 exists but has no candidates; no strategist run.", "data": {"candidates": 0}}

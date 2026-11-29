@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-24T13:03:38-05:00", "agent": "orchestrator", "action": "NOTE", "symbol": "US.INSM", "leg": "orb", "reason": "Entries cycle 13:00 complete: 1 proposal, 1 approved, 1 filled (short 211 @ 170.17, order 3311209); 31 skips journaled by strategist.", "data": {"cycle_id": "2026-11-24T13:00", "proposals": 1, "approved": 1, "filled": 1}}

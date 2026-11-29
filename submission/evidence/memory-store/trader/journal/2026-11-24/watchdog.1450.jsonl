@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-24T14:51:30-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "ALL", "leg": "watchdog", "reason": "Routine check 14:50 ET: no halt, no closes; DLTR long and INSM short inside stops; day P&L -2.76% within 3% limit", "data": {"total_asset": 93852.132, "positions": 2, "orders_today": 10, "halt": null, "day_start_equity": 96520.731}}

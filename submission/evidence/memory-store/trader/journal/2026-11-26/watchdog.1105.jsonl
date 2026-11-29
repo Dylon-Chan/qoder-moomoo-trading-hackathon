@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-26T11:05:53-05:00", "agent": "watchdog", "action": "HALT", "symbol": "ALL", "leg": "watchdog", "reason": "market closed today (Thanksgiving); no orders or closes; equity 94454.272, 2 positions", "data": {"total_asset": 94454.272, "positions": 2, "halt": "market closed today"}}

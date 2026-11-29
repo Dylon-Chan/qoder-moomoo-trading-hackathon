@@ -1,0 +1,235 @@
+{
+  "synced_at_et": "2026-11-28 05:22:17",
+  "trades_from_fills": {
+    "all": {
+      "closed": 22,
+      "winners": 5,
+      "hit_rate": 0.2273,
+      "average_win_usd": 553.66,
+      "average_loss_usd": -528.41,
+      "profit_factor": 0.308,
+      "net_pnl_usd": -6214.63,
+      "cumulative_r": -10.3,
+      "expectancy_usd": -282.48
+    },
+    "orb": {
+      "closed": 20,
+      "winners": 5,
+      "hit_rate": 0.25,
+      "average_win_usd": 553.66,
+      "average_loss_usd": -583.18,
+      "profit_factor": 0.316,
+      "net_pnl_usd": -5979.43,
+      "cumulative_r": -7.87,
+      "expectancy_usd": -298.97
+    },
+    "spy_close": {
+      "closed": 2,
+      "winners": 0,
+      "hit_rate": 0.0,
+      "average_win_usd": null,
+      "average_loss_usd": -117.6,
+      "profit_factor": 0.0,
+      "net_pnl_usd": -235.21,
+      "cumulative_r": -2.44,
+      "expectancy_usd": -117.6
+    }
+  },
+  "equity_metrics_to_24_nov": {
+    "sessions": 6,
+    "cumulativeReturn": -0.06382967000000006,
+    "maxDrawdown": {
+      "closes": 0.07171283314686361,
+      "intraday": 0.07450629273133347
+    },
+    "worstDay": {
+      "date": "2026-11-23",
+      "dayReturn": -0.04292036340669225
+    },
+    "sharpe": {
+      "annualised": -8.326707998079875,
+      "n": 6,
+      "standardError": 6.912151534829125
+    }
+  },
+  "credits": {
+    "total": 6522.770000000003,
+    "setupChecks": 58.409999999999854,
+    "byAgent": {
+      "executor": 260.55,
+      "reporter": 59.2,
+      "analyst": 225.85,
+      "strategist": 705.4999999999997,
+      "watchdog": 3292.5900000000024,
+      "orchestrator": 1523.5400000000004,
+      "risk-manager": 183.48999999999998
+    },
+    "perClosedTrade": 293.8345454545456
+  },
+  "dashboard_issues": [
+    {
+      "code": "books.exit-without-entry",
+      "effect": "mismatch",
+      "count": 1,
+      "examples": [
+        "trader/journal/2026-11-23/watchdog.1535.jsonl#1.0"
+      ]
+    },
+    {
+      "code": "books.journal-pnl-differs-from-fills",
+      "effect": "mismatch",
+      "count": 2,
+      "examples": [
+        "trader/journal/2026-11-23/watchdog.0930.jsonl#2.0",
+        "trader/journal/2026-11-23/watchdog.0930.jsonl#1.0"
+      ]
+    },
+    {
+      "code": "broker.order-envelope-variant",
+      "effect": "absorbed",
+      "count": 79,
+      "examples": [
+        "trader/watchdog/2026-11-17T1055/orders.json",
+        "trader/watchdog/2026-11-17T1155/orders.json",
+        "trader/watchdog/2026-11-17T1245/orders.json",
+        "trader/watchdog/2026-11-17T1345/orders.json",
+        "trader/watchdog/2026-11-17T1400/orders.json"
+      ]
+    },
+    {
+      "code": "broker.setup-check-order",
+      "effect": "absorbed",
+      "count": 14,
+      "examples": [
+        "trader/watchdog/2026-11-17T1055/orders.json#3295723",
+        "trader/watchdog/2026-11-17T1155/orders.json#3295723",
+        "trader/watchdog/2026-11-17T1245/orders.json#3295723",
+        "trader/watchdog/2026-11-17T1345/orders.json#3295723",
+        "trader/watchdog/2026-11-17T1400/orders.json#3295723"
+      ]
+    },
+    {
+      "code": "broker.unprefixed-symbol",
+      "effect": "absorbed",
+      "count": 306,
+      "examples": [
+        "trader/watchdog/2026-11-17T1055/orders.json",
+        "trader/watchdog/2026-11-17T1155/orders.json",
+        "trader/watchdog/2026-11-17T1245/orders.json",
+        "trader/watchdog/2026-11-17T1345/orders.json",
+        "trader/watchdog/2026-11-17T1400/orders.json"
+      ]
+    },
+    {
+      "code": "broker.unreadable-order",
+      "effect": "dropped",
+      "count": 20,
+      "examples": [
+        "trader/watchdog/2026-11-20T1445/orders.json",
+        "trader/watchdog/2026-11-24T1555/orders.json"
+      ]
+    },
+    {
+      "code": "journal.agent-alias",
+      "effect": "absorbed",
+      "count": 4038,
+      "examples": [
+        "trader/journal/2026-11-17/trader-analyst.jsonl#1",
+        "trader/journal/2026-11-17/trader-analyst.jsonl#2",
+        "trader/journal/2026-11-17/trader-analyst.jsonl#3",
+        "trader/journal/2026-11-17/trader-analyst.jsonl#4",
+        "trader/journal/2026-11-17/trader-analyst.jsonl#5"
+      ]
+    },
+    {
+      "code": "journal.duplicate-exit",
+      "effect": "absorbed",
+      "count": 1,
+      "examples": [
+        "trader/journal/2026-11-18/watchdog.1550.jsonl#1.0"
+      ]
+    },
+    {
+      "code": "journal.legacy-file-name",
+      "effect": "absorbed",
+      "count": 15,
+      "examples": [
+        "trader/journal/2026-11-17/trader-analyst.jsonl",
+        "trader/journal/2026-11-17/trader-executor.jsonl",
+        "trader/journal/2026-11-17/trader-orchestrator.jsonl",
+        "trader/journal/2026-11-17/trader-reporter.jsonl",
+        "trader/journal/2026-11-17/trader-risk-manager.jsonl"
+      ]
+    },
+    {
+      "code": "journal.placeholder-leg",
+      "effect": "absorbed",
+      "count": 231,
+      "examples": [
+        "trader/journal/2026-11-17/watchdog.jsonl#1",
+        "trader/journal/2026-11-17/watchdog.jsonl#2",
+        "trader/journal/2026-11-17/watchdog.jsonl#3",
+        "trader/journal/2026-11-17/watchdog.jsonl#4",
+        "trader/journal/2026-11-17/watchdog.jsonl#5"
+      ]
+    },
+    {
+      "code": "journal.placeholder-symbol",
+      "effect": "absorbed",
+      "count": 307,
+      "examples": [
+        "trader/journal/2026-11-17/trader-orchestrator.jsonl#1",
+        "trader/journal/2026-11-17/trader-orchestrator.jsonl#2",
+        "trader/journal/2026-11-17/trader-orchestrator.jsonl#3",
+        "trader/journal/2026-11-17/trader-orchestrator.jsonl#5",
+        "trader/journal/2026-11-17/watchdog.jsonl#3"
+      ]
+    },
+    {
+      "code": "journal.setup-check",
+      "effect": "absorbed",
+      "count": 415,
+      "examples": [
+        "trader/journal/2026-11-17/trader-analyst.jsonl#1",
+        "trader/journal/2026-11-17/trader-analyst.jsonl#2",
+        "trader/journal/2026-11-17/trader-analyst.jsonl#3",
+        "trader/journal/2026-11-17/trader-analyst.jsonl#4",
+        "trader/journal/2026-11-17/trader-analyst.jsonl#5"
+      ]
+    },
+    {
+      "code": "journal.unknown-agent",
+      "effect": "dropped",
+      "count": 3,
+      "examples": [
+        "trader/journal/2026-11-20/risk.1000.jsonl#1",
+        "trader/journal/2026-11-24/risk.1100.jsonl#1",
+        "trader/journal/2026-11-24/risk.1100.jsonl#2"
+      ]
+    },
+    {
+      "code": "runs.no-cycle-for-run",
+      "effect": "mismatch",
+      "count": 8,
+      "examples": [
+        "sess_00wobl6ql9hxcwzfh2k0",
+        "sess_00woa90jri800ygkloy1",
+        "sess_00wo8wuh666f460wbdon",
+        "sess_00wo7kob6cpvk8k9t3b9",
+        "sess_00wo68i4k5on8wsd9ikg"
+      ]
+    },
+    {
+      "code": "runs.unknown-event-type",
+      "effect": "absorbed",
+      "count": 16,
+      "examples": [
+        "sess_00wochataicxsxzmjvs2",
+        "sess_00whdd80okl4xsq613bn",
+        "sess_00wh401hmbz0gt2t7gk3",
+        "sess_00wh401hcbl6o8huh2i2",
+        "sess_00wh2nus4vugwubn3mkb"
+      ]
+    }
+  ]
+}

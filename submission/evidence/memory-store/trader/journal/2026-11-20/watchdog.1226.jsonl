@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-20T12:26:26-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.ADI", "leg": "watchdog", "reason": "Watchdog checks passed: 2 shorts (US.ADI, US.NBIS) below stops and VWAP; no closes, no halt", "data": {"total_asset": 100116.496, "positions": 2, "halt": null, "closes": 0, "cancel_open_orders": false, "day_start_equity": 100251.442}}

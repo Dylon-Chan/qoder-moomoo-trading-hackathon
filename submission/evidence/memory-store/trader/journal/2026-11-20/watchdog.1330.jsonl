@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-20T13:32:05-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "-", "leg": "-", "reason": "Watchdog check: 4 open positions, all stops and VWAP intact, no halt, no closes; equity 100274.161", "data": {"total_asset": 100274.161, "positions": 4, "halt": null, "closes": 0, "cancel_open_orders": false}}

@@ -1,0 +1,1 @@
+{"total_asset": 93876.577, "long_mv": 35471.75, "short_mv": -35923.805, "positions": [{"symbol": "US.INSM", "qty": -211.0, "cur_price": 170.255, "vwap": 170.46061870700197}, {"symbol": "US.DLTR", "qty": 230.0, "cur_price": 154.225, "vwap": 153.92389777197562}], "day_start_equity": 96520.731, "start_equity": 100000, "orders_today": 10}

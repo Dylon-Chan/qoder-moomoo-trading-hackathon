@@ -1,0 +1,281 @@
+{
+  "cycle_id": "2026-11-20T12:30",
+  "proposals": [
+    {
+      "id": "orb-US.ROST",
+      "leg": "orb",
+      "symbol": "US.ROST",
+      "side": "long",
+      "entry_ref_price": 216.22,
+      "stop_price": 211.87,
+      "price": 216.22,
+      "market_cap": 12708361840.4,
+      "thesis": "Stock in play (relative volume 5.71x) broke above its opening range with VWAP confirming.",
+      "invalidation": "Price reaches the stop, crosses VWAP at a half-hour check, or the session reaches the flatten time.",
+      "inputs": {
+        "range_high": 216.12,
+        "range_low": 208.42,
+        "vwap": 213.2963,
+        "atr14": 8.7052,
+        "relative_volume": 5.71
+      }
+    }
+  ],
+  "skipped": [
+    {
+      "symbol": "US.SNDK",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.48,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 5718023
+      }
+    },
+    {
+      "symbol": "US.AXTI",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.48,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 688802
+      }
+    },
+    {
+      "symbol": "US.NBIS",
+      "leg": "orb",
+      "reason": "already entered today",
+      "evidence": {}
+    },
+    {
+      "symbol": "US.AAOI",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.54,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 868867
+      }
+    },
+    {
+      "symbol": "US.IREN",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.88,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 7012362
+      }
+    },
+    {
+      "symbol": "US.CRWV",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.56,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 4212047
+      }
+    },
+    {
+      "symbol": "US.DECK",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.65,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 102996
+      }
+    },
+    {
+      "symbol": "US.APLD",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.84,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 2116311
+      }
+    },
+    {
+      "symbol": "US.CBRS",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.47,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 699972
+      }
+    },
+    {
+      "symbol": "US.BE",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.73,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 1504541
+      }
+    },
+    {
+      "symbol": "US.WULF",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.58,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 2791993
+      }
+    },
+    {
+      "symbol": "US.MSTR",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.86,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 1408281
+      }
+    },
+    {
+      "symbol": "US.IONQ",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.49,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 1148478
+      }
+    },
+    {
+      "symbol": "US.MRVL",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.6,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 1994132
+      }
+    },
+    {
+      "symbol": "US.AMD",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.74,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 3514943
+      }
+    },
+    {
+      "symbol": "US.SLS",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.35,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 736119
+      }
+    },
+    {
+      "symbol": "US.AMAT",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.88,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 459289
+      }
+    },
+    {
+      "symbol": "US.SOFI",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.93,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 3033659
+      }
+    },
+    {
+      "symbol": "US.ASTS",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.46,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 884079
+      }
+    },
+    {
+      "symbol": "US.LITE",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.37,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 274793
+      }
+    },
+    {
+      "symbol": "US.ADI",
+      "leg": "orb",
+      "reason": "already entered today",
+      "evidence": {}
+    },
+    {
+      "symbol": "US.KKR",
+      "leg": "orb",
+      "reason": "relative volume below the threshold",
+      "evidence": {
+        "relative_volume": 0.45,
+        "threshold": 1.0,
+        "method": "exact",
+        "opening_volume": 66635
+      }
+    },
+    {
+      "symbol": "US.INTU",
+      "leg": "orb",
+      "reason": "already entered today",
+      "evidence": {}
+    },
+    {
+      "symbol": "US.PDD",
+      "leg": "orb",
+      "reason": "no breakout yet",
+      "evidence": {
+        "side": "short",
+        "last": 85.1628,
+        "breakout_level": 84.82,
+        "range_high": 87.64,
+        "range_low": 84.82,
+        "vwap": 86.0637,
+        "beyond": -0.3428,
+        "max_beyond": 1.5505,
+        "relative_volume": 2.06,
+        "quote_time": 1795195841503
+      }
+    }
+  ]
+}

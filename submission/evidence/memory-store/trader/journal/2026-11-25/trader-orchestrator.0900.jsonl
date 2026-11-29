@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-25T09:08:38-05:00", "agent": "trader-orchestrator", "action": "NOTE", "symbol": null, "leg": "scout", "reason": "Scout cycle complete: analyst watchlist 2026-11-25.json verified with 20 candidates; no save step for scout.", "data": {"cycle_id": "2026-11-25T09:00", "candidates": 20}}

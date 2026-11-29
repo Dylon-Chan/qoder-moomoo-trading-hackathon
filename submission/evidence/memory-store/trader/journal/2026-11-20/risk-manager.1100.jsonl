@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-20T11:03:04-05:00", "agent": "risk-manager", "action": "APPROVE", "symbol": "US.NBIS", "leg": "orb", "reason": "Gate passed: short 113 @ 87.23 stop 96.05, risk 86.49, within all limits", "data": {"qty": 113, "limit_price": 87.23, "stop_price": 96.05, "risk_usd": 986.49, "notional_usd": 9867.16, "key": "2026-11-20T11:00-US.NBIS-orb"}}

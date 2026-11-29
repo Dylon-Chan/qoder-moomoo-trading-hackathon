@@ -1,0 +1,60 @@
+{
+  "sessions": 5,
+  "cumulative_return": -0.03479268999999996,
+  "daily_returns": {
+    "2026-11-17": 0.0034518599999999733,
+    "2026-11-18": -0.0009342152198512643,
+    "2026-11-19": 0.0,
+    "2026-11-20": 0.005962747149312886,
+    "2026-11-23": -0.04292036340669225
+  },
+  "max_drawdown": 0.04292036340669225,
+  "sharpe_annualised": -5.378363347917307,
+  "trades": {
+    "closed": 15,
+    "hit_rate": 0.26666666666666666,
+    "average_win": 689.788,
+    "average_loss": -560.4947272727272,
+    "expectancy_usd": -227.08599999999998,
+    "profit_factor": 0.4475189288943112,
+    "by_leg": {
+      "orb": {
+        "closed": 14,
+        "pnl": -3300.939999999999
+      },
+      "spy_close": {
+        "closed": 1,
+        "pnl": -105.35
+      }
+    },
+    "distinct_tickers": [
+      "US.ADI",
+      "US.ASTS",
+      "US.CLS",
+      "US.CRWD",
+      "US.INTU",
+      "US.MDLN",
+      "US.MSTR",
+      "US.NBIS",
+      "US.PDD",
+      "US.ROST",
+      "US.SHAZ",
+      "US.SPY",
+      "US.TSLA",
+      "US.TTWO"
+    ]
+  },
+  "decisions": {
+    "SCOUT": 80,
+    "PROPOSE": 23,
+    "SKIP": 2772,
+    "APPROVE": 24,
+    "REJECT": 7,
+    "ENTER": 14,
+    "EXIT": 16,
+    "CANCEL": 2,
+    "HALT": 23,
+    "KILL_SWITCH": 0,
+    "NOTE": 498
+  }
+}

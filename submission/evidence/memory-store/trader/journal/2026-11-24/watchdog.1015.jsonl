@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-24T10:15:36-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.BBY", "leg": "orb", "reason": "Routine check: flat (BBY short stopped earlier), no open orders, no halt.", "data": {"total_asset": 95907.232, "positions": 0, "halt": null}}

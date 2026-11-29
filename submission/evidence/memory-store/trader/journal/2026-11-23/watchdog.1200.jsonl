@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-23T12:00:53-05:00", "agent": "watchdog", "action": "NOTE", "symbol": null, "leg": null, "reason": "Watchdog 12:00 ET: no halt, 5 positions within stops, no closes or cancels", "data": {"total_asset": 95885.672, "positions": 5, "halt": null, "day_start_equity": 94842.653}}

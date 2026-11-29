@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-25T13:10:54-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "NONE", "leg": "watchdog", "reason": "Watchdog 1310: no halt, 2 positions (US.INSM, US.DE) above stops and VWAP, no closes or cancels", "data": {"total_asset": 94219.712, "positions": 2, "halt": null, "closes": 0, "cancel_open_orders": false}}

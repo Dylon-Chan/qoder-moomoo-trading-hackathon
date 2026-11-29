@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-20T10:11:12-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.INTU", "leg": null, "reason": "Watchdog check: no halt, no closes; INTU 127 shares above stop 291.25 and above VWAP 294.09", "data": {"total_asset": 100441.605, "positions": 1, "halt": null}}

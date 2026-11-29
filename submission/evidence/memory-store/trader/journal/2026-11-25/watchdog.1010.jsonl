@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-25T10:10:53-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.DELL", "leg": "watchdog", "reason": "Watchdog check: no halt, no closes; DELL stop 258.72 intact, last 275.605 above stop and near vwap 275.63", "data": {"total_asset": 93922.403, "positions": 1, "halt": null, "closes": 0, "cancel_open_orders": false, "kill_switch": false}}

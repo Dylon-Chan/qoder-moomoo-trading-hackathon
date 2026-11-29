@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-23T10:56:15-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "ALL", "leg": null, "reason": "Watchdog run clean: no halt, no closes, no cancels; 5 positions all inside stops; recovered US.ZS stop 232.89 into plan", "data": {"total_asset": 96820.047, "positions": 5, "halt": null, "day_start_equity": 94842.653}}

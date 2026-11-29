@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-24T15:26:04-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.INSM", "leg": null, "reason": "Watchdog 15:25 run: no halt, no closes; INSM short 211 below stop 173.78 and below VWAP 170.45; equity 93734.289, 1 position", "data": {"total_asset": 93734.289, "positions": 1, "halt": null}}

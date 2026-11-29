@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-20T14:11:45-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "ALL", "leg": "stop-check", "reason": "stop_check passed: no halt, 0 closes, 0 cancels; 4 positions inside stops and vwap; INTU already closed earlier today", "data": {"total_asset": 100084.406, "positions": 4, "halt": null, "day_start_equity": 100251.442, "orders_today": 6}}

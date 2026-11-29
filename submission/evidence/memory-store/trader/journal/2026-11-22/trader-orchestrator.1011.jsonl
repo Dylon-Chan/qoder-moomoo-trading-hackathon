@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-22T10:12:48-05:00", "agent": "trader-orchestrator", "action": "NOTE", "symbol": "US.SPY", "leg": "spy_holiday", "reason": "spy_holiday cycle ended with 0 proposals; market closed per strategist, cycle saved and stopped", "data": {"cycle_id": "2026-11-22T10:11", "proposals": 0, "skipped": 1}}

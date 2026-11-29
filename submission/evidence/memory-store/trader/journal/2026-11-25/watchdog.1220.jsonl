@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-25T12:21:13-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "none", "leg": null, "reason": "Watchdog 12:20 ET: no halt, no closes; 2 positions (INSM 208 above stop 166.24 and vwap, DE 56 above stop 615.67 and vwap); equity 94055.112", "data": {"total_asset": 94055.112, "positions": 2, "halt": null, "closes": 0, "orders_today": 4}}

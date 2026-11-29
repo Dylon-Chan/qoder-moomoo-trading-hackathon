@@ -1,0 +1,2 @@
+{"ts_et": "2026-11-24T10:11:18-05:00", "agent": "watchdog", "action": "EXIT", "symbol": "US.BBY", "leg": "orb", "reason": "stop hit: short cur_price 98.87 >= stop 98.87; closed via wd-2026-11-24-US.BBY", "data": {"qty": 379, "avg_fill_price": 98.904, "order_id": "3310731", "pnl": -610.569, "risk_usd": 597.683}}
+{"ts_et": "2026-11-24T10:11:18-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.BBY", "leg": null, "reason": "watchdog run: stop hit on BBY short, closed; no halt", "data": {"total_asset": 95907.232, "positions": 0, "halt": null}}

@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-26T10:15:23-05:00", "agent": "trader-orchestrator", "action": "NOTE", "symbol": "-", "leg": "orb", "reason": "Watchlist has no candidates and no open/universe file for today; no entries this cycle", "data": {"watchlist": "2026-11-26.json", "candidates": 0}}

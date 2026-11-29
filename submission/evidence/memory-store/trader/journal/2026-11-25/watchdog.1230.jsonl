@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-25T12:30:57-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.INSM", "leg": "watch", "reason": "Watchdog 12:30: no stop triggers, 2 open positions (INSM, DE), equity 94087.15, no halt", "data": {"total_asset": 94087.152, "positions": 2, "halt": null, "closes": 0, "cancel_open_orders": false}}

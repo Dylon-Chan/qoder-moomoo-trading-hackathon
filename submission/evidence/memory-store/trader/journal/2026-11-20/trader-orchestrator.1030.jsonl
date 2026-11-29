@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-20T10:36:49-05:00", "agent": "trader-orchestrator", "action": "NOTE", "symbol": "US.INTU", "leg": "orb", "reason": "Executor flagged US.INTU long last 290.44 below plan stop 291.25; left for Watchdog, outside entries-cycle mandate.", "data": {"last": 290.44, "plan_stop": 291.25, "source": "executor report", "cycle_id": "2026-11-20T10:30"}}

@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-25T10:41:09-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.DE", "leg": null, "reason": "Watchdog 1040: no halt, no closes; DE 56 sh above stop 615.67 and above vwap; DELL already closed by wd order; equity 94119.038, 1 position.", "data": {"total_asset": 94119.038, "positions": 1, "halt": null}}

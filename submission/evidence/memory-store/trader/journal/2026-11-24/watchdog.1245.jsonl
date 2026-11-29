@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-24T12:46:23-05:00", "agent": "watchdog", "action": "NOTE", "symbol": null, "leg": "watchdog", "reason": "Watchdog 12:45 ET: no halt, no closes; US.A short and US.DLTR long both on side of stops and VWAP; no open orders", "data": {"total_asset": 94730.577, "positions": 2, "halt": null, "closes": 0, "cancel_open_orders": false}}

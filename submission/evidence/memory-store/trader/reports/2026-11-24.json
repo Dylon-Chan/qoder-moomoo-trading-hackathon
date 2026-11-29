@@ -1,0 +1,67 @@
+{
+  "sessions": 6,
+  "cumulative_return": -0.06382967000000006,
+  "daily_returns": {
+    "2026-11-17": 0.0034518599999999733,
+    "2026-11-18": -0.0009342152198512643,
+    "2026-11-19": 0.0,
+    "2026-11-20": 0.005962747149312886,
+    "2026-11-23": -0.04292036340669225,
+    "2026-11-24": -0.030083671869414297
+  },
+  "max_drawdown": 0.07171283314686361,
+  "sharpe_annualised": -8.326707998079875,
+  "trades": {
+    "closed": 22,
+    "hit_rate": 0.18181818181818182,
+    "average_win": 689.788,
+    "average_loss": -502.8431111111111,
+    "expectancy_usd": -286.0010909090909,
+    "profit_factor": 0.30483906179705267,
+    "by_leg": {
+      "orb": {
+        "closed": 20,
+        "pnl": -6060.792999999999
+      },
+      "spy_close": {
+        "closed": 2,
+        "pnl": -231.231
+      }
+    },
+    "distinct_tickers": [
+      "US.A",
+      "US.ADI",
+      "US.ASTS",
+      "US.BBY",
+      "US.BILL",
+      "US.BURL",
+      "US.CLS",
+      "US.CRWD",
+      "US.DLTR",
+      "US.INSM",
+      "US.INTU",
+      "US.MDLN",
+      "US.MSTR",
+      "US.NBIS",
+      "US.PDD",
+      "US.ROST",
+      "US.SHAZ",
+      "US.SPY",
+      "US.TSLA",
+      "US.TTWO"
+    ]
+  },
+  "decisions": {
+    "SCOUT": 100,
+    "PROPOSE": 30,
+    "SKIP": 3266,
+    "APPROVE": 37,
+    "REJECT": 7,
+    "ENTER": 21,
+    "EXIT": 23,
+    "CANCEL": 2,
+    "HALT": 24,
+    "KILL_SWITCH": 0,
+    "NOTE": 603
+  }
+}

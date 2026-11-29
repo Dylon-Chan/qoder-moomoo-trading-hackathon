@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-23T15:56:31-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "ALL", "leg": null, "reason": "end-of-day flatten: account flat, 0 positions, no open orders to cancel, kill switch not set", "data": {"total_asset": 96520.731, "positions": 0, "halt": "end-of-day flatten", "orders_today": 19, "day_start_equity": 94842.653}}

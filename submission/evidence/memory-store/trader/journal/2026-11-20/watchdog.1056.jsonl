@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-20T10:56:24-05:00", "agent": "watchdog", "action": "NOTE", "symbol": "US.ADI", "leg": null, "reason": "watchdog check: no halt, no closes; ADI short 91 below stop 371.22 and under VWAP 371.66; INTU already closed earlier today", "data": {"total_asset": 99136.285, "positions": 1, "halt": null}}

@@ -1,0 +1,1 @@
+{"ts_et": "2026-11-24T15:56:06-05:00", "agent": "watchdog", "action": "HALT", "symbol": "none", "leg": "watchdog", "reason": "daily loss stop: equity 93617.03 vs day start 96520.73; 0 open positions, 0 open orders, nothing to cancel or close", "data": {"total_asset": 93617.033, "positions": 0, "halt": "daily loss stop", "cancel_open_orders": true, "open_orders": 0, "closes": 0}}
