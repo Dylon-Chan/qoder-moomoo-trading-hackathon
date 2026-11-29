@@ -9,7 +9,7 @@ Read these files in full first. They are the only source of content:
 - submission/presentation-script.md: 16 slides, each with on-screen content and a "Say" speaker note
 - submission/facts.md: every number, with its as-of date
 - docs/architecture.png: the architecture diagram
-- submission/demo/dashboard-demo.mp4: a 2 minute 27 second narrated demo of the dashboard
+- submission/demo/dashboard-demo.mp4: a 2 minute 32 second narrated demo of the dashboard
 
 Placeholders to substitute everywhere they appear:
 - [REPO_URL] = <fill in>

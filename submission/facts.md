@@ -67,6 +67,17 @@ Worst trades: NBIS short on 20 Nov −$2,161 (−2.17R) and ADI short on 20 Nov 
 
 Losses past the planned risk: NBIS −2.17R, ADI −1.57R, BURL −1.43R, SPY on 24 Nov −1.26R, SPY on 23 Nov −1.18R, INTU −1.16R. Stops are checked by polling, not resting at the broker, so a loss can run past 1R.
 
+## The weekend of 21 to 22 Nov
+
+Source: moomoo news and daily bars, read 29 Nov.
+
+- 12 Nov: Jensen Huang resigned as NVIDIA CEO. CFO Colette Kress became interim CEO.
+- 20 Nov, Friday: NVDA closed at $125.53, down 14% on the day. NBIS closed at $81.31 and ADI at $345.92.
+- At Friday's close the ADI and NBIS shorts were winning: ADI about +$1,307, NBIS about +$670, together about +$1,977. The 15:50 flatten would have banked that.
+- 23 Nov, Monday: NVIDIA announced before the open that its board had unanimously reinstated Huang as president and CEO, effective immediately.
+- Monday's open against Friday's close: NVDA $167.04, +33%. NBIS $110.00, +35%. ADI $385.92, +12%. NVDA closed the day up 31.5%.
+- The Watchdog closed the four carried positions at 09:33 ET. ADI and NBIS lost $3,722 together, a swing of about $5,700 from Friday's close.
+
 ## Decision log
 
 - 4,706 structured journal lines from 17 to 26 Nov, one per decision, rejections included.
@@ -78,7 +89,12 @@ Losses past the planned risk: NBIS −2.17R, ADI −1.57R, BURL −1.43R, SPY on
 
 - 900 scheduled runs from 17 to 27 Nov: 665 completed, 235 failed.
 - Failed runs by day: 18 Nov 2, 20 Nov 12 (09:00, 11:00, then every run from 15:20 to 16:20 ET), 24 Nov 6, 25 Nov 37 (every run from 13:20 ET), 26 Nov 71, 27 Nov 107 (all).
-- 214 of the 215 failures from 25 Nov 13:20 ET onward share one error: `session_creation_failed`, "cloud-agents-service rejected a request containing credentials" (HTTP 409). The other was "Qoder error 112". The same 409 also caused failures on 20 and 24 Nov. The session never started, so no agent could log it. On 28 Nov a manual `POST /sessions` got the same message with `"type": "billing_error"`, so the likely cause is the Qoder account running out of credits. The agents used 6,523 credits through 26 Nov.
+- The Qoder account ran out of credits three times. Each outage starts with a run that fails with `"type": "billing_error"`, "Qoder error 112". Every run after it is refused with HTTP 409, "cloud-agents-service rejected a request containing credentials". The session never started, so no agent could log it.
+  - 20 Nov from 15:20 ET to the end of the day: 10 runs, including the 15:50 flatten and the 16:20 Reporter. Nothing ran again until 1,500 credits were topped up on Monday 23 Nov, before that day's first run.
+  - 24 Nov from 10:30 to 10:45 ET: 6 runs, about one trading day after the 1,500-credit top-up. Runs worked again from 10:50.
+  - 25 Nov from 13:20 ET: 215 runs, every run to the end of the competition. On 28 Nov a manual `POST /sessions` got the same 409 typed as `billing_error`.
+- The other failures were 4 runs that timed out, 2 on 18 Nov and 2 on 20 Nov at 09:00 and 11:00 ET.
+- The agents used 6,523 credits through 26 Nov.
 - Credits through 26 Nov: 6,522.8 in total. Watchdog 3,292.6 (50%), Orchestrator 1,523.5, Strategist 705.5, Executor 260.6, Analyst 225.9, Risk Manager 183.5, Reporter 59.2. That is 294 credits per closed trade.
 
 ## Timeline of failures and fixes
@@ -88,11 +104,11 @@ Losses past the planned risk: NBIS −2.17R, ADI −1.57R, BURL −1.43R, SPY on
 | 18 Nov | Scout ranked by raw dollar volume. 15 of 20 names were mega-caps that opened below 1x relative volume. Three scout halts cost every cycle before 10:30. Two Watchdog schedules both fired at 15:50 and sent two closes for one position | Ranked by pre-market turnover. Orchestrator copies the last watchlist if the scout fails. Close key `wd-<date>-<symbol>`, and a test forbids two Watchdog runs inside one timeout |
 | 18 Nov | Both breakouts that ran (SHAZ, TJX) were skipped as too extended under 15-minute polling | Chase limit widened from half to one stop distance. Entry window extended from 11:30 to 14:00 |
 | 19 Nov | 17 of 20 scouted names opened below 1x relative volume. No trades | Open selection from 20 Nov: after 09:45, add up to 6 (later 12) names ranked by turnover since the open |
-| 20 Nov | Every run from 15:20 to 16:20 ET failed. No 15:50 flatten. ADI, NBIS, ROST and PDD were carried over the weekend. ADI and NBIS shorts gapped up | The Watchdog's orphan rule closed all four at 09:33 on 23 Nov. Loss on the four: $3,844, of which ADI and NBIS $3,722 |
+| 20 Nov | The Qoder account ran out of credits at 15:20 ET. Every run to 16:20 ET failed, so the 15:50 flatten never ran. ADI, NBIS, ROST and PDD were carried over the weekend. Before Monday's open NVIDIA reinstated Jensen Huang as CEO and AI stocks gapped up against the ADI and NBIS shorts | The Watchdog's orphan rule closed all four at 09:33 on 23 Nov. Loss on the four: $3,844, of which ADI and NBIS $3,722 |
 | 23 Nov | Equity opened at $94,843 | Risk per trade raised from 1% to 2% and gross cap from 1.4x to 1.6x to try to recover. This doubled risk after a loss. These two config changes ran live but are not committed |
 | 24 Nov | Seven trades, all losers. Day −3.01% | Daily loss stop fired at 15:56 ET, after the 15:50 flatten, so the book was already flat and it halted nothing |
 | 25 Nov | ORB reached 20 closed trades at −7.87R, which fires its invalidation rule. From 13:20 ET every run failed to start, so no 15:50 flatten and no SPY holiday leg | DE and INSM were held over Thanksgiving unmanaged |
-| 26 to 27 Nov | Only the 26 Nov morning runs started. Nothing ran on 27 Nov | Final settlement used whatever DE and INSM were worth at the 27 Nov close |
+| 26 to 27 Nov | Only the 26 Nov morning runs started. Nothing ran on 27 Nov | Final settlement used whatever DE and INSM were worth at the 27 Nov close: DE +$1,572, INSM +$18 |
 
 ## System facts
 
