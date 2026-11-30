@@ -55,7 +55,10 @@ P&L is computed from fill prices in `evidence/trades.csv`. Fees are $0.99 per or
 | Profit factor | 0.31 | 0.32 | 0 |
 | Net P&L | −$6,215 | −$5,979 | −$235 |
 | Cumulative R | −10.3R | −7.87R | −2.44R |
+| Expectancy per trade | −0.47R, about −$283 | −0.39R, about −$299 | −1.22R, about −$118 |
 | Status | | Invalidated by its own rule: 20 trades, negative expectancy | 18 trades short of a verdict |
+
+Expectancy without the weekend carry: −0.33R a trade, about −$125, over the 20 closed trades left after removing the ADI and NBIS shorts carried from 20 Nov. The signal lost money even without the operational failure.
 
 Net P&L from fills is −$6,215 through 24 Nov. Equity fell $6,383 from $100,000 to the 24 Nov close. The fills explain all but $168.
 
