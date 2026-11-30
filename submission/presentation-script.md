@@ -21,9 +21,9 @@ On screen:
 - Final equity $95,221.63, −4.78% from $100,000
 - Max drawdown 7.2% on closes, 7.5% intraday. The 10% kill switch never fired.
 - 22 closed trades, 5 winners, profit factor 0.31
-- 4,706 logged decisions, 900 scheduled agent runs
+- Expectancy −0.47R a trade over 22 trades. −0.33R without the weekend carry
 
-Say: "We lost money. The signal lost money too: five winners in 22 trades. The drawdown stayed inside the limits we set and the kill switch was never needed. The single largest loss was operational. On 20 Nov the Qoder account ran out of credits at 15:20, so the 15:50 flatten never ran. Two shorts that were winning at Friday's close were still open on Monday, when NVIDIA reinstated Jensen Huang before the open and AI stocks gapped up."
+Say: "We lost money. The signal lost money too: five winners in 22 trades, and minus 0.47 R a trade. Take out the two shorts carried over the weekend and it is still minus 0.33 R, so the strategy lost on its own and the operations made it worse. The drawdown stayed inside the limits we set and the kill switch was never needed. The single largest loss was operational. On 20 Nov the Qoder account ran out of credits at 15:20, so the 15:50 flatten never ran. Two shorts that were winning at Friday's close were still open on Monday, when NVIDIA reinstated Jensen Huang before the open and AI stocks gapped up."
 
 ## 3. Thesis and edge (strategy and risk design)
 
